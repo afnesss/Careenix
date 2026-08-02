@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Careenix.sln
+
+      - name: Check formatting
+        run: dotnet format Careenix.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Careenix.sln --configuration Release --no-restore

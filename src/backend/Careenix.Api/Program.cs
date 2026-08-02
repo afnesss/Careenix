@@ -10,6 +10,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+var clientUrl = builder.Configuration["ClientUrl"]!;
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.WithOrigins(clientUrl).AllowAnyHeader().AllowAnyMethod()));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -17,8 +21,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
+app.UseCors();
 
 var summaries = new[]
 {

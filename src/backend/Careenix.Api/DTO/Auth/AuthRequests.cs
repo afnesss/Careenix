@@ -1,0 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Careenix.Api.DTO.Auth;
+
+public class LoginRequest
+{
+    [Required]
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    [MinLength(8)]
+    public string Password { get; set; } = string.Empty;
+}
+
+public sealed class RegisterRequest : LoginRequest
+{
+    [MaxLength(50)]
+    public string? DisplayName { get; set; }
+}
+

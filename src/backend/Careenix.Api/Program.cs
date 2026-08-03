@@ -1,5 +1,4 @@
 using Careenix.Data;
-using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -9,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.Extensions.Options;
 using System.Text;
+using Careenix.Api.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,9 +27,6 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins(clientUrl).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 
-builder.Services.AddAuthorization();
-
-builder.Services.AddIdentityCore<AppUser>().AddEntityFrameworkStores<CareenixDbContext>().AddSignInManager().AddDefaultTokenProviders();
 builder.Services.Configure<IdentityOptions>(options =>
 {
     options.User.RequireUniqueEmail = true;
@@ -59,7 +56,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             NameClaimType = JwtRegisteredClaimNames.Sub,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256Signature],
 
             ValidateIssuer = true,
             ValidIssuer = jwtOptions.Issuer,
@@ -72,6 +69,9 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         };
     });
 
+builder.Services.AddAuthorization();
+builder.Services.AddCareenixIdentity();
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -88,6 +88,7 @@ else
 
 app.UseCors();
 
+app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
 

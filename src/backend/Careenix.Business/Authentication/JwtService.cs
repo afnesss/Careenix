@@ -4,8 +4,9 @@ using Microsoft.Extensions.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
+using Careenix.Business.Authentication.Models;
 
-namespace Careenix.Business.Authentication.Tokens;
+namespace Careenix.Business.Authentication;
 
 public class JwtService
 {
@@ -15,7 +16,7 @@ public class JwtService
     _jwtOptions = jwtOptions.Value;
   }
 
-  public async Task<string> GenerateToken(AppUser user)
+  public string GenerateToken(AppUser user)
   {
     var tokenHandler = new JwtSecurityTokenHandler();
     var key = Encoding.UTF8.GetBytes(_jwtOptions.SecretKey);

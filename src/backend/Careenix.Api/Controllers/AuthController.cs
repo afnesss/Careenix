@@ -1,126 +1,77 @@
-using Careenix.Api.DTO;
 using Careenix.Api.DTO.Auth;
 using Careenix.Api.ErrorHandling;
-using Careenix.Business.Authentication;
-using Careenix.Business.Authentication.Tokens;
-using Careenix.Data.Entities;
+using Careenix.Business.Authentication.Interfaces;
+using Careenix.Business.Authentication.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace Careenix.Api.Controllers;
 
 public class AuthController : ApiControllerBase
 {
-  private readonly UserManager<AppUser> _userManager;
-  private readonly ILogger<AuthController> _logger;
-  private readonly SignInManager<AppUser> _signInManager;
+  private readonly IAuthService _authService;
 
-  private readonly JwtService _jwtService;
-
-  // private readonly IJwtService _jwtService;
-  private readonly JwtOptions _jwtOptions;
-  public AuthController(
-    UserManager<AppUser> userManager,
-    ILogger<AuthController> logger,
-    SignInManager<AppUser> signInManager,
-    IOptions<JwtOptions> jwtOptions)
+  public AuthController(IAuthService authService)
   {
-    _userManager = userManager;
-    _logger = logger;
-    _signInManager = signInManager;
-    _jwtOptions = jwtOptions.Value;
+    _authService = authService;
   }
 
   [AllowAnonymous]
   [HttpPost("register")]
   public async Task<ActionResult> Register(RegisterRequest request)
   {
-    string email = request.Email.Trim();
-    string? displayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim();
+    var result = await _authService.RegisterAsync(request.Email, request.Password, request.DisplayName);
 
-    AppUser user = new()
+    if (!result.Succeeded)
     {
-      UserName = email,
-      Email = email,
-      DisplayName = displayName,
-    };
-
-    try
-    {
-      var result = await _userManager.CreateAsync(user, request.Password);
-      if (!result.Succeeded)
-      {
-        return IdentityErrorMapper.Map(result);
-      }
-
-      return StatusCode(
-        StatusCodes.Status201Created,
-        new { message = "User registered. Email confirmation is required." });
+      return IdentityErrorMapper.Map(result);
     }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, "An unexpected error occurred while registering a user.");
-      return Problem(
-        statusCode: StatusCodes.Status500InternalServerError,
-        title: "An unexpected error occurred.");
-    }
+
+    return StatusCode(
+      StatusCodes.Status201Created,
+      new { message = "User registered. Email confirmation is required." });
 
   }
 
   [AllowAnonymous]
   [HttpPost("login")]
-  public async Task<ActionResult> Login(LoginRequest request)
+  public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
   {
-    var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+    var result = await _authService.LoginAsync(request.Email, request.Password);
 
-    if (user is null)
+    if (result.Status == LoginStatus.InvalidCredentials)
     {
-      return Unauthorized("Invalid credentials.");
-    }
-    else if (!user.EmailConfirmed)
-    {
-      return Problem(
-      statusCode: StatusCodes.Status403Forbidden,
-      title: "Email confirmation required.",
-      detail: "Confirm your email before signing in.",
-      extensions: new Dictionary<string, object?>
+      return Unauthorized(new ProblemDetails
       {
-        ["code"] = "email_confirmation_required"
+        Status = StatusCodes.Status401Unauthorized,
+        Title = "Invalid email or password."
       });
     }
 
-    var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
-
-    // if (result.IsLockedOut)
-    // {
-    //   return Unauthorized("User account is locked out.");
-    // }
-    if (result.IsNotAllowed)
+    if (result.Status == LoginStatus.EmailConfirmationNeeded)
     {
-      return Unauthorized("User is not allowed to sign in.");
+      return Problem(
+        statusCode: StatusCodes.Status403Forbidden,
+        title: "Email confirmation required.",
+        detail: "Confirm your email before signing in.",
+        extensions: new Dictionary<string, object?>
+        {
+          ["code"] = "email_confirmation_required"
+        });
     }
-    else if (!result.Succeeded)
-    {
-      return Unauthorized("Invalid credentials.");
-    }
-
-    var token = await _jwtService.GenerateToken(user);
-    var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
 
     return Ok(new AuthResponse
     {
-      AccessToken = token,
-      ExpiresIn = (int)lifetime.TotalSeconds,
+      AccessToken = result.AccessToken!,
+      ExpiresIn = result.ExpiresIn,
 
       User = new AuthUserResponse
       {
-        Id = user.Id,
-        Email = user.Email ?? string.Empty,
-        CreditBalance = user.CreditBalance,
-        DisplayName = user.DisplayName,
-        EmailConfirmed = user.EmailConfirmed
+        Id = result.User!.Id,
+        Email = result.User.Email,
+        CreditBalance = result.User.CreditBalance,
+        DisplayName = result.User.DisplayName,
+        EmailConfirmed = result.User.EmailConfirmed
       }
     });
   }

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Careenix.Business.Authentication;
+namespace Careenix.Business.Authentication.Models;
 
 public class JwtOptions
 {

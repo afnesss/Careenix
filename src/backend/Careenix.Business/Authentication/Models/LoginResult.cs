@@ -1,0 +1,9 @@
+namespace Careenix.Business.Authentication.Models;
+
+public sealed class LoginResult
+{
+  public required LoginStatus Status { get; init; }
+  public string? AccessToken { get; init; }
+  public int ExpiresIn { get; init; }
+  public AuthenticatedUser? User { get; init; }
+}

@@ -9,6 +9,9 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.Extensions.Options;
 using System.Text;
 using Careenix.Api.Configuration;
+using Careenix.Api.ErrorHandling;
+using Careenix.Business.Authentication.Interfaces;
+using Careenix.Business.Authentication.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,9 +72,13 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         };
     });
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
 builder.Services.AddControllers();
+
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
@@ -86,10 +93,12 @@ else
     app.UseHttpsRedirection();
 }
 
+app.UseExceptionHandler();
 app.UseCors();
 
-app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapControllers();
 
 await app.RunAsync();

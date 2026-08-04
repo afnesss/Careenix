@@ -1,19 +1,17 @@
+namespace Careenix.Api.DTO.Auth;
 
-namespace Careenix.Api.DTO
+public sealed class AuthUserResponse
 {
-  public sealed class AuthUserResponse
-  {
-    public required string Id { get; set; }
-    public required string Email { get; set; }
-    public string? DisplayName { get; set; }
-    public bool EmailConfirmed { get; set; } = false;
-    public int CreditBalance { get; set; }
+  public required string Id { get; init; }
+  public required string Email { get; init; }
+  public string? DisplayName { get; init; }
+  public bool EmailConfirmed { get; init; }
+  public int CreditBalance { get; init; }
+}
 
-  }
-  public class AuthResponse
-  {
-    public required string AccessToken { get; init; }
-    public int ExpiresIn { get; init; }
-    public AuthUserResponse User { get; init; } = null!;
-  }
+public sealed class AuthResponse
+{
+  public required string AccessToken { get; init; }
+  public int ExpiresIn { get; init; }
+  public required AuthUserResponse User { get; init; }
 }

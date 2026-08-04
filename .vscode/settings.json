@@ -12,5 +12,7 @@
     ".prettierignore": "ignore",
     ".eslintignore": "ignore",
     ".dockerignore": "ignore"
-  }
+  },
+  "git.blame.editorDecoration.enabled": true,
+  "git.blame.statusBarItem.enabled": true
 }

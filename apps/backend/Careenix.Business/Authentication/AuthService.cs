@@ -1,8 +1,10 @@
+using System.Text;
 using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
-using Careenix.Business.Authentication.Tokens;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace Careenix.Business.Authentication;
@@ -13,14 +15,21 @@ public sealed class AuthService : IAuthService
   private readonly JwtService _jwtService;
   private readonly JwtOptions _jwtOptions;
 
+  private readonly string _clientUrl;
+
   public AuthService(
     UserManager<AppUser> userManager,
     JwtService jwtService,
-    IOptions<JwtOptions> jwtOptions)
+    IOptions<JwtOptions> jwtOptions,
+    IConfiguration configuration)
   {
     _userManager = userManager;
     _jwtService = jwtService;
     _jwtOptions = jwtOptions.Value;
+
+    var clientUrl = configuration["ClientUrl"];
+
+    _clientUrl = clientUrl.TrimEnd('/');
   }
 
   public async Task<IdentityResult> RegisterAsync(string email, string password, string? displayName)
@@ -85,5 +94,20 @@ public sealed class AuthService : IAuthService
         EmailConfirmed = user.EmailConfirmed
       }
     };
+  }
+
+  private async Task SendConfirmationEmail(AppUser user)
+  {
+    var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+    var encodedToken = WebEncoders.Base64UrlEncode(
+     Encoding.UTF8.GetBytes(token));
+
+    var confirmationUrl = QueryHelpers.AddQueryString(
+        $"{_clientUrl}/confirm-email",
+        new Dictionary<string, string?>
+        {
+          ["userId"] = user.Id,
+          ["code"] = encodedToken
+        });
   }
 }

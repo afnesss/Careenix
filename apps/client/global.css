@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --c-bg:           #F7F2F3;
+  --c-surface:      #FFFFFF;
+  --c-surface-tint: #FBEEEF;
+  --c-border:       #E7D5D8;
+
+  --c-text:         #2A0609;
+  --c-text-muted:   #7A5057;
+
+  --c-brand:        #913D46;
+  --c-brand-hover:  #5E151D;
+  --c-on-brand:     #FBEAEC;
+
+  --c-accent:       #E8820E;
+
+  --c-success:      #378249;
+  --c-warning:      #C98A16;
+  --c-error:        #CE2B1B;
+}
+
+[data-theme="dark"] {
+  --c-bg:           #170406;
+  --c-surface:      #2A0A0F;
+  --c-surface-tint: #3A0F16;
+  --c-border:       #4A1F26;
+
+  --c-text:         #FDECEE;
+  --c-text-muted:   #C99AA0;
+
+  --c-brand:        #D18892;
+  --c-brand-hover:  #E3A9AE;
+  --c-on-brand:     #33060B;
+
+  --c-accent:       #FBA94E;
+
+  --c-success:      #70B581;
+  --c-warning:      #E8B84A;
+  --c-error:        #F47D6E;
+}
+
+@theme inline {
+  --color-bg:           var(--c-bg);
+  --color-surface:      var(--c-surface);
+  --color-surface-tint: var(--c-surface-tint);
+  --color-border-ui:    var(--c-border);
+
+  --color-text-body:    var(--c-text);
+  --color-text-muted:   var(--c-text-muted);
+
+  --color-brand:        var(--c-brand);
+  --color-brand-hover:  var(--c-brand-hover);
+  --color-on-brand:     var(--c-on-brand);
+
+  --color-accent:       var(--c-accent);
+
+  --color-success:      var(--c-success);
+  --color-warning:      var(--c-warning);
+  --color-error:        var(--c-error);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+/* ============================================================
+   USAGE (React + Tailwind v4)
+
+   <html data-theme="dark"> ... </html>   // toggle in JS
+
+   <div className="bg-surface border border-border-ui text-text-body">
+     <span className="text-text-muted">Productboard · Прага</span>
+     <button className="bg-brand text-on-brand hover:bg-brand-hover">
+       Переглянути
+     </button>
+     <span className="text-accent">Нове</span>
+     <span className="bg-success/10 text-success">Застосовано</span>
+     <span className="bg-error/10 text-error">Не активна</span>
+   </div>
+
+   Soft fills use the opacity modifier (v4 handles it via color-mix):
+     bg-brand/10, bg-success/10, bg-warning/10, bg-error/10, bg-accent/10
+
+   Toggle helper:
+   const toggle = () =>
+     document.documentElement.dataset.theme =
+       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+   ============================================================ */

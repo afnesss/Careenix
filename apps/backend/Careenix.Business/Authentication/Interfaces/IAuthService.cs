@@ -1,4 +1,5 @@
 using Careenix.Business.Authentication.Models;
+using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace Careenix.Business.Authentication.Interfaces;
@@ -7,4 +8,6 @@ public interface IAuthService
 {
   Task<IdentityResult> RegisterAsync(string email, string password, string? displayName);
   Task<LoginResult> LoginAsync(string email, string password);
+  Task SendConfirmationEmail(AppUser user);
+  Task<IdentityResult> ConfirmEmailAsync(string userId, string code);
 }

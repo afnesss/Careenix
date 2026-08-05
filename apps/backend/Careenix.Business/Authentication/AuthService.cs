@@ -13,7 +13,7 @@ namespace Careenix.Business.Authentication;
 public sealed class AuthService : IAuthService
 {
   private readonly UserManager<AppUser> _userManager;
-  private readonly JwtService _jwtService;
+  private readonly TokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
 
@@ -21,13 +21,13 @@ public sealed class AuthService : IAuthService
 
   public AuthService(
     UserManager<AppUser> userManager,
-    JwtService jwtService,
+    TokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
     IConfiguration configuration,
     IEmailService emailSender)
   {
     _userManager = userManager;
-    _jwtService = jwtService;
+    _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
     _emailSender = emailSender;
 
@@ -91,7 +91,7 @@ public sealed class AuthService : IAuthService
       };
     }
 
-    var token = _jwtService.GenerateToken(user);
+    var token = _tokenService.GenerateJWTToken(user);
     var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
 
     return new LoginResult
@@ -130,5 +130,41 @@ public sealed class AuthService : IAuthService
     }
 
     await _emailSender.SendEmailConfirmationAsync(user.Email!, user.DisplayName, confirmationUrl);
+  }
+
+  public async Task<IdentityResult> ConfirmEmailAsync(string userId, string code)
+  {
+    var user = await _userManager.FindByIdAsync(userId);
+
+    if (user is null)
+    {
+      return IdentityResult.Failed(new IdentityError
+      {
+        Code = "InvalidConfirmationLink",
+        Description = "The confirmation link is invalid or expired."
+      });
+    }
+
+    if (user.EmailConfirmed)
+    {
+      return IdentityResult.Success;
+    }
+
+    string token;
+
+    try
+    {
+      token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+    }
+    catch (FormatException)
+    {
+      return IdentityResult.Failed(new IdentityError
+      {
+        Code = "InvalidConfirmationLink",
+        Description = "The confirmation link is invalid or expired."
+      });
+    }
+
+    return await _userManager.ConfirmEmailAsync(user, token);
   }
 }

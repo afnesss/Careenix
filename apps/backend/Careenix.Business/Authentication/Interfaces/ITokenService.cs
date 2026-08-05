@@ -1,0 +1,10 @@
+using Careenix.Data.Entities;
+
+namespace Careenix.Business.Authentication.Interfaces;
+
+public interface ITokenService
+{
+  string GenerateJWTToken(AppUser user);
+
+
+}

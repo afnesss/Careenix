@@ -74,4 +74,28 @@ public class AuthController : ApiControllerBase
       }
     });
   }
+
+  [AllowAnonymous]
+  [HttpPost("confirm-email")]
+  public async Task<ActionResult> ConfirmEmail(ConfirmEmailRequest request)
+  {
+    var result = await _authService.ConfirmEmailAsync(request.UserId, request.Code);
+
+    if (!result.Succeeded)
+    {
+      return Problem(
+          statusCode: StatusCodes.Status400BadRequest,
+          title: "Invalid confirmation link.",
+          detail: "The confirmation link is invalid or expired.",
+          extensions: new Dictionary<string, object?>
+          {
+            ["code"] = "invalid_or_expired_confirmation_link"
+          });
+    }
+
+    return Ok(new
+    {
+      message = "Email confirmed successfully."
+    });
+  }
 }

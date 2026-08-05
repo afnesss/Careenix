@@ -8,15 +8,15 @@ using Careenix.Business.Authentication.Models;
 
 namespace Careenix.Business.Authentication;
 
-public class JwtService
+public class TokenService
 {
   private readonly JwtOptions _jwtOptions;
-  public JwtService(IOptions<JwtOptions> jwtOptions)
+  public TokenService(IOptions<JwtOptions> jwtOptions)
   {
     _jwtOptions = jwtOptions.Value;
   }
 
-  public string GenerateToken(AppUser user)
+  public string GenerateJWTToken(AppUser user)
   {
     var tokenHandler = new JwtSecurityTokenHandler();
     var key = Encoding.UTF8.GetBytes(_jwtOptions.SecretKey);
@@ -40,4 +40,17 @@ public class JwtService
 
     return tokenHandler.WriteToken(token);
   }
+
+  // public async Task<string> GenerateRefreshTokenI(int userId)
+  // {
+  //   int refreshTokenValidityDays = _jwtOptions.RefreshTokenDays;
+
+  //   var refreshToken = new RefreshToken
+  //   {
+  //     Id = Guid.NewGuid(),
+  //     ExpiresAtUtc = DateTime.UtcNow.AddDays(refreshTokenValidityDays),
+  //     UserId = userId.ToString(),
+  //     TokenHash
+  //   }
+  // }
 }

@@ -10,9 +10,17 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   {
   }
 
+  public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);
+
+    builder.Entity<RefreshToken>()
+    .HasOne(token => token.User) //connection to user, one token to one user
+    .WithMany() // user can be with many tokens
+    .HasForeignKey(token => token.UserId)
+    .OnDelete(DeleteBehavior.Cascade);
+
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
   }
 }

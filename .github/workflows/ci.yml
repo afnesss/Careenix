@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: src/client
+        working-directory: apps/client
 
     steps:
       - name: Checkout
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: src/client/package-lock.json
+          cache-dependency-path: apps/client/package-lock.json
 
       - name: Install
         run: npm install

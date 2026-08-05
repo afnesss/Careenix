@@ -10,7 +10,6 @@ namespace Careenix.Api.Controllers;
 public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
-
   public AuthController(IAuthService authService)
   {
     _authService = authService;

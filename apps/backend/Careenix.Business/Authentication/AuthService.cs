@@ -1,6 +1,7 @@
 using System.Text;
 using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
+using Careenix.Business.Emails;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -14,22 +15,25 @@ public sealed class AuthService : IAuthService
   private readonly UserManager<AppUser> _userManager;
   private readonly JwtService _jwtService;
   private readonly JwtOptions _jwtOptions;
-
   private readonly string _clientUrl;
+
+  private readonly IEmailService _emailSender;
 
   public AuthService(
     UserManager<AppUser> userManager,
     JwtService jwtService,
     IOptions<JwtOptions> jwtOptions,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    IEmailService emailSender)
   {
     _userManager = userManager;
     _jwtService = jwtService;
     _jwtOptions = jwtOptions.Value;
+    _emailSender = emailSender;
 
     var clientUrl = configuration["ClientUrl"];
 
-    _clientUrl = clientUrl.TrimEnd('/');
+    _clientUrl = clientUrl?.TrimEnd('/') ?? throw new InvalidOperationException("clientUrl is not configured.");
   }
 
   public async Task<IdentityResult> RegisterAsync(string email, string password, string? displayName)
@@ -44,8 +48,18 @@ public sealed class AuthService : IAuthService
       DisplayName = displayUserName,
     };
 
-    return await _userManager.CreateAsync(user, password);
+    var result = await _userManager.CreateAsync(user, password);
+
+    if (!result.Succeeded)
+    {
+      return result;
+    }
+
+    await SendConfirmationEmail(user);
+
+    return result;
   }
+
 
   public async Task<LoginResult> LoginAsync(string email, string password)
   {
@@ -96,7 +110,7 @@ public sealed class AuthService : IAuthService
     };
   }
 
-  private async Task SendConfirmationEmail(AppUser user)
+  public async Task SendConfirmationEmail(AppUser user)
   {
     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
     var encodedToken = WebEncoders.Base64UrlEncode(
@@ -109,5 +123,12 @@ public sealed class AuthService : IAuthService
           ["userId"] = user.Id,
           ["code"] = encodedToken
         });
+
+    if (string.IsNullOrWhiteSpace(user.Email))
+    {
+      return;
+    }
+
+    await _emailSender.SendEmailConfirmationAsync(user.Email!, user.DisplayName, confirmationUrl);
   }
 }

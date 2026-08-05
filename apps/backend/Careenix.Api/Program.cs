@@ -12,6 +12,8 @@ using Careenix.Api.Configuration;
 using Careenix.Api.ErrorHandling;
 using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
+using Careenix.Business.Emails;
+using Careenix.Api.Emails;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,12 +75,14 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 
 var app = builder.Build();
 

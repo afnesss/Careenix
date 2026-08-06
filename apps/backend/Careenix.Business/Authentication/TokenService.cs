@@ -1,19 +1,24 @@
 using System.Text;
+using System.Security.Cryptography;
 using Careenix.Data.Entities;
 using Microsoft.Extensions.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
 using Careenix.Business.Authentication.Models;
-
+using Careenix.Business.Authentication.Interfaces;
+using Careenix.Data;
+using Microsoft.EntityFrameworkCore;
 namespace Careenix.Business.Authentication;
 
-public class TokenService
+public class TokenService : ITokenService
 {
   private readonly JwtOptions _jwtOptions;
-  public TokenService(IOptions<JwtOptions> jwtOptions)
+  private readonly CareenixDbContext _dbContext;
+  public TokenService(IOptions<JwtOptions> jwtOptions, CareenixDbContext dbContext)
   {
     _jwtOptions = jwtOptions.Value;
+    _dbContext = dbContext;
   }
 
   public string GenerateJWTToken(AppUser user)
@@ -41,16 +46,44 @@ public class TokenService
     return tokenHandler.WriteToken(token);
   }
 
-  // public async Task<string> GenerateRefreshTokenI(int userId)
-  // {
-  //   int refreshTokenValidityDays = _jwtOptions.RefreshTokenDays;
+  public async Task<string> GenerateRefreshToken(string userId)
+  {
+    int refreshTokenValidityDays = _jwtOptions.RefreshTokenDays;
+    var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+    var hashedToken = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken)));
 
-  //   var refreshToken = new RefreshToken
-  //   {
-  //     Id = Guid.NewGuid(),
-  //     ExpiresAtUtc = DateTime.UtcNow.AddDays(refreshTokenValidityDays),
-  //     UserId = userId.ToString(),
-  //     TokenHash
-  //   }
-  // }
+    var refreshToken = new RefreshToken
+    {
+      Id = Guid.NewGuid(),
+      ExpiresAtUtc = DateTime.UtcNow.AddDays(refreshTokenValidityDays),
+      UserId = userId,
+      TokenHash = hashedToken,
+      CreatedAtUtc = DateTime.UtcNow,
+    };
+
+    _dbContext.RefreshTokens.Add(refreshToken);
+    await _dbContext.SaveChangesAsync();
+
+    return rawToken;
+  }
+
+  public async Task<RefreshToken?> ValidateRefreshToken(string rawToken)
+  {
+    var hashedToken = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken)));
+
+    var token = await _dbContext.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hashedToken);
+
+    if (token is null || token.RevokedAtUtc is not null || token.ExpiresAtUtc < DateTime.UtcNow)
+    {
+      return null;
+    }
+
+    return token;
+  }
+
+  public async Task RevokeRefreshToken(RefreshToken token)
+  {
+    token.RevokedAtUtc = DateTime.UtcNow;
+    await _dbContext.SaveChangesAsync();
+  }
 }

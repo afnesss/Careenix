@@ -80,7 +80,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
 builder.Services.AddControllers();
 
-builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 

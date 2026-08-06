@@ -13,15 +13,14 @@ namespace Careenix.Business.Authentication;
 public sealed class AuthService : IAuthService
 {
   private readonly UserManager<AppUser> _userManager;
-  private readonly TokenService _tokenService;
+  private readonly ITokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
-
   private readonly IEmailService _emailSender;
 
   public AuthService(
     UserManager<AppUser> userManager,
-    TokenService tokenService,
+    ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
     IConfiguration configuration,
     IEmailService emailSender)
@@ -94,10 +93,13 @@ public sealed class AuthService : IAuthService
     var token = _tokenService.GenerateJWTToken(user);
     var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
 
+    var refreshToken = await _tokenService.GenerateRefreshToken(user.Id);
+
     return new LoginResult
     {
       Status = LoginStatus.Success,
       AccessToken = token,
+      RefreshToken = refreshToken,
       ExpiresIn = (int)lifetime.TotalSeconds,
       User = new AuthenticatedUser
       {
@@ -167,4 +169,56 @@ public sealed class AuthService : IAuthService
 
     return await _userManager.ConfirmEmailAsync(user, token);
   }
+
+  public async Task<LoginResult> RefreshAsync(string rawRefreshToken)
+  {
+    var storedToken = await _tokenService.ValidateRefreshToken(rawRefreshToken);
+
+    if (storedToken is null)
+    {
+      return new LoginResult { Status = LoginStatus.InvalidCredentials };
+    }
+
+    await _tokenService.RevokeRefreshToken(storedToken);
+
+    var user = await _userManager.FindByIdAsync(storedToken.UserId);
+
+    if (user is null)
+    {
+      return new LoginResult { Status = LoginStatus.InvalidCredentials };
+    }
+
+    string newAccessToken = _tokenService.GenerateJWTToken(user);
+    string newRefreshToken = await _tokenService.GenerateRefreshToken(user.Id.ToString());
+
+    return new LoginResult
+    {
+      Status = LoginStatus.Success,
+      AccessToken = newAccessToken,
+      RefreshToken = newRefreshToken,
+      ExpiresIn = (int)TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes).TotalSeconds,
+      User = new AuthenticatedUser
+      {
+        Id = user.Id,
+        Email = user.Email ?? string.Empty,
+        CreditBalance = user.CreditBalance,
+        DisplayName = user.DisplayName,
+        EmailConfirmed = user.EmailConfirmed
+      }
+    };
+  }
+
+  public async Task LogoutAsync(string rawRefreshToken)
+  {
+    var storedToken = await _tokenService.ValidateRefreshToken(rawRefreshToken);
+
+    if (storedToken is null)
+    {
+      return;
+    }
+
+    await _tokenService.RevokeRefreshToken(storedToken);
+  }
+
 }
+

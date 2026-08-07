@@ -15,5 +15,5 @@ public class JwtOptions
   [Required]
   public string Audience { get; set; } = null!;
   public int AccessTokenMinutes { get; set; } = 15;
-  public int RefreshTokenDays { get; set; } = 15;
+  public int RefreshTokenDays { get; set; } = 30;
 }

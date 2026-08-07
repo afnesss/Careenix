@@ -4,15 +4,19 @@ using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace Careenix.Api.Controllers;
 
 public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
-  public AuthController(IAuthService authService)
+  private readonly JwtOptions _jwtOptions;
+
+  public AuthController(IAuthService authService, IOptions<JwtOptions> jwtOptions)
   {
     _authService = authService;
+    _jwtOptions = jwtOptions.Value;
   }
 
   [AllowAnonymous]
@@ -59,9 +63,32 @@ public class AuthController : ApiControllerBase
         });
     }
 
+    if (string.IsNullOrWhiteSpace(result.AccessToken) ||
+        string.IsNullOrWhiteSpace(result.RefreshToken))
+    {
+      return Problem(
+        statusCode: StatusCodes.Status500InternalServerError,
+        title: "Token generation failed.",
+        detail: "Authentication tokens could not be generated.",
+        extensions: new Dictionary<string, object?>
+        {
+          ["code"] = "token_generation_failed"
+        });
+    }
+
+    Response.Cookies.Append("refreshToken", result.RefreshToken,
+    new CookieOptions
+    {
+      HttpOnly = true,
+      Secure = true,
+      SameSite = SameSiteMode.Strict,
+      Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
+      Path = "/"
+    });
+
     return Ok(new AuthResponse
     {
-      AccessToken = result.AccessToken!,
+      AccessToken = result.AccessToken,
       ExpiresIn = result.ExpiresIn,
 
       User = new AuthUserResponse
@@ -97,5 +124,69 @@ public class AuthController : ApiControllerBase
     {
       message = "Email confirmed successfully."
     });
+  }
+
+  [HttpPost("logout")]
+  public async Task<ActionResult> Logout()
+  {
+    var refreshToken = Request.Cookies["refreshToken"];
+
+    if (!string.IsNullOrWhiteSpace(refreshToken))
+    {
+      await _authService.LogoutAsync(refreshToken);
+    }
+
+    Response.Cookies.Delete("refreshToken");
+
+    return Ok(new
+    {
+      message = "Logged out successfully."
+    });
+  }
+
+  [AllowAnonymous]
+  [HttpPost("refresh")]
+  public async Task<ActionResult<RefreshTokenResponse>> RefreshToken()
+  {
+    var refreshToken = Request.Cookies["refreshToken"];
+
+    if (string.IsNullOrWhiteSpace(refreshToken))
+    {
+      return Unauthorized();
+    }
+
+    var result = await _authService.RefreshAsync(refreshToken);
+
+    if (result.Status != LoginStatus.Success ||
+        string.IsNullOrWhiteSpace(result.AccessToken) ||
+        string.IsNullOrWhiteSpace(result.RefreshToken))
+    {
+      Response.Cookies.Delete("refreshToken");
+      return Problem(
+          statusCode: StatusCodes.Status401Unauthorized,
+          title: "Invalid token.",
+          detail: "The token is invalid or expired.",
+          extensions: new Dictionary<string, object?>
+          {
+            ["code"] = "invalid_or_expired_token"
+          });
+    }
+
+    Response.Cookies.Append("refreshToken", result.RefreshToken,
+    new CookieOptions
+    {
+      HttpOnly = true,
+      Secure = true,
+      SameSite = SameSiteMode.Strict,
+      Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
+      Path = "/"
+    });
+
+    return Ok(new RefreshTokenResponse
+    {
+      AccessToken = result.AccessToken,
+      ExpiresIn = result.ExpiresIn
+    });
+
   }
 }

@@ -15,3 +15,9 @@ public sealed class AuthResponse
   public int ExpiresIn { get; init; }
   public required AuthUserResponse User { get; init; }
 }
+
+public sealed class RefreshTokenResponse
+{
+  public required string AccessToken { get; init; }
+  public int ExpiresIn { get; init; }
+}

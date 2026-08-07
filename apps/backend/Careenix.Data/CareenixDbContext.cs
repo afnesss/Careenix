@@ -21,6 +21,11 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
     .HasForeignKey(token => token.UserId)
     .OnDelete(DeleteBehavior.Cascade);
 
+    builder.Entity<RefreshToken>()
+    .HasIndex(token => token.TokenHash)
+    .IsUnique();
+
+
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
   }
 }

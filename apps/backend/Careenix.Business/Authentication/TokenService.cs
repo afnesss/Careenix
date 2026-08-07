@@ -73,7 +73,18 @@ public class TokenService : ITokenService
 
     var token = await _dbContext.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hashedToken);
 
-    if (token is null || token.RevokedAtUtc is not null || token.ExpiresAtUtc < DateTime.UtcNow)
+    if (token is null)
+    {
+      return null;
+    }
+
+    if (token.RevokedAtUtc is not null)
+    {
+      await RevokeAllActiveRefreshTokens(token.UserId);
+      return null;
+    }
+
+    if (token.ExpiresAtUtc < DateTime.UtcNow)
     {
       return null;
     }
@@ -85,5 +96,14 @@ public class TokenService : ITokenService
   {
     token.RevokedAtUtc = DateTime.UtcNow;
     await _dbContext.SaveChangesAsync();
+  }
+
+  private async Task RevokeAllActiveRefreshTokens(string userId)
+  {
+    var now = DateTime.UtcNow;
+
+    await _dbContext.RefreshTokens
+      .Where(t => t.UserId == userId && t.RevokedAtUtc == null)
+      .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAtUtc, now));
   }
 }

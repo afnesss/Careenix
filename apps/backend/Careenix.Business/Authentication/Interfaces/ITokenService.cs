@@ -8,4 +8,5 @@ public interface ITokenService
   Task<string> GenerateRefreshToken(string userId);
   Task<RefreshToken?> ValidateRefreshToken(string rawToken);
   Task RevokeRefreshToken(RefreshToken token);
+  Task RevokeAllActiveRefreshTokens(string userId);
 }

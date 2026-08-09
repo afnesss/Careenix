@@ -6,6 +6,7 @@ using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Careenix.Business.Authentication;
@@ -17,18 +18,21 @@ public sealed class AuthService : IAuthService
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
   private readonly IEmailService _emailSender;
+  private readonly ILogger<AuthService> _logger;
 
   public AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
     IConfiguration configuration,
-    IEmailService emailSender)
+    IEmailService emailSender,
+    ILogger<AuthService> logger)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
     _emailSender = emailSender;
+    _logger = logger;
 
     var clientUrl = configuration["ClientUrl"];
 
@@ -218,6 +222,85 @@ public sealed class AuthService : IAuthService
     }
 
     await _tokenService.RevokeRefreshToken(storedToken);
+  }
+
+  public async Task ForgotPasswordAsync(string email)
+  {
+    var user = await _userManager.FindByEmailAsync(email.Trim());
+
+    if (user is null || !user.EmailConfirmed || string.IsNullOrWhiteSpace(user.Email))
+    {
+      return;
+    }
+
+    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+    var encodedToken = WebEncoders.Base64UrlEncode(
+      Encoding.UTF8.GetBytes(token));
+
+    var resetPasswordUrl = QueryHelpers.AddQueryString(
+      $"{_clientUrl}/reset-password",
+      new Dictionary<string, string?>
+      {
+        ["userId"] = user.Id,
+        ["code"] = encodedToken
+      });
+
+    try
+    {
+      await _emailSender.SendPasswordResetAsync(
+        user.Email,
+        user.DisplayName,
+        resetPasswordUrl);
+    }
+    catch (HttpRequestException exception)
+    {
+      _logger.LogError(
+        exception,
+        "Failed to send password reset email for user {UserId}.",
+        user.Id);
+    }
+  }
+
+  public async Task<IdentityResult> ResetPasswordAsync(
+    string userId,
+    string code,
+    string newPassword)
+  {
+    var user = await _userManager.FindByIdAsync(userId);
+
+    if (user is null)
+    {
+      return InvalidPasswordResetTokenResult();
+    }
+
+    string token;
+
+    try
+    {
+      token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+    }
+    catch (FormatException)
+    {
+      return InvalidPasswordResetTokenResult();
+    }
+
+    var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+
+    if (result.Succeeded)
+    {
+      await _tokenService.RevokeAllActiveRefreshTokens(user.Id);
+    }
+
+    return result;
+  }
+
+  private static IdentityResult InvalidPasswordResetTokenResult()
+  {
+    return IdentityResult.Failed(new IdentityError
+    {
+      Code = "InvalidPasswordResetToken",
+      Description = "The password reset link is invalid or expired."
+    });
   }
 
 }

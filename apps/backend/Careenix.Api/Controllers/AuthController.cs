@@ -189,4 +189,54 @@ public class AuthController : ApiControllerBase
     });
 
   }
+
+  [AllowAnonymous]
+  [HttpPost("forgot-password")]
+  public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest request)
+  {
+    await _authService.ForgotPasswordAsync(request.Email);
+
+    return Accepted(new
+    {
+      message = "If an account with this email exists, a password reset link has been sent."
+    });
+  }
+
+  [AllowAnonymous]
+  [HttpPost("reset-password")]
+  public async Task<ActionResult> ResetPassword(ResetPasswordRequest request)
+  {
+    var result = await _authService.ResetPasswordAsync(
+      request.UserId,
+      request.Code,
+      request.NewPassword);
+
+    if (!result.Succeeded)
+    {
+      bool invalidToken = result.Errors.Any(error =>
+        error.Code is "InvalidToken" or "InvalidPasswordResetToken");
+
+      if (invalidToken)
+      {
+        return Problem(
+          statusCode: StatusCodes.Status400BadRequest,
+          title: "Invalid password reset link.",
+          detail: "The password reset link is invalid or expired.",
+          extensions: new Dictionary<string, object?>
+          {
+            ["code"] = "invalid_or_expired_password_reset_token"
+          });
+      }
+
+      return IdentityErrorMapper.Map(result);
+    }
+
+    Response.Cookies.Delete("refreshToken");
+
+    return Ok(new
+    {
+      message = "Password has been reset successfully."
+    });
+  }
+
 }

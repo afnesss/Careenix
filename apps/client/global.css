@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+/* Dark mode driven by data-theme="dark" on <html> (not the default media query) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* ---------- Design tokens (light) ---------- */
 :root {
   --c-bg:           #F7F2F3;
   --c-surface:      #FFFFFF;
@@ -22,18 +24,20 @@
   --c-error:        #CE2B1B;
 }
 
+/* ---------- Design tokens (dark) ---------- */
 [data-theme="dark"] {
-  --c-bg:           #170406;
-  --c-surface:      #2A0A0F;
-  --c-surface-tint: #3A0F16;
-  --c-border:       #4A1F26;
+  /* Neutral warm-charcoal surfaces — colour is reserved for brand / accents / status */
+  --c-bg:           #161315;
+  --c-surface:      #272021;
+  --c-surface-tint: #2E2126;  /* subtle wine-tinted highlight surface */
+  --c-border:       #3A3335;
 
-  --c-text:         #FDECEE;
-  --c-text-muted:   #C99AA0;
+  --c-text:         #F2EDEF;
+  --c-text-muted:   #A69FA1;
 
   --c-brand:        #D18892;
   --c-brand-hover:  #E3A9AE;
-  --c-on-brand:     #33060B;
+  --c-on-brand:     #2A0609;
 
   --c-accent:       #FBA94E;
 
@@ -42,6 +46,10 @@
   --c-error:        #F47D6E;
 }
 
+/* ---------- Map tokens -> Tailwind utilities ----------
+   @theme inline references the live CSS vars, so utilities like
+   bg-brand / text-muted / border-default flip with the theme.
+   Soft backgrounds come from the opacity modifier, e.g. bg-success/10. */
 @theme inline {
   --color-bg:           var(--c-bg);
   --color-surface:      var(--c-surface);
@@ -62,6 +70,7 @@
   --color-error:        var(--c-error);
 }
 
+/* Base page colours */
 body {
   background: var(--c-bg);
   color: var(--c-text);

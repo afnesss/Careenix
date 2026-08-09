@@ -12,6 +12,7 @@ public sealed class BrevoEmailService : IEmailService
   private readonly string _senderEmail;
   private readonly string _senderName;
   private readonly int _confirmationTemplateId;
+  private readonly int _passwordResetTemplateId;
 
   public BrevoEmailService(HttpClient httpClient, IConfiguration config)
   {
@@ -24,15 +25,20 @@ public sealed class BrevoEmailService : IEmailService
     {
       throw new InvalidOperationException("BrevoApi:ConfirmationTemplateId is not configured.");
     }
+    if (!int.TryParse(config["BrevoApi:PasswordResetTemplateId"], out _passwordResetTemplateId))
+    {
+      throw new InvalidOperationException("BrevoApi:PasswordResetTemplateId is not configured.");
+    }
 
   }
 
-  public async Task SendEmailConfirmationAsync(string recipientEmail,
+  private async Task SendTemplateAsync(
+      int templateId,
+      string recipientEmail,
       string? recipientName,
-      string confirmationUrl,
-      CancellationToken cancellationToken = default)
+      object parameters,
+      CancellationToken cancellationToken)
   {
-    string displayName = recipientName?.Trim() ?? "";
     var payload = new
     {
       sender = new
@@ -45,15 +51,11 @@ public sealed class BrevoEmailService : IEmailService
           new
           {
               email = recipientEmail,
-              name = recipientName ?? ""
+              name = recipientName?.Trim() ?? ""
           }
               },
-      templateId = _confirmationTemplateId,
-      @params = new
-      {
-        displayName,
-        confirmationUrl
-      }
+      templateId,
+      @params = parameters
     };
 
     var request = new HttpRequestMessage(HttpMethod.Post, SendEmailUrl);
@@ -75,6 +77,31 @@ public sealed class BrevoEmailService : IEmailService
           $"Brevo API returned {(int)response.StatusCode} " +
           $"{response.StatusCode}: {responseBody}");
     }
+  }
+  public async Task SendEmailConfirmationAsync(
+      string recipientEmail,
+      string? recipientName,
+      string confirmationUrl,
+      CancellationToken cancellationToken = default)
+  {
+    await SendTemplateAsync(_confirmationTemplateId, recipientEmail, recipientName, new
+    {
+      displayName = recipientName?.Trim() ?? "",
+      confirmationUrl
+    }, cancellationToken);
 
+  }
+
+  public async Task SendPasswordResetAsync(
+      string recipientEmail,
+      string? recipientName,
+      string resetPasswordUrl,
+      CancellationToken cancellationToken = default)
+  {
+    await SendTemplateAsync(_passwordResetTemplateId, recipientEmail, recipientName, new
+    {
+      displayName = recipientName?.Trim() ?? "",
+      resetPasswordUrl
+    }, cancellationToken);
   }
 }

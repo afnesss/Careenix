@@ -98,7 +98,7 @@ public class TokenService : ITokenService
     await _dbContext.SaveChangesAsync();
   }
 
-  private async Task RevokeAllActiveRefreshTokens(string userId)
+  public async Task RevokeAllActiveRefreshTokens(string userId)
   {
     var now = DateTime.UtcNow;
 

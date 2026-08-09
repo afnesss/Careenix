@@ -12,4 +12,9 @@ public interface IAuthService
   Task<IdentityResult> ConfirmEmailAsync(string userId, string code);
   Task<LoginResult> RefreshAsync(string rawRefreshToken);
   Task LogoutAsync(string rawRefreshToken);
+  Task ForgotPasswordAsync(string email);
+  Task<IdentityResult> ResetPasswordAsync(
+      string userId,
+      string code,
+      string newPassword);
 }

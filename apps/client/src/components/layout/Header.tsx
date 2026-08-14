@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 
+import { useAuthDialog } from '@/hooks/useAuthDialog'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Container } from './Container'
@@ -9,9 +9,10 @@ import { LanguageSwitcher, type LanguageCode } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 
 const navLinkClasses = cn(
-  'rounded-lg text-sm text-accent transition-colors duration-150 hover:text-text-body',
-  'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-ink',
+  'rounded-lg text-sm text-text-body transition-colors duration-150',
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:underline-gold-ink',
   'motion-reduce:transition-none',
+  ' hover:text-soft-ink active:text-soft-ink',
 )
 
 const NAV_LINKS = [
@@ -22,60 +23,62 @@ const NAV_LINKS = [
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [language, setLanguage] = useState<LanguageCode>('en')
-  const navigate = useNavigate()
+  const { openAuth } = useAuthDialog()
 
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-border-ui bg-chrome/90 backdrop-blur">
-      <Container>
-        <div className="flex h-14 items-center justify-between gap-3">
-          <a
-            href="#main"
-            className="rounded-lg text-lg font-semibold tracking-tight text-text-body outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-ink"
-          >
-            Careenix
-          </a>
-
-          <nav aria-label="Section" className="hidden items-center gap-8 md:flex">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className={navLinkClasses}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher
-              value={language}
-              onChange={setLanguage}
-              className="hidden sm:inline-flex"
-            />
-            <ThemeToggle />
-
-            <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border-ui md:block" />
-
-            <div className="hidden items-center gap-2 md:flex">
-              <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
-                Log in
-              </Button>
-              <Button size="sm">Get started</Button>
-            </div>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="md:hidden"
-              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMenuOpen}
-              aria-controls="header-menu"
-              onClick={() => setIsMenuOpen((open) => !open)}
+        <Container>
+          <div className="flex h-14 items-center justify-between gap-3">
+            <a
+              href="#main"
+              className="rounded-lg text-lg font-semibold tracking-tight text-text-body outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-ink"
             >
-              {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            </Button>
+              Careenix
+            </a>
+
+            <nav aria-label="Section" className="hidden items-center gap-8 md:flex">
+              {NAV_LINKS.map((link) => (
+                <a key={link.label} href={link.href} className={navLinkClasses}>
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher
+                value={language}
+                onChange={setLanguage}
+                className="hidden sm:inline-flex"
+              />
+              <ThemeToggle />
+
+              <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border-ui md:block" />
+
+              <div className="hidden items-center gap-2 md:flex">
+                <Button variant="ghost" size="sm" onClick={() => openAuth('login')}>
+                  Log in
+                </Button>
+                <Button size="sm" onClick={() => openAuth('register')}>
+                  Get started
+                </Button>
+              </div>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="md:hidden"
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMenuOpen}
+                aria-controls="header-menu"
+                onClick={() => setIsMenuOpen((open) => !open)}
+              >
+                {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
 
         <div
           id="header-menu"
@@ -90,28 +93,28 @@ function Header() {
         >
           <div className="overflow-hidden">
             <div className="border-t border-border-ui bg-chrome shadow-xl">
-            <Container className="flex flex-col gap-3 py-4">
-              <nav aria-label="Section" className="flex flex-col gap-3">
-                {NAV_LINKS.map((link) => (
-                  <a key={link.label} href={link.href} className={navLinkClasses}>
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
+              <Container className="flex flex-col gap-3 py-4">
+                <nav aria-label="Section" className="flex flex-col gap-3">
+                  {NAV_LINKS.map((link) => (
+                    <a key={link.label} href={link.href} className={navLinkClasses}>
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
 
-              <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
-                <span className="text-sm text-text-muted">Language</span>
-                <LanguageSwitcher value={language} onChange={setLanguage} />
-              </div>
-              <div className='grid grid-cols-2 gap-5'>
-              <Button variant="secondary" size="lg" onClick={() => navigate('/login')}>
-                Log in
-              </Button>
-              <Button size="lg" >
-                Get started
-              </Button>
-              </div>
-            </Container>
+                <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
+                  <span className="text-sm text-text-muted">Language</span>
+                  <LanguageSwitcher value={language} onChange={setLanguage} />
+                </div>
+                <div className='grid grid-cols-2 gap-5'>
+                  <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
+                    Log in
+                  </Button>
+                  <Button size="lg" onClick={() => openAuth('register')}>
+                    Get started
+                  </Button>
+                </div>
+              </Container>
             </div>
           </div>
         </div>

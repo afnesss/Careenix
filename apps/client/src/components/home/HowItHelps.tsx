@@ -4,7 +4,7 @@ import { Container } from '@/components/layout/Container'
 import { SectionHeading } from './SectionHeading'
 
 const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
-    {
+  {
     icon: SlidersHorizontal,
     title: 'Set your preferences',
     description: 'Titles, locations, remote and employment type, salary floor, technologies.',
@@ -44,14 +44,13 @@ function HowItHelps() {
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {STEPS.map((step, index) => (
             <li key={step.title} className="relative">
-              {/* Connector between step markers, wide screens only. */}
               {index < STEPS.length - 1 && (
                 <span
                   aria-hidden="true"
                   className="absolute top-5 -right-8 left-14 hidden border-t border-dashed border-border-ui lg:block"
                 />
               )}
-              <span className="mb-4 flex size-10 items-center justify-center rounded-full bg-gold text-on-gold shadow-md">
+              <span className="mb-4 flex size-9 items-center justify-center font-semibold rounded-full bg-gold text-chrome shadow-md text-base">
                 {index + 1}
               </span>
               <h3 className="mt-1 text-base font-semibold">{step.title}</h3>

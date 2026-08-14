@@ -2,8 +2,11 @@ import { ArrowRight } from 'lucide-react'
 
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
+import { useAuthDialog } from '@/hooks/useAuthDialog'
 
 function Hero() {
+  const { openAuth } = useAuthDialog()
+
   return (
     <section className="pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-28">
       <Container>
@@ -29,7 +32,7 @@ function Hero() {
             </p>
 
             <div className="mt-8 flex gap-3 max-sm:flex-col">
-              <Button size="lg" className="w-auto">
+              <Button size="lg" className="w-auto" onClick={() => openAuth('register')}>
                 Get started
                 <ArrowRight aria-hidden="true" />
               </Button>

@@ -1,11 +1,11 @@
 import { ArrowRight } from 'lucide-react'
-import { useNavigate } from 'react-router'
 
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/button'
+import { useAuthDialog } from '@/hooks/useAuthDialog'
 
 function FinalCta() {
-  const navigate = useNavigate()
+  const { openAuth } = useAuthDialog()
 
   return (
     <section aria-labelledby="cta-heading" className="pb-16 sm:pb-20 lg:pb-24">
@@ -27,12 +27,9 @@ function FinalCta() {
             >
               Start your search in one place
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base text-text-muted">
-              Add your CV, set your preferences, and let the ranking do the first pass for you.
-            </p>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto" onClick={() => openAuth('register')}>
                 Get started
                 <ArrowRight aria-hidden="true" />
               </Button>
@@ -40,7 +37,7 @@ function FinalCta() {
                 variant="secondary"
                 size="lg"
                 className="w-full sm:w-auto"
-                onClick={() => navigate('/login')}
+                onClick={() => openAuth('login')}
               >
                 Log in
               </Button>

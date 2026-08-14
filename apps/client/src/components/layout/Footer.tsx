@@ -53,7 +53,7 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-border-ui pt-6">
+        <div className="mt-4 border-t border-border-ui pt-6">
           <p className="text-sm text-text-muted">
             © {new Date().getFullYear()} Careenix. All rights reserved.
           </p>

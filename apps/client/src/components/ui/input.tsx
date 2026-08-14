@@ -1,15 +1,22 @@
-import * as React from "react"
+import * as React from 'react'
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils'
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
   return (
     <input
       type={type}
       data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-2xl border border-transparent bg-input/50 px-2.5 py-1 text-base transition-[color,box-shadow] duration-200 outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
+        'h-11 w-full min-w-0 rounded-xl border border-border-ui bg-surface px-3.5 text-base text-text-body shadow-sm',
+        'transition-[color,border-color,box-shadow] duration-150 ease-out outline-none',
+        'placeholder:text-text-muted/70',
+        'hover:border-text-body/25',
+        'focus-visible:border-gold focus-visible:ring-3 focus-visible:ring-gold/25',
+        'disabled:pointer-events-none disabled:opacity-50',
+        'aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20',
+        'motion-reduce:transition-none sm:text-sm',
+        className,
       )}
       {...props}
     />

@@ -27,9 +27,15 @@ export const buttonVariants = cva(
           'focus-visible:outline-text-body',
         ],
         ghost: [
-          'border-transparent bg-transparent text-accent',
+          'border-transparent bg-transparent text-text-body',
           'hover:bg-surface-tint hover:text-soft-ink',
           'active:bg-surface-tint active:text-soft-ink',
+        ],
+        social: [
+          'border-border-ui bg-surface text-text-body shadow-sm',
+          'hover:border-text-body/25 hover:bg-surface-tint hover:shadow-md',
+          'active:bg-surface-tint active:shadow-sm',
+          'hover:scale-100 active:scale-[0.99]',
         ],
       },
       size: {

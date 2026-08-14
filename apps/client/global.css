@@ -5,63 +5,83 @@
 
 /* ---------- Design tokens (light) ---------- */
 :root {
-  --c-bg:           #F7F2F3;
+  --c-bg:           #F6F3EE;
   --c-surface:      #FFFFFF;
-  --c-surface-tint: #FBEEEF;
-  --c-border:       #E7D5D8;
+  --c-surface-tint: #F1EAE0;  /* hover / subtly elevated surface */
+  --c-chrome:       #FFFFFF;  /* header + footer: brighter than the page */
+  --c-border:       #E5DCCD;
 
-  --c-text:         #2A0609;
-  --c-text-muted:   #7A5057;
+  --c-text:         #370000;  /* brand Text */
+  --c-text-muted:   #7A5A50;
 
-  --c-brand:        #913D46;
-  --c-brand-hover:  #5E151D;
-  --c-on-brand:     #FBEAEC;
+  --c-soft:         #EBE0CF;
+  --c-soft-ink:     #722300;
 
-  --c-accent:       #E8820E;
+  --c-tile:         #f0b000;
+  --c-on-tile:      #FBFAF9;
 
-  --c-success:      #378249;
-  --c-warning:      #C98A16;
-  --c-error:        #CE2B1B;
-}
+  --c-gold:         #F0B100;
+  --c-gold-hover:   #D09A00;
+  --c-on-gold:      #722300;
+  --c-gold-ink:     #722300;
+
+  --c-accent:       #722300;  /* brand Accent */
+
+  --c-success:      #1e7628;
+  --c-warning:      #c86e0e;
+  --c-error:        #C81E1E;}
 
 /* ---------- Design tokens (dark) ---------- */
 [data-theme="dark"] {
-  /* Neutral warm-charcoal surfaces — colour is reserved for brand / accents / status */
-  --c-bg:           #161315;
-  --c-surface:      #272021;
-  --c-surface-tint: #2E2126;  /* subtle wine-tinted highlight surface */
-  --c-border:       #3A3335;
+  --c-bg:           #0C0A09;
+  --c-surface:      #1D1816;
+  --c-surface-tint: #241D18;
+  --c-chrome:       #241C17;  /* header + footer: lifted above the page */
+  --c-border:       #332B25;
 
-  --c-text:         #F2EDEF;
-  --c-text-muted:   #A69FA1;
+  --c-text:         #FAF2EA;  /* ivory, sharing the Accent hue instead of neutral white */
+  --c-text-muted:   #B3A49E;
 
-  --c-brand:        #D18892;
-  --c-brand-hover:  #E3A9AE;
-  --c-on-brand:     #2A0609;
+  --c-soft:         #2C231B;
+  --c-soft-ink:     #E3B189;
 
-  --c-accent:       #FBA94E;
+  /* Inverted: maroon fill, gold ink. */
+  --c-tile:         #370000;
+  --c-on-tile:      #F0B100;
 
-  --c-success:      #70B581;
-  --c-warning:      #E8B84A;
-  --c-error:        #F47D6E;
+  --c-gold:         #F0B100;
+  --c-gold-hover:   #d99e0a;
+  --c-on-gold:      #370000;
+  --c-gold-ink:     #f5b70b;
+
+  --c-accent:       #E2884F;  /* brand Accent, lightened to stay legible on dark */
+
+  --c-success:      #00BC5F;
+  --c-warning:      #FFB900;
+  --c-error:        #FF6467;
 }
 
-/* ---------- Map tokens -> Tailwind utilities ----------
-   @theme inline references the live CSS vars, so utilities like
-   bg-brand / text-muted / border-default flip with the theme.
-   Soft backgrounds come from the opacity modifier, e.g. bg-success/10. */
+
 @theme inline {
   --color-bg:           var(--c-bg);
   --color-surface:      var(--c-surface);
   --color-surface-tint: var(--c-surface-tint);
+  --color-chrome:       var(--c-chrome);
   --color-border-ui:    var(--c-border);
 
   --color-text-body:    var(--c-text);
   --color-text-muted:   var(--c-text-muted);
 
-  --color-brand:        var(--c-brand);
-  --color-brand-hover:  var(--c-brand-hover);
-  --color-on-brand:     var(--c-on-brand);
+  --color-soft:         var(--c-soft);
+  --color-soft-ink:     var(--c-soft-ink);
+
+  --color-tile:         var(--c-tile);
+  --color-on-tile:      var(--c-on-tile);
+
+  --color-gold:         var(--c-gold);
+  --color-gold-hover:   var(--c-gold-hover);
+  --color-on-gold:      var(--c-on-gold);
+  --color-gold-ink:     var(--c-gold-ink);
 
   --color-accent:       var(--c-accent);
 
@@ -70,32 +90,16 @@
   --color-error:        var(--c-error);
 }
 
+@utility glow-top {
+  background-image: radial-gradient(
+    120% 120% at 50% 0%,
+    color-mix(in oklab, var(--c-accent) 20%, transparent),
+    transparent 62%
+  );
+}
+
 /* Base page colours */
 body {
   background: var(--c-bg);
   color: var(--c-text);
 }
-
-/* ============================================================
-   USAGE (React + Tailwind v4)
-
-   <html data-theme="dark"> ... </html>   // toggle in JS
-
-   <div className="bg-surface border border-border-ui text-text-body">
-     <span className="text-text-muted">Productboard · Прага</span>
-     <button className="bg-brand text-on-brand hover:bg-brand-hover">
-       Переглянути
-     </button>
-     <span className="text-accent">Нове</span>
-     <span className="bg-success/10 text-success">Застосовано</span>
-     <span className="bg-error/10 text-error">Не активна</span>
-   </div>
-
-   Soft fills use the opacity modifier (v4 handles it via color-mix):
-     bg-brand/10, bg-success/10, bg-warning/10, bg-error/10, bg-accent/10
-
-   Toggle helper:
-   const toggle = () =>
-     document.documentElement.dataset.theme =
-       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-   ============================================================ */

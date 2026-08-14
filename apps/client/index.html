@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <meta
+      name="description"
+      content="Careenix is an AI job-search assistant: vacancies from several sources in one place, ranked against your CV."
+    />
+    <title>Careenix — AI job-search assistant</title>
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('careenix-theme')
+          document.documentElement.dataset.theme = stored === 'dark' || stored === 'light' ? stored : 'dark'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

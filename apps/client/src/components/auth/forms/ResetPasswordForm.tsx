@@ -11,6 +11,7 @@ const ResetPasswordForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void })
       <form className="space-y-5" onSubmit={(event) => event.preventDefault()}>
         <FormField
           label="Email"
+          icon={Mail}
           name="email"
           type="email"
           autoComplete="email"
@@ -19,7 +20,6 @@ const ResetPasswordForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void })
         />
 
         <Button type="submit" size="lg" className="w-full">
-          <Mail aria-hidden="true" />
           Send reset link
         </Button>
 

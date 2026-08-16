@@ -1,12 +1,14 @@
 import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { Button } from '@/components/ui/button'
-import { useAuthDialog } from '@/hooks/useAuthDialog'
+import { useResendConfirmation } from '@/api/auth'
+import { useAuthDialog, type AuthMode } from '@/hooks/useAuthDialog'
 import { cn } from '@/lib/utils'
 import { LoginForm } from './forms/LoginForm'
-import { SignUpForm } from './forms/SignUpForm'
-import { useRef } from 'react'
+import { RegisterForm } from './forms/RegisterForm'
+import { useEffect, useState, type ReactNode } from 'react'
 import ResetPasswordForm from './forms/ResetPasswordForm'
+import { CheckEmailForm } from './forms/CheckEmailForm'
 
 const COPY = {
   login: {
@@ -21,7 +23,43 @@ const COPY = {
     title: 'Reset your password',
     description: 'Enter the email you signed up with and we will send you a reset link.',
   },
+  'check-email': {
+    title: 'Confirm your email',
+    description: 'One last step before your first ranked list.',
+  },
 } as const
+
+type FormContext = {
+  openAuth: (mode: AuthMode) => void
+  pendingEmail: string | null
+  onNeedsConfirmation: (email: string) => void
+  onResend: (email: string) => void
+  isResending: boolean
+}
+
+const FORMS: Record<AuthMode, (context: FormContext) => ReactNode> = {
+  login: ({ openAuth, onNeedsConfirmation }) => (
+    <LoginForm
+      onSwitchToRegister={() => openAuth('register')}
+      onSwitchToResetPassword={() => openAuth('reset-password')}
+      onNeedsConfirmation={onNeedsConfirmation}
+    />
+  ),
+  register: ({ openAuth, onNeedsConfirmation }) => (
+    <RegisterForm onSwitchToLogin={() => openAuth('login')} onRegistered={onNeedsConfirmation} />
+  ),
+  'reset-password': ({ openAuth }) => (
+    <ResetPasswordForm onSwitchToLogin={() => openAuth('login')} />
+  ),
+  'check-email': ({ openAuth, pendingEmail, onResend, isResending }) => (
+    <CheckEmailForm
+      email={pendingEmail ?? undefined}
+      onResend={onResend}
+      isResending={isResending}
+      onSwitchToLogin={() => openAuth('login')}
+    />
+  ),
+}
 
 const overlayClasses = cn(
   'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm',
@@ -38,11 +76,22 @@ const contentClasses = cn(
 
 function AuthDialog() {
   const { mode, isOpen, openAuth, closeAuth } = useAuthDialog()
-  const lastModeRef = useRef<keyof typeof COPY>('login')
-  if (mode) lastModeRef.current = mode
+  const [lastMode, setLastMode] = useState<AuthMode>('login')
 
-  const activeMode = mode ?? lastModeRef.current
+  useEffect(() => {
+    if (mode) setLastMode(mode)
+  }, [mode])
+
+  const activeMode = mode ?? lastMode
   const copy = COPY[activeMode]
+
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+  const { mutate: resend, isPending: isResending } = useResendConfirmation()
+
+  const handleNeedsConfirmation = (email: string) => {
+    setPendingEmail(email)
+    openAuth('check-email')
+  }
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={(next) => !next && closeAuth()}>
@@ -70,13 +119,13 @@ function AuthDialog() {
               {copy.description}
             </Dialog.Description>
 
-            {activeMode === 'register' ? (
-              <SignUpForm onSwitchToLogin={() => openAuth('login')} />
-            ) : activeMode === 'login' ? (
-              <LoginForm onSwitchToSignUp={() => openAuth('register')} onSwitchToResetPassword={() => openAuth('reset-password')} />
-            ) : (
-              <ResetPasswordForm onSwitchToLogin={() => openAuth('login')} />
-            )}
+            {FORMS[activeMode]({
+              openAuth,
+              pendingEmail,
+              onNeedsConfirmation: handleNeedsConfirmation,
+              onResend: (email) => resend({ email }),
+              isResending,
+            })}
           </Dialog.Content>
         </div>
       </Dialog.Portal>

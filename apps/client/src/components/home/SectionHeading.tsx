@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
 
 /* Shared heading block so every section opens with the same rhythm. */
 function SectionHeading({

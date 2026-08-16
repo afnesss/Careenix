@@ -2,8 +2,8 @@ import { MailCheck, RotateCw, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/button'
-import { FormField } from '@/components/ui/form-field'
+import { Button } from '@/shared/ui/button'
+import { FormField } from '@/shared/ui/form-field'
 import { AuthSwitch } from '../SocialAuth'
 
 const RESEND_COOLDOWN_SECONDS = 60

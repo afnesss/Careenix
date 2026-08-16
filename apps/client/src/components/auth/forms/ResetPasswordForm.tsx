@@ -1,8 +1,8 @@
 import { Mail } from "lucide-react"
 
-import { FormField } from "@/components/ui/form-field"
+import { FormField } from "@/shared/ui/form-field"
 import { AuthLegalNote, AuthSwitch } from "../SocialAuth"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/shared/ui/button"
 
 const ResetPasswordForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
   return (

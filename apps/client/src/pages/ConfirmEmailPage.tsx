@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { useConfirm } from '@/api/auth'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/shared/ui/button'
 
 const ConfirmEmailPage = () => {
   const { mutate, isSuccess, isError } = useConfirm()

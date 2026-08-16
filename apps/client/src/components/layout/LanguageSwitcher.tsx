@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
 
 /* Czech and English are the launch locales. UI-only for now: the control is
    controlled by the header and does not translate anything yet. */

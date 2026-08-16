@@ -1,8 +1,8 @@
 import { Lock, LogIn, Mail } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-import { FormField } from '@/components/ui/form-field'
-import { cn } from '@/lib/utils'
+import { Button } from '@/shared/ui/button'
+import { FormField } from '@/shared/ui/form-field'
+import { cn } from '@/shared/lib/cn'
 import { authLinkClasses } from '../authClasses'
 import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'

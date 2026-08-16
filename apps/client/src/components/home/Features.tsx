@@ -8,7 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { Container } from '@/components/layout/Container'
+import { Container } from '@/shared/ui/container'
 import { SectionHeading } from './SectionHeading'
 
 const FEATURES: { icon: LucideIcon; title: string; description: string }[] = [

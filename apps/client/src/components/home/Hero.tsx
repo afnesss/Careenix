@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 
-import { Container } from '@/components/layout/Container'
-import { Button } from '@/components/ui/button'
+import { Container } from '@/shared/ui/container'
+import { Button } from '@/shared/ui/button'
 import { useAuthDialog } from '@/hooks/useAuthDialog'
 
 function Hero() {

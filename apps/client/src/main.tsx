@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/epilogue'
 import './index.css'
 import App from './App.tsx'
-import { queryClient } from './api/queryClient'
+import { queryClient } from '@/shared/api/queryClient'
 import { Toaster } from 'sonner'
 
 const toasterStyle = {

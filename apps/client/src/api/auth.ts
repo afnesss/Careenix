@@ -1,27 +1,27 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "./client";
-import { setAccessToken } from "./token";
+import { http } from '@/shared/api/client';
+import { setAccessToken } from '@/shared/api/tokenStorage';
 import { toast } from "sonner";
-import { getApiProblem, getErrorMessage } from "./errors";
+import { getApiProblem, getErrorMessage } from '@/shared/api/errors';
 import type { AuthResponse, ConfirmEmailRequest, LoginRequest, RegisterRequest } from "@/types/auth";
 
 export const login = async (body: LoginRequest) => {
-  const res = await api.post<AuthResponse>('/auth/login', body)
+  const res = await http.post<AuthResponse>('/auth/login', body)
   return res.data
 }
 
 export const register = async (body: RegisterRequest) => {
-  const res = await api.post<{ message: string }>('/auth/register', body)
+  const res = await http.post<{ message: string }>('/auth/register', body)
   return res.data
 }
 
 export const confirmEmail = async (body: ConfirmEmailRequest) => {
-  const res = await api.post<{ message: string }>('/auth/confirm-email', body)
+  const res = await http.post<{ message: string }>('/auth/confirm-email', body)
   return res.data
 }
 
 export const resendConfirmation = async (body: { email: string }) => {
-  const res = await api.post<{ message: string }>('/auth/resend-confirmation', body)
+  const res = await http.post<{ message: string }>('/auth/resend-confirmation', body)
   return res.data
 }
 

@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
 
 export const authLinkClasses = cn(
   'cursor-pointer rounded-md font-medium text-accent transition-colors duration-150',

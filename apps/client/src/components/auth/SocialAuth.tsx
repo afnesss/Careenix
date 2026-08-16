@@ -1,6 +1,6 @@
 import googleIcon from '@/assets/icons/google-icon.svg'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/shared/ui/button'
+import { cn } from '@/shared/lib/cn'
 import { authLinkClasses } from './authClasses'
 
 function GoogleAuthButton({ label }: { label: string }) {

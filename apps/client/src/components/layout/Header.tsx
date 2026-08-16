@@ -2,9 +2,9 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { useAuthDialog } from '@/hooks/useAuthDialog'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Container } from './Container'
+import { cn } from '@/shared/lib/cn'
+import { Button } from '@/shared/ui/button'
+import { Container } from '@/shared/ui/container'
 import { LanguageSwitcher, type LanguageCode } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 

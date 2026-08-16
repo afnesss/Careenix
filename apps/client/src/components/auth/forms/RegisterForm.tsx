@@ -1,7 +1,7 @@
 import { ArrowRight, Lock, Mail, User } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-import { FormField } from '@/components/ui/form-field'
+import { Button } from '@/shared/ui/button'
+import { FormField } from '@/shared/ui/form-field'
 import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'
 import { useForm } from 'react-hook-form'

@@ -1,7 +1,7 @@
 import { Mail } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
-import { Container } from './Container'
+import { cn } from '@/shared/lib/cn'
+import { Container } from '@/shared/ui/container'
 
 const linkClasses = cn(
   'rounded-lg text-sm text-text-muted transition-colors duration-150 hover:text-text-body',

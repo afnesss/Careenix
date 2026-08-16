@@ -1,9 +1,9 @@
-import { Features } from '@/components/home/Features'
-import { FinalCta } from '@/components/home/FinalCta'
-import { Hero } from '@/components/home/Hero'
-import { HowItHelps } from '@/components/home/HowItHelps'
-import { Footer } from '@/components/layout/Footer'
-import { Header } from '@/components/layout/Header'
+import { Features } from './sections/Features'
+import { FinalCta } from './sections/FinalCta'
+import { Hero } from './sections/Hero'
+import { HowItHelps } from './sections/HowItHelps'
+import { Footer } from '@/widgets/Footer'
+import { Header } from '@/widgets/Header'
 
 const HomePage = () => {
   return (

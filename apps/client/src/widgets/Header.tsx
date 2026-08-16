@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 
-import { useAuthDialog } from '@/hooks/useAuthDialog'
+import { useAuthDialog } from '@/features/auth/useAuthDialog'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'

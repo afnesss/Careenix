@@ -5,6 +5,7 @@ import '@fontsource-variable/epilogue'
 import './index.css'
 import App from './App.tsx'
 import { queryClient } from '@/shared/api/queryClient'
+import { ThemeProvider } from '@/shared/theme'
 import { Toaster } from 'sonner'
 
 const toasterStyle = {
@@ -20,13 +21,15 @@ const toasterStyle = {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-      <Toaster
-        position="top-right"
-        richColors
-        style={toasterStyle}
-      />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <App />
+        <Toaster
+          position="top-right"
+          richColors
+          style={toasterStyle}
+        />
+      </QueryClientProvider>
+    </ThemeProvider>
   </StrictMode>,
 )

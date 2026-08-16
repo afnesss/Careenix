@@ -2,8 +2,8 @@ import { CheckCircle2, CircleAlert, Link2Off, Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { useConfirm } from '@/api/auth'
-import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { useConfirm } from '@/features/auth/queries'
+import { ThemeToggle } from '@/widgets/ThemeToggle'
 import { Button } from '@/shared/ui/button'
 
 const ConfirmEmailPage = () => {

@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { MailCheck, RotateCw, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -5,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { AuthSwitch } from '../SocialAuth'
+import { resendConfirmationSchema, type ResendConfirmationRequest } from '../../types'
 
 const RESEND_COOLDOWN_SECONDS = 60
 
@@ -24,7 +26,7 @@ function CheckEmailForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<{ email: string }>()
+  } = useForm<ResendConfirmationRequest>({ resolver: zodResolver(resendConfirmationSchema) })
 
   useEffect(() => {
     if (secondsLeft === 0) return
@@ -96,7 +98,7 @@ function CheckEmailForm({
             autoComplete="email"
             placeholder="you@example.com"
             error={errors.email?.message}
-            {...register('email', { required: 'Email is required' })}
+            {...register('email')}
           />
 
           <Button

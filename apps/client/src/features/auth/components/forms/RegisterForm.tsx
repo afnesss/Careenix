@@ -4,14 +4,22 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useRegister } from '@/api/auth'
-import type { RegisterRequest } from '@/types/auth'
+import { z } from 'zod'
+import { useRegister } from '../../queries'
+import { registerSchema } from '../../types'
 
+const registerFormSchema = registerSchema
+  .extend({
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
 
-type RegisterFormValues = RegisterRequest & {
-  confirmPassword: string
-}
+type RegisterFormValues = z.infer<typeof registerFormSchema>
 
 function RegisterForm({
   onSwitchToLogin,
@@ -23,9 +31,8 @@ function RegisterForm({
   const {
     register,
     handleSubmit,
-    getValues,
-    formState: { errors }
-  } = useForm<RegisterFormValues>()
+    formState: { errors },
+  } = useForm<RegisterFormValues>({ resolver: zodResolver(registerFormSchema) })
 
   const { mutate, isPending } = useRegister()
 
@@ -48,8 +55,8 @@ function RegisterForm({
           type="text"
           autoComplete="name"
           placeholder="Your Name"
-          {...register("displayName")}
-          error={errors.displayName?.message?.toString()}
+          {...register('displayName')}
+          error={errors.displayName?.message}
         />
 
         <FormField
@@ -58,10 +65,8 @@ function RegisterForm({
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
-          {...register("email", {
-            required: "Email is required",
-          })}
-          error={errors.email?.message?.toString()}
+          {...register('email')}
+          error={errors.email?.message}
         />
 
         <FormField
@@ -70,15 +75,8 @@ function RegisterForm({
           control={PasswordField}
           autoComplete="new-password"
           placeholder="Your password"
-          error={errors.password?.message?.toString()}
-          {...register("password", {
-            required: "Password is required",
-            minLength: { value: 8, message: 'Password must be at least 8 characters' },
-            pattern: {
-              value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-              message: 'Include an uppercase letter, a lowercase letter and a number',
-            },
-          })}
+          error={errors.password?.message}
+          {...register('password')}
         />
 
         <FormField
@@ -87,12 +85,8 @@ function RegisterForm({
           control={PasswordField}
           autoComplete="new-password"
           placeholder="Repeat your password"
-          error={errors.confirmPassword?.message?.toString()}
-          {...register("confirmPassword", {
-            required: "Please confirm your password",
-            validate: (value) =>
-              value === getValues('password') || 'Passwords do not match'
-          })}
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
         />
 
         <Button type="submit" size="lg" className="w-full mb-0 mt-3" disabled={isPending}>

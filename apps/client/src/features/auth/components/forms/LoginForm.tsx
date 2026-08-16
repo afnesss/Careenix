@@ -3,12 +3,12 @@ import { Lock, LogIn, Mail } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { cn } from '@/shared/lib/cn'
-import { authLinkClasses } from '../authClasses'
 import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'
-import { useForm } from "react-hook-form";
-import { useLogin } from '@/api/auth'
-import type { LoginRequest } from '@/types/auth'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { useLogin } from '../../queries'
+import { loginSchema, type LoginRequest } from '../../types'
 
 function LoginForm({
   onSwitchToRegister,
@@ -22,8 +22,8 @@ function LoginForm({
   const {
     register,
     handleSubmit,
-    formState: { errors }
-  } = useForm<LoginRequest>()
+    formState: { errors },
+  } = useForm<LoginRequest>({ resolver: zodResolver(loginSchema) })
 
   const { mutate, isPending } = useLogin({ onEmailNotConfirmed: onNeedsConfirmation })
 
@@ -43,10 +43,8 @@ function LoginForm({
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
-          {...register("email", {
-            required: "Email is required",
-          })}
-          error={errors.email?.message?.toString()}
+          {...register('email')}
+          error={errors.email?.message}
         />
 
         <FormField
@@ -55,12 +53,19 @@ function LoginForm({
           control={PasswordField}
           autoComplete="current-password"
           placeholder="Your password"
-          error={errors.password?.message?.toString()}
-          {...register("password", {
-            required: "Password is required",
-          })}
+          error={errors.password?.message}
+          {...register('password')}
           action={
-            <button type="button" className={cn(authLinkClasses, 'text-sm')} onClick={onSwitchToResetPassword}>
+            <button
+              type="button"
+              onClick={onSwitchToResetPassword}
+              className={cn(
+                'cursor-pointer rounded-md text-sm font-medium text-accent transition-colors duration-150',
+                'hover:text-soft-ink hover:underline',
+                'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
+                'motion-reduce:transition-none',
+              )}
+            >
               Forgot password?
             </button>
           }

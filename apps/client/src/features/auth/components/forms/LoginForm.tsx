@@ -12,11 +12,11 @@ import { loginSchema, type LoginRequest } from '../../types'
 
 function LoginForm({
   onSwitchToRegister,
-  onSwitchToResetPassword,
+  onSwitchToForgotPassword,
   onNeedsConfirmation,
 }: {
   onSwitchToRegister: () => void
-  onSwitchToResetPassword: () => void
+  onSwitchToForgotPassword: () => void
   onNeedsConfirmation: (email: string) => void
 }) {
   const {
@@ -58,7 +58,7 @@ function LoginForm({
           action={
             <button
               type="button"
-              onClick={onSwitchToResetPassword}
+              onClick={onSwitchToForgotPassword}
               className={cn(
                 'cursor-pointer rounded-md text-sm font-medium text-accent transition-colors duration-150',
                 'hover:text-soft-ink hover:underline',

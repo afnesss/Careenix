@@ -18,13 +18,30 @@ export const registerSchema = z.object({
     ),
 })
 
-export const resendConfirmationSchema = z.object({
+export const resendEmailSchema = z.object({
   email: z.email('Enter a valid email'),
 })
 
+export const resetPasswordFormSchema = z
+  .object({
+    newPassword: registerSchema.shape.password,
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+
 export type LoginRequest = z.infer<typeof loginSchema>
 export type RegisterRequest = z.infer<typeof registerSchema>
-export type ResendConfirmationRequest = z.infer<typeof resendConfirmationSchema>
+export type ResendEmailRequest = z.infer<typeof resendEmailSchema>
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>
+
+export type ResetPasswordRequest = {
+  userId: string
+  code: string
+  newPassword: string
+}
 
 export type AuthUser = {
   id: string

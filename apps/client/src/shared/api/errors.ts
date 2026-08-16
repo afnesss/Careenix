@@ -6,9 +6,9 @@ export type ApiProblem = {
   code?: string
 }
 export const getApiProblem = (error: unknown) =>
-  (error as AxiosError<ApiProblem>).response?.data
+  (error as AxiosError<ApiProblem> | null | undefined)?.response?.data
 
 export const getErrorMessage = (error: unknown) => {
-  const problem = (error as AxiosError<ApiProblem>).response?.data
+  const problem = getApiProblem(error)
   return problem?.detail ?? problem?.title ?? 'Something went wrong. Please try again.'
 }

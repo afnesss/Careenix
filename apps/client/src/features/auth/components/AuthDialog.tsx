@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/cn'
 import { LoginForm } from './forms/LoginForm'
 import { RegisterForm } from './forms/RegisterForm'
 import { useState, type ReactNode } from 'react'
-import ResetPasswordForm from './forms/ResetPasswordForm'
+import { ForgotPasswordForm } from './forms/ForgotPasswordForm'
 import { CheckEmailForm } from './forms/CheckEmailForm'
 
 const COPY = {
@@ -19,7 +19,7 @@ const COPY = {
     title: 'Create your account',
     description: 'Set your preferences, add your CV, and get your first ranked list.',
   },
-  'reset-password': {
+  'forgot-password': {
     title: 'Reset your password',
     description: 'Enter the email you signed up with and we will send you a reset link.',
   },
@@ -41,15 +41,15 @@ const FORMS: Record<AuthMode, (context: FormContext) => ReactNode> = {
   login: ({ openAuth, onNeedsConfirmation }) => (
     <LoginForm
       onSwitchToRegister={() => openAuth('register')}
-      onSwitchToResetPassword={() => openAuth('reset-password')}
+      onSwitchToForgotPassword={() => openAuth('forgot-password')}
       onNeedsConfirmation={onNeedsConfirmation}
     />
   ),
   register: ({ openAuth, onNeedsConfirmation }) => (
     <RegisterForm onSwitchToLogin={() => openAuth('login')} onRegistered={onNeedsConfirmation} />
   ),
-  'reset-password': ({ openAuth }) => (
-    <ResetPasswordForm onSwitchToLogin={() => openAuth('login')} />
+  'forgot-password': ({ openAuth }) => (
+    <ForgotPasswordForm onSwitchToLogin={() => openAuth('login')} />
   ),
   'check-email': ({ openAuth, pendingEmail, onResend, isResending }) => (
     <CheckEmailForm

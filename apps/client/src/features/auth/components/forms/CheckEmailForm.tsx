@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { AuthSwitch } from '../SocialAuth'
-import { resendConfirmationSchema, type ResendConfirmationRequest } from '../../types'
+import { resendEmailSchema, type ResendEmailRequest } from '../../types'
 
 const RESEND_COOLDOWN_SECONDS = 60
 
@@ -26,7 +26,7 @@ function CheckEmailForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResendConfirmationRequest>({ resolver: zodResolver(resendConfirmationSchema) })
+  } = useForm<ResendEmailRequest>({ resolver: zodResolver(resendEmailSchema) })
 
   useEffect(() => {
     if (secondsLeft === 0) return

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 
 export const AUTH_PARAM = 'auth'
 
-const AUTH_MODES = ['login', 'register', 'reset-password', 'check-email'] as const
+const AUTH_MODES = ['login', 'register', 'forgot-password', 'check-email'] as const
 
 export type AuthMode = (typeof AUTH_MODES)[number]
 

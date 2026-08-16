@@ -42,8 +42,22 @@ export const useResendConfirmation = () =>
     },
   })
 
-export const useConfirm = () =>
+export const useConfirmEmail = () =>
   useMutation({
     mutationFn: authApi.confirmEmail,
+    onError: () => { },
+  })
+
+export const useForgotPassword = () =>
+  useMutation({
+    mutationFn: authApi.forgotPassword,
+    onSuccess: (data) => {
+      toast.success(data.message)
+    },
+  })
+
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: authApi.resetPassword,
     onError: () => {},
   })

@@ -135,7 +135,28 @@ public sealed class AuthService : IAuthService
       return;
     }
 
-    await _emailSender.SendEmailConfirmationAsync(user.Email!, user.DisplayName, confirmationUrl);
+    try
+    {
+      await _emailSender.SendEmailConfirmationAsync(user.Email!, user.DisplayName, confirmationUrl);
+    }
+    catch (HttpRequestException exception)
+    {
+      _logger.LogError(
+        exception,
+        "Failed to send the confirmation email to user {UserId}.",
+        user.Id);
+    }
+  }
+
+  public async Task ResendConfirmationEmailAsync(string email)
+  {
+    var user = await _userManager.FindByEmailAsync(email.Trim());
+    if (user is null || user.EmailConfirmed)
+    {
+      return;
+    }
+
+    await SendConfirmationEmail(user);
   }
 
   public async Task<IdentityResult> ConfirmEmailAsync(string userId, string code)

@@ -9,6 +9,7 @@ public interface IAuthService
   Task<IdentityResult> RegisterAsync(string email, string password, string? displayName);
   Task<LoginResult> LoginAsync(string email, string password);
   Task SendConfirmationEmail(AppUser user);
+  Task ResendConfirmationEmailAsync(string email);
   Task<IdentityResult> ConfirmEmailAsync(string userId, string code);
   Task<LoginResult> RefreshAsync(string rawRefreshToken);
   Task LogoutAsync(string rawRefreshToken);

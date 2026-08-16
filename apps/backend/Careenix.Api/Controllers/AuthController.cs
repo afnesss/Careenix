@@ -191,6 +191,18 @@ public class AuthController : ApiControllerBase
   }
 
   [AllowAnonymous]
+  [HttpPost("resend-confirmation")]
+  public async Task<ActionResult> ResendConfirmation(ForgotPasswordRequest request)
+  {
+    await _authService.ResendConfirmationEmailAsync(request.Email);
+
+    return Accepted(new
+    {
+      message = "If the account exists and is not confirmed yet, a confirmation link has been sent."
+    });
+  }
+
+  [AllowAnonymous]
   [HttpPost("forgot-password")]
   public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest request)
   {

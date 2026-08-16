@@ -7,7 +7,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { Button } from '@/components/ui/button'
 
 const ConfirmEmailPage = () => {
-  const confirmMutation = useConfirm()
+  const { mutate, isSuccess, isError } = useConfirm()
   const [searchParams] = useSearchParams()
 
   const userId = searchParams.get('userId')
@@ -20,9 +20,8 @@ const ConfirmEmailPage = () => {
     if (hasConfirmed.current || !userId || !code) return
 
     hasConfirmed.current = true
-    confirmMutation.mutate({ userId, code })
-
-  }, [])
+    mutate({ userId, code })
+  }, [userId, code, mutate])
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text-body">
@@ -54,13 +53,7 @@ const ConfirmEmailPage = () => {
                 </Button>
               </div>
             </>
-          ) : confirmMutation.isPending ? (
-            <>
-              <StatusIcon icon={Loader2} tone="neutral" spin />
-              <h1 className="mt-6 text-2xl font-semibold tracking-tight">Confirming your email</h1>
-              <p className="mt-3 text-sm text-text-muted">This only takes a moment.</p>
-            </>
-          ) : confirmMutation.isSuccess ? (
+          ) : isSuccess ? (
             <>
               <StatusIcon icon={CheckCircle2} tone="success" />
               <h1 className="mt-6 text-2xl font-semibold tracking-tight">Email confirmed</h1>
@@ -73,7 +66,7 @@ const ConfirmEmailPage = () => {
                 </Button>
               </div>
             </>
-          ) : (
+          ) : isError ? (
             <>
               <StatusIcon icon={CircleAlert} tone="error" />
               <h1 className="mt-6 text-2xl font-semibold tracking-tight">This link didn't work</h1>
@@ -89,6 +82,12 @@ const ConfirmEmailPage = () => {
                   <Link to="/">Back to Careenix</Link>
                 </Button>
               </div>
+            </>
+          ) : (
+            <>
+              <StatusIcon icon={Loader2} tone="neutral" spin />
+              <h1 className="mt-6 text-2xl font-semibold tracking-tight">Confirming your email</h1>
+              <p className="mt-3 text-sm text-text-muted">This only takes a moment.</p>
             </>
           )}
         </div>

@@ -6,7 +6,7 @@ import { useAuthDialog, type AuthMode } from '@/hooks/useAuthDialog'
 import { cn } from '@/lib/utils'
 import { LoginForm } from './forms/LoginForm'
 import { RegisterForm } from './forms/RegisterForm'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import ResetPasswordForm from './forms/ResetPasswordForm'
 import { CheckEmailForm } from './forms/CheckEmailForm'
 
@@ -78,9 +78,7 @@ function AuthDialog() {
   const { mode, isOpen, openAuth, closeAuth } = useAuthDialog()
   const [lastMode, setLastMode] = useState<AuthMode>('login')
 
-  useEffect(() => {
-    if (mode) setLastMode(mode)
-  }, [mode])
+  if (mode && mode !== lastMode) setLastMode(mode)
 
   const activeMode = mode ?? lastMode
   const copy = COPY[activeMode]

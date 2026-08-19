@@ -10,7 +10,7 @@ import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { StatusCard } from '@/shared/ui/status-card'
-import { ThemeToggle } from '@/widgets/ThemeToggle'
+import { Header } from '@/widgets/Header'
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams()
@@ -37,17 +37,7 @@ const ResetPasswordPage = () => {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text-body">
-      <header className="border-b border-border-ui bg-chrome">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            to="/"
-            className="rounded-lg text-lg font-semibold tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-ink"
-          >
-            Careenix
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
+      <Header minimal />
 
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="w-full max-w-md rounded-3xl border border-border-ui bg-surface p-8 shadow-md">

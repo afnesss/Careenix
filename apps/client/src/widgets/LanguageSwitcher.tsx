@@ -23,7 +23,7 @@ function LanguageSwitcher({
       role="group"
       aria-label="Language"
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-xl border border-border-ui bg-bg p-0.5',
+        'inline-flex h-8 items-center gap-0.5 rounded-xl border border-border-ui bg-bg p-0.5',
         className,
       )}
     >
@@ -39,7 +39,7 @@ function LanguageSwitcher({
             title={language.name}
             onClick={() => onChange(language.code)}
             className={cn(
-              'rounded-lg px-2.5 py-1 text-sm font-medium transition-colors duration-150',
+              'inline-flex h-full items-center rounded-lg px-2.5 text-sm font-medium transition-colors duration-150',
               'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
               'motion-reduce:transition-none hover:cursor-pointer',
               isActive

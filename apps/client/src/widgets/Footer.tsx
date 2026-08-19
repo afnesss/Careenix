@@ -29,7 +29,7 @@ function Footer() {
                 <li>
                   <a href="mailto:hello@careenix.com" className={cn(linkClasses, 'inline-flex items-center gap-2')}>
                     <Mail aria-hidden="true" className="size-4" />
-                    hello@careenix.com
+                    support@careenix.com
                   </a>
                 </li>
               </ul>

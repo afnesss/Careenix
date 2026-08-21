@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
@@ -15,15 +16,17 @@ public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
   private readonly JwtOptions _jwtOptions;
+  private readonly string _clientUrl;
 
-  private readonly GoogleAuthOptions _googleAuthOptions;
-
-  public AuthController(IAuthService authService, IOptions<JwtOptions> jwtOptions, IOptions<GoogleAuthOptions> googleAuthOptions)
+  public AuthController(
+    IAuthService authService,
+    IOptions<JwtOptions> jwtOptions,
+    IConfiguration configuration)
   {
     _authService = authService;
     _jwtOptions = jwtOptions.Value;
-    _googleAuthOptions = googleAuthOptions.Value;
-
+    _clientUrl = configuration["ClientUrl"]?.TrimEnd('/')
+      ?? throw new InvalidOperationException("ClientUrl is not configured.");
   }
 
   [AllowAnonymous]
@@ -41,6 +44,33 @@ public class AuthController : ApiControllerBase
       StatusCodes.Status201Created,
       new { message = "User registered. Email confirmation is required." });
 
+  }
+
+  [HttpGet("me")]
+  public async Task<ActionResult<AuthUserResponse>> Me()
+  {
+    var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+    if (string.IsNullOrWhiteSpace(userId))
+    {
+      return Unauthorized();
+    }
+
+    var user = await _authService.GetCurrentUserAsync(userId);
+
+    if (user is null)
+    {
+      return NotFound();
+    }
+
+    return Ok(new AuthUserResponse
+    {
+      Id = user.Id,
+      Email = user.Email,
+      CreditBalance = user.CreditBalance,
+      DisplayName = user.DisplayName,
+      EmailConfirmed = user.EmailConfirmed
+    });
   }
 
   [AllowAnonymous]
@@ -292,11 +322,9 @@ public class AuthController : ApiControllerBase
           result.IdentityResult);
     }
 
-    var loginResult = result.LoginResult;
+    var refreshToken = result.RefreshToken;
 
-    if (loginResult is null ||
-        string.IsNullOrWhiteSpace(loginResult.AccessToken) ||
-        string.IsNullOrWhiteSpace(loginResult.RefreshToken))
+    if (refreshToken is null)
     {
       await HttpContext.SignOutAsync("GoogleExternal");
 
@@ -305,7 +333,7 @@ public class AuthController : ApiControllerBase
           title: "Google login failed.");
     }
 
-    Response.Cookies.Append("refreshToken", loginResult.RefreshToken,
+    Response.Cookies.Append("refreshToken", refreshToken,
       new CookieOptions
       {
         HttpOnly = true,
@@ -317,7 +345,7 @@ public class AuthController : ApiControllerBase
 
     await HttpContext.SignOutAsync("GoogleExternal");
 
-    return Redirect(_googleAuthOptions.RedirectUri);
+    return Redirect($"{_clientUrl}/dashboard?googleLogin=success");
   }
 
 

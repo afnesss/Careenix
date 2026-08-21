@@ -2,7 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
-import { useAuthDialog } from '@/features/auth/useAuthDialog'
+import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
@@ -96,44 +96,44 @@ function Header({ minimal = false }: { minimal?: boolean }) {
         </Container>
 
         {!minimal && (
-        <div
-          id="header-menu"
-          aria-hidden={!isMenuOpen}
-          className={cn(
-            'grid transition-[grid-template-rows,opacity] duration-300 ease-out md:hidden motion-reduce:transition-none',
-            isMenuOpen
-              ? 'grid-rows-[1fr] opacity-100'
-              : 'pointer-events-none grid-rows-[0fr] opacity-0',
-          )}
-          onClick={() => setIsMenuOpen(false)}
-        >
-          <div className="overflow-hidden">
-            <div className="border-t border-border-ui bg-chrome shadow-xl">
-              <Container className="flex flex-col gap-3 py-4">
-                <nav aria-label="Section" className="flex flex-col gap-3">
-                  {NAV_LINKS.map((link) => (
-                    <a key={link.label} href={link.href} className={navLinkClasses}>
-                      {link.label}
-                    </a>
-                  ))}
-                </nav>
+          <div
+            id="header-menu"
+            aria-hidden={!isMenuOpen}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-300 ease-out md:hidden motion-reduce:transition-none',
+              isMenuOpen
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] opacity-0',
+            )}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <div className="overflow-hidden">
+              <div className="border-t border-border-ui bg-chrome shadow-xl">
+                <Container className="flex flex-col gap-3 py-4">
+                  <nav aria-label="Section" className="flex flex-col gap-3">
+                    {NAV_LINKS.map((link) => (
+                      <a key={link.label} href={link.href} className={navLinkClasses}>
+                        {link.label}
+                      </a>
+                    ))}
+                  </nav>
 
-                <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
-                  <span className="text-sm text-text-muted">Language</span>
-                  <LanguageSwitcher value={language} onChange={setLanguage} />
-                </div>
-                <div className='grid grid-cols-2 gap-5'>
-                  <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
-                    Log in
-                  </Button>
-                  <Button size="lg" onClick={() => openAuth('register')}>
-                    Get started
-                  </Button>
-                </div>
-              </Container>
+                  <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
+                    <span className="text-sm text-text-muted">Language</span>
+                    <LanguageSwitcher value={language} onChange={setLanguage} />
+                  </div>
+                  <div className='grid grid-cols-2 gap-5'>
+                    <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
+                      Log in
+                    </Button>
+                    <Button size="lg" onClick={() => openAuth('register')}>
+                      Get started
+                    </Button>
+                  </div>
+                </Container>
+              </div>
             </div>
           </div>
-        </div>
         )}
       </header>
 

@@ -47,9 +47,6 @@ builder.Services
     .Validate(
         options => !string.IsNullOrWhiteSpace(options.ClientSecret),
         "GoogleAuth:ClientSecret is required.")
-    .Validate(
-        options => !string.IsNullOrWhiteSpace(options.RedirectUri),
-        "GoogleAuth:RedirectUri is required.")
     .ValidateOnStart();
 
 builder.Services.AddOptions<JwtOptions>()

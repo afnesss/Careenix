@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 
 import { Container } from '@/shared/ui/container'
 import { Button } from '@/shared/ui/button'
-import { useAuthDialog } from '@/features/auth/useAuthDialog'
+import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
 
 function FinalCta() {
   const { openAuth } = useAuthDialog()

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
@@ -25,6 +25,22 @@ export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => vo
     },
   })
 }
+
+export const useRefreshSession = () =>
+  useMutation({
+    mutationFn: authApi.refresh,
+    onSuccess: (data) => {
+      setAccessToken(data.accessToken)
+    },
+  })
+
+export const useCurrentUser = (enabled = true) =>
+  useQuery({
+    queryKey: ['me'],
+    queryFn: authApi.getCurrentUser,
+    enabled,
+    retry: false,
+  })
 
 export const useRegister = () =>
   useMutation({

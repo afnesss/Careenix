@@ -14,5 +14,5 @@ public sealed class LoginResult
 public sealed class GoogleLoginResult
 {
   public IdentityResult IdentityResult { get; init; } = IdentityResult.Success;
-  public LoginResult? LoginResult { get; init; }
+  public string? RefreshToken { get; init; }
 }

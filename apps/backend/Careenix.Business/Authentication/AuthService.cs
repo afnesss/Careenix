@@ -355,7 +355,26 @@ public sealed class AuthService : IAuthService
     return new GoogleLoginResult
     {
       IdentityResult = IdentityResult.Success,
-      LoginResult = await CreateLoginResultAsync(user)
+      RefreshToken = await _tokenService.GenerateRefreshToken(user.Id)
+    };
+  }
+
+  public async Task<AuthenticatedUser?> GetCurrentUserAsync(string userId)
+  {
+    var user = await _userManager.FindByIdAsync(userId);
+
+    if (user is null)
+    {
+      return null;
+    }
+
+    return new AuthenticatedUser
+    {
+      Id = user.Id,
+      Email = user.Email ?? string.Empty,
+      CreditBalance = user.CreditBalance,
+      DisplayName = user.DisplayName,
+      EmailConfirmed = user.EmailConfirmed
     };
   }
 

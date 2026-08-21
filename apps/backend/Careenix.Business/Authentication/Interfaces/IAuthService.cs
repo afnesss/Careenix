@@ -21,4 +21,5 @@ public interface IAuthService
 
 
   Task<GoogleLoginResult> LoginWithGoogleAsync(string googleUserId, string email, string? displayName);
+  Task<AuthenticatedUser?> GetCurrentUserAsync(string userId);
 }

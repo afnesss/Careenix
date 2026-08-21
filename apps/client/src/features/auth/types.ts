@@ -57,6 +57,11 @@ export type AuthResponse = {
   user: AuthUser
 }
 
+export type RefreshTokenResponse = {
+  accessToken: string
+  expiresIn: number
+}
+
 export type MessageResponse = {
   message: string
 }

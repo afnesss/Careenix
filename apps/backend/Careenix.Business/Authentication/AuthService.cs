@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
@@ -19,6 +20,7 @@ public sealed class AuthService : IAuthService
   private readonly string _clientUrl;
   private readonly IEmailService _emailSender;
   private readonly ILogger<AuthService> _logger;
+  private readonly GoogleAuthOptions _googleAuthOptions;
 
   public AuthService(
     UserManager<AppUser> userManager,
@@ -26,13 +28,15 @@ public sealed class AuthService : IAuthService
     IOptions<JwtOptions> jwtOptions,
     IConfiguration configuration,
     IEmailService emailSender,
-    ILogger<AuthService> logger)
+    ILogger<AuthService> logger,
+    IOptions<GoogleAuthOptions> googleAuthOptions)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
     _emailSender = emailSender;
     _logger = logger;
+    _googleAuthOptions = googleAuthOptions.Value;
 
     var clientUrl = configuration["ClientUrl"];
 
@@ -94,26 +98,7 @@ public sealed class AuthService : IAuthService
       };
     }
 
-    var token = _tokenService.GenerateJWTToken(user);
-    var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
-
-    var refreshToken = await _tokenService.GenerateRefreshToken(user.Id);
-
-    return new LoginResult
-    {
-      Status = LoginStatus.Success,
-      AccessToken = token,
-      RefreshToken = refreshToken,
-      ExpiresIn = (int)lifetime.TotalSeconds,
-      User = new AuthenticatedUser
-      {
-        Id = user.Id,
-        Email = user.Email ?? string.Empty,
-        CreditBalance = user.CreditBalance,
-        DisplayName = user.DisplayName,
-        EmailConfirmed = user.EmailConfirmed
-      }
-    };
+    return await CreateLoginResultAsync(user);
   }
 
   public async Task SendConfirmationEmail(AppUser user)
@@ -324,5 +309,77 @@ public sealed class AuthService : IAuthService
     });
   }
 
-}
+  public async Task<GoogleLoginResult> LoginWithGoogleAsync(string googleUserId, string email, string? displayName)
+  {
+    var user = await _userManager.FindByLoginAsync("Google", googleUserId);
 
+    if (user is null)
+    {
+      user = await _userManager.FindByEmailAsync(email);
+
+      if (user is null)
+      {
+
+        user = new AppUser
+        {
+          Email = email,
+          UserName = email,
+          DisplayName = displayName,
+          EmailConfirmed = true
+        };
+
+        var createResult = await _userManager.CreateAsync(user);
+
+        if (!createResult.Succeeded)
+        {
+          return new GoogleLoginResult
+          {
+            IdentityResult = createResult
+          };
+        }
+      }
+
+      var loginInfo = new UserLoginInfo("Google", googleUserId, "Google");
+      var result = await _userManager.AddLoginAsync(user, loginInfo);
+
+      if (!result.Succeeded)
+      {
+        return new GoogleLoginResult
+        {
+          IdentityResult = result
+        };
+      }
+
+
+    }
+    return new GoogleLoginResult
+    {
+      IdentityResult = IdentityResult.Success,
+      LoginResult = await CreateLoginResultAsync(user)
+    };
+  }
+
+  private async Task<LoginResult> CreateLoginResultAsync(AppUser user)
+  {
+    var token = _tokenService.GenerateJWTToken(user);
+    var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
+    var refreshToken = await _tokenService.GenerateRefreshToken(user.Id);
+
+    return new LoginResult
+    {
+      Status = LoginStatus.Success,
+      AccessToken = token,
+      RefreshToken = refreshToken,
+      ExpiresIn = (int)lifetime.TotalSeconds,
+      User = new AuthenticatedUser
+      {
+        Id = user.Id,
+        Email = user.Email ?? string.Empty,
+        CreditBalance = user.CreditBalance,
+        DisplayName = user.DisplayName,
+        EmailConfirmed = user.EmailConfirmed
+      }
+    };
+  }
+
+}

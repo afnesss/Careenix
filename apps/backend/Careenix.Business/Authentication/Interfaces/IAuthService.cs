@@ -18,4 +18,7 @@ public interface IAuthService
       string userId,
       string code,
       string newPassword);
+
+
+  Task<GoogleLoginResult> LoginWithGoogleAsync(string googleUserId, string email, string? displayName);
 }

@@ -4,5 +4,6 @@ public enum LoginStatus
 {
   Success,
   InvalidCredentials,
-  EmailConfirmationNeeded
+  EmailConfirmationNeeded,
+  IdentityError
 }

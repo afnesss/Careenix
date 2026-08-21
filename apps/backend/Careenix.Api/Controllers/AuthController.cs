@@ -1,7 +1,10 @@
+using System.Security.Claims;
 using Careenix.Api.DTO.Auth;
 using Careenix.Api.ErrorHandling;
 using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -13,10 +16,14 @@ public class AuthController : ApiControllerBase
   private readonly IAuthService _authService;
   private readonly JwtOptions _jwtOptions;
 
-  public AuthController(IAuthService authService, IOptions<JwtOptions> jwtOptions)
+  private readonly GoogleAuthOptions _googleAuthOptions;
+
+  public AuthController(IAuthService authService, IOptions<JwtOptions> jwtOptions, IOptions<GoogleAuthOptions> googleAuthOptions)
   {
     _authService = authService;
     _jwtOptions = jwtOptions.Value;
+    _googleAuthOptions = googleAuthOptions.Value;
+
   }
 
   [AllowAnonymous]
@@ -251,4 +258,78 @@ public class AuthController : ApiControllerBase
     });
   }
 
+  [AllowAnonymous]
+  [HttpGet("google/complete")]
+  public async Task<IActionResult> GoogleLoginComplete()
+  {
+    var externalResult = await HttpContext.AuthenticateAsync("GoogleExternal");
+
+    if (!externalResult.Succeeded || externalResult.Principal is null)
+    {
+      return Unauthorized();
+    }
+
+    var principal = externalResult.Principal;
+
+    var googleUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+    var email = principal.FindFirstValue(ClaimTypes.Email);
+    var displayName = principal.FindFirstValue(ClaimTypes.Name);
+
+    if (string.IsNullOrWhiteSpace(googleUserId) ||
+        string.IsNullOrWhiteSpace(email))
+    {
+      await HttpContext.SignOutAsync("GoogleExternal");
+
+      return Unauthorized();
+    }
+
+    var result = await _authService.LoginWithGoogleAsync(googleUserId, email, displayName);
+    if (!result.IdentityResult.Succeeded)
+    {
+      await HttpContext.SignOutAsync("GoogleExternal");
+
+      return IdentityErrorMapper.Map(
+          result.IdentityResult);
+    }
+
+    var loginResult = result.LoginResult;
+
+    if (loginResult is null ||
+        string.IsNullOrWhiteSpace(loginResult.AccessToken) ||
+        string.IsNullOrWhiteSpace(loginResult.RefreshToken))
+    {
+      await HttpContext.SignOutAsync("GoogleExternal");
+
+      return Problem(
+          statusCode: StatusCodes.Status500InternalServerError,
+          title: "Google login failed.");
+    }
+
+    Response.Cookies.Append("refreshToken", loginResult.RefreshToken,
+      new CookieOptions
+      {
+        HttpOnly = true,
+        Secure = true,
+        SameSite = SameSiteMode.Strict,
+        Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
+        Path = "/"
+      });
+
+    await HttpContext.SignOutAsync("GoogleExternal");
+
+    return Redirect(_googleAuthOptions.RedirectUri);
+  }
+
+
+  [AllowAnonymous]
+  [HttpGet("google")]
+  public IActionResult GoogleLogin()
+  {
+    var properties = new AuthenticationProperties
+    {
+      RedirectUri = Url.Action(nameof(GoogleLoginComplete), "Auth")
+    };
+
+    return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+  }
 }

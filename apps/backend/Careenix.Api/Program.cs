@@ -14,6 +14,7 @@ using Careenix.Business.Authentication.Interfaces;
 using Careenix.Business.Authentication.Models;
 using Careenix.Business.Emails;
 using Careenix.Api.Emails;
+using Microsoft.AspNetCore.Authentication.Google;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,8 +38,19 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.User.RequireUniqueEmail = true;
 });
 
-builder.Services.Configure<GoogleAuthOptions>(
-    builder.Configuration.GetSection("GoogleAuth"));
+builder.Services
+    .AddOptions<GoogleAuthOptions>()
+    .Bind(builder.Configuration.GetSection("GoogleAuth"))
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.ClientId),
+        "GoogleAuth:ClientId is required.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.ClientSecret),
+        "GoogleAuth:ClientSecret is required.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.RedirectUri),
+        "GoogleAuth:RedirectUri is required.")
+    .ValidateOnStart();
 
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
@@ -49,8 +61,26 @@ builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer();
+}).AddJwtBearer()
+    .AddCookie("GoogleExternal", options =>
+    {
+        options.Cookie.Name = "careenix_google_external";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+    {
+        options.ClientId =
+            builder.Configuration["GoogleAuth:ClientId"]!;
+
+        options.ClientSecret =
+            builder.Configuration["GoogleAuth:ClientSecret"]!;
+
+        options.SignInScheme = "GoogleExternal";
+        options.CallbackPath = "/auth/google/callback";
+    });
 
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
     .Configure<IOptions<JwtOptions>>((options, jwt) =>

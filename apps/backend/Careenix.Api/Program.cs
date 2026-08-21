@@ -91,7 +91,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             NameClaimType = JwtRegisteredClaimNames.Sub,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256Signature],
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
 
             ValidateIssuer = true,
             ValidIssuer = jwtOptions.Issuer,

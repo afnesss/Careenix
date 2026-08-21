@@ -30,7 +30,13 @@ function ForgotPasswordForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }
           error={errors.email?.message}
         />
 
-        <Button type="submit" size="lg" className="w-full" disabled={isPending || isSuccess}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={isPending}
+          disabled={isSuccess}
+        >
           <Send aria-hidden="true" />
           {isSuccess ? 'Link sent' : 'Send reset link'}
         </Button>

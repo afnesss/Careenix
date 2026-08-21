@@ -89,7 +89,7 @@ function RegisterForm({
           {...register('confirmPassword')}
         />
 
-        <Button type="submit" size="lg" className="w-full mb-0 mt-3" disabled={isPending}>
+        <Button type="submit" size="lg" className="w-full mb-0 mt-3" loading={isPending}>
           Create account
           <ArrowRight aria-hidden="true" />
         </Button>

@@ -10,8 +10,11 @@ const linkClasses = cn(
 )
 
 function GoogleAuthButton({ label }: { label: string }) {
+  const handleGoogleLogin = () =>
+    window.location.assign('/api/auth/google')
+
   return (
-    <Button type="button" variant="social" size="lg" className="w-full">
+    <Button type="button" variant="social" size="lg" className="w-full" onClick={handleGoogleLogin}>
       <img src={googleIcon} alt="" aria-hidden="true" className="size-5" />
       {label}
     </Button>

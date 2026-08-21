@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority'
 
 export const buttonVariants = cva(
   [
-    'group/button inline-flex shrink-0 items-center justify-center gap-2 cursor-pointer ',
+    'group/button relative inline-flex shrink-0 items-center justify-center gap-2 cursor-pointer ',
     'rounded-xl border bg-clip-padding font-medium whitespace-nowrap select-none',
     'transition-[color,background-color, border-color box-shadow,transform] duration-150 ease-out',
     'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
@@ -11,6 +11,7 @@ export const buttonVariants = cva(
     'disabled:pointer-events-none disabled:opacity-50',
     'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
     " [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    '[&[data-loading]_svg:not([data-slot="loading-icon"])]:hidden',
   ],
   {
     variants: {

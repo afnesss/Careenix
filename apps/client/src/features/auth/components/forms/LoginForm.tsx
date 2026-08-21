@@ -71,7 +71,7 @@ function LoginForm({
           }
         />
 
-        <Button type="submit" size="lg" className="w-full mb-0 mt-3" disabled={isPending}>
+        <Button type="submit" size="lg" className="w-full mb-0 mt-3" loading={isPending}>
           <LogIn aria-hidden="true" />
           Log in
         </Button>

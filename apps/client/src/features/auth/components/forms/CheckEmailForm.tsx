@@ -72,16 +72,14 @@ function CheckEmailForm({
           variant="secondary"
           size="lg"
           className="mt-6 w-full"
-          disabled={isResending || isCoolingDown}
+          loading={isResending}
+          disabled={isCoolingDown}
           onClick={() => {
             onResend(email)
             startCooldown()
           }}
         >
-          <RotateCw
-            aria-hidden="true"
-            className={isResending ? 'animate-spin motion-reduce:animate-none' : undefined}
-          />
+          <RotateCw aria-hidden="true" />
           {isCoolingDown ? `Resend in ${secondsLeft}s` : 'Resend the email'}
         </Button>
       ) : (
@@ -106,7 +104,8 @@ function CheckEmailForm({
             variant="secondary"
             size="lg"
             className="w-full"
-            disabled={isResending || isCoolingDown}
+            loading={isResending}
+            disabled={isCoolingDown}
           >
             <Send aria-hidden="true" />
             {isCoolingDown ? `Resend in ${secondsLeft}s` : 'Send a new link'}

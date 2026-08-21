@@ -91,7 +91,7 @@ const ResetPasswordPage = () => {
                   {...register('confirmPassword')}
                 />
 
-                <Button type="submit" size="lg" className="mt-3 w-full" disabled={isPending}>
+                <Button type="submit" size="lg" className="mt-3 w-full" loading={isPending}>
                   Update password
                 </Button>
               </form>

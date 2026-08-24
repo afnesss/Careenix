@@ -1,0 +1,48 @@
+using System.Text.Json;
+using Careenix.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Careenix.Data.Configurations
+{
+    public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
+    {
+        private static readonly JsonSerializerOptions JsonOptions = new();
+
+        public void Configure(EntityTypeBuilder<Vacancy> builder)
+        {
+            builder.HasOne(vacancy => vacancy.Source)
+                .WithMany(source => source.Vacancies)
+                .HasForeignKey(vacancy => vacancy.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(vacancy => new { vacancy.SourceId, vacancy.ExternalId })
+                .IsUnique();
+
+            builder.HasIndex(vacancy => new { vacancy.IsActive, vacancy.PostedAt });
+
+            builder.HasIndex(vacancy => vacancy.DedupHash);
+
+            builder.HasIndex(vacancy => vacancy.Technologies)
+                .HasMethod("GIN");
+
+            builder.Property(vacancy => vacancy.DescriptionBlocks)
+                .HasColumnType("jsonb")
+                .HasConversion(
+                    blocks => JsonSerializer.Serialize(blocks, JsonOptions),
+                    json => JsonSerializer.Deserialize<List<DescriptionBlock>>(json, JsonOptions)!,
+                    new ValueComparer<List<DescriptionBlock>>(
+                        (left, right) => JsonSerializer.Serialize(left, JsonOptions)
+                                      == JsonSerializer.Serialize(right, JsonOptions),
+                        blocks => JsonSerializer.Serialize(blocks, JsonOptions).GetHashCode(),
+                        blocks => JsonSerializer.Deserialize<List<DescriptionBlock>>(
+                            JsonSerializer.Serialize(blocks, JsonOptions), JsonOptions)!));
+
+            builder.HasGeneratedTsVectorColumn(vacancy => vacancy.SearchVector, "cs_unaccent",
+            vacancy => new { vacancy.Title, vacancy.DescriptionText })
+                .HasIndex(vacancy => vacancy.SearchVector)
+                .HasMethod("GIN");
+        }
+    }
+}

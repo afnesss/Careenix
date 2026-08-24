@@ -11,6 +11,9 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   }
 
   public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+  public DbSet<VacancySource> VacancySources => Set<VacancySource>();
+  public DbSet<Vacancy> Vacancies => Set<Vacancy>();
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);
@@ -24,7 +27,6 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
     builder.Entity<RefreshToken>()
     .HasIndex(token => token.TokenHash)
     .IsUnique();
-
 
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
   }

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Careenix.Business\Careenix.Business.csproj" />
+    <ProjectReference Include="..\Careenix.Jobs\Careenix.Jobs.csproj" />
   </ItemGroup>
 
 </Project>

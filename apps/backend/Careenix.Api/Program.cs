@@ -15,6 +15,9 @@ using Careenix.Business.Authentication.Models;
 using Careenix.Business.Emails;
 using Careenix.Api.Emails;
 using Microsoft.AspNetCore.Authentication.Google;
+using Careenix.Jobs.Configuration;
+using Careenix.Jobs.Html;
+using Careenix.Jobs.Sources.Jobspin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -108,6 +111,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
+builder.Services.AddCareenixJobs();
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -121,6 +125,28 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference("/api/docs");
+
+    app.MapPost("/api/admin/parse-description", async (HttpRequest request, DescriptionParser parser) =>
+    {
+        using var reader = new StreamReader(request.Body);
+        return parser.Parse(await reader.ReadToEndAsync());
+    });
+
+    app.MapPost("/api/admin/jobspin-count", async (JobspinClient c, JobspinReader r, CancellationToken ct) =>
+    {
+        var xml = await c.GetFeedAsync(ct);
+        return r.ReadJobspinOffers(xml);
+    });
+
+    app.MapGet("/api/admin/jobspin-preview", async (
+    JobspinClient client,
+    JobspinReader reader,
+    JobspinMapper mapper,
+    CancellationToken ct) =>
+    {
+        var offers = reader.ReadJobspinOffers(await client.GetFeedAsync(ct));
+        return offers.Take(3).Select(mapper.Map);
+    });
 }
 else
 {

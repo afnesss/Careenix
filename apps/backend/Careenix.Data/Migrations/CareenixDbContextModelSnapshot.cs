@@ -230,8 +230,10 @@ namespace Careenix.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<int>("SourceId")
-                        .HasColumnType("integer");
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.PrimitiveCollection<string[]>("Technologies")
                         .IsRequired()
@@ -259,7 +261,7 @@ namespace Careenix.Data.Migrations
 
                     b.HasIndex("IsActive", "PostedAt");
 
-                    b.HasIndex("SourceId", "ExternalId")
+                    b.HasIndex("SourceKey", "ExternalId")
                         .IsUnique();
 
                     b.ToTable("Vacancies");
@@ -307,9 +309,6 @@ namespace Careenix.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Key")
-                        .IsUnique();
-
                     b.ToTable("VacancySources");
 
                     b.HasData(
@@ -320,6 +319,15 @@ namespace Careenix.Data.Migrations
                             IsEnabled = true,
                             Key = "startupjobs",
                             Name = "StartupJobs.cz",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BaseUrl = "https://www.jobspin.cz",
+                            IsEnabled = true,
+                            Key = "jobspin",
+                            Name = "Jobspin.cz",
                             Type = 0
                         });
                 });
@@ -471,7 +479,8 @@ namespace Careenix.Data.Migrations
                 {
                     b.HasOne("Careenix.Data.Entities.VacancySource", "Source")
                         .WithMany("Vacancies")
-                        .HasForeignKey("SourceId")
+                        .HasForeignKey("SourceKey")
+                        .HasPrincipalKey("Key")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

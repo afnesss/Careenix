@@ -8,8 +8,7 @@ namespace Careenix.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<VacancySource> builder)
         {
-            builder.HasIndex(source => source.Key)
-                .IsUnique();
+            builder.HasAlternateKey(source => source.Key);
 
             builder.HasData(new VacancySource
             {
@@ -17,6 +16,16 @@ namespace Careenix.Data.Configurations
                 Key = "startupjobs",
                 Name = "StartupJobs.cz",
                 BaseUrl = "https://www.startupjobs.cz",
+                Type = SourceType.Bulk,
+                IsEnabled = true
+            });
+
+            builder.HasData(new VacancySource
+            {
+                Id = 2,
+                Key = "jobspin",
+                Name = "Jobspin.cz",
+                BaseUrl = "https://www.jobspin.cz",
                 Type = SourceType.Bulk,
                 IsEnabled = true
             });

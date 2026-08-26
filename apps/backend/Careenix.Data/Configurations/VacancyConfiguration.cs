@@ -14,10 +14,11 @@ namespace Careenix.Data.Configurations
         {
             builder.HasOne(vacancy => vacancy.Source)
                 .WithMany(source => source.Vacancies)
-                .HasForeignKey(vacancy => vacancy.SourceId)
+                .HasForeignKey(vacancy => vacancy.SourceKey)
+                .HasPrincipalKey(source => source.Key)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(vacancy => new { vacancy.SourceId, vacancy.ExternalId })
+            builder.HasIndex(vacancy => new { vacancy.SourceKey, vacancy.ExternalId })
                 .IsUnique();
 
             builder.HasIndex(vacancy => new { vacancy.IsActive, vacancy.PostedAt });

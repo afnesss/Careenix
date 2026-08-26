@@ -7,7 +7,9 @@ namespace Careenix.Data.Entities
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 
-        public int SourceId { get; set; }
+        [MaxLength(50)]
+        public required string SourceKey { get; set; }
+
         public VacancySource Source { get; set; } = null!;
 
         [MaxLength(100)]

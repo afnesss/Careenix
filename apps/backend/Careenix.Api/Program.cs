@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.Jobspin;
+using Careenix.Jobs.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -116,6 +117,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IVacancyScraper, JobspinScraper>();
 builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 
 var app = builder.Build();
@@ -146,6 +148,15 @@ if (app.Environment.IsDevelopment())
     {
         var offers = reader.ReadJobspinOffers(await client.GetFeedAsync(ct));
         return offers.Take(3).Select(mapper.Map);
+    });
+
+    app.MapGet("/api/admin/scrape/{key}", async (
+    string key,
+    IEnumerable<IVacancyScraper> scrapers,
+    CancellationToken ct) =>
+    {
+        var scraper = scrapers.FirstOrDefault(s => s.SourceKey == key);
+        return scraper is null ? Results.NotFound() : Results.Ok(await scraper.RunAsync(ct));
     });
 }
 else

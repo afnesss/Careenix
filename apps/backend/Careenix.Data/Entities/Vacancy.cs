@@ -12,7 +12,7 @@ namespace Careenix.Data.Entities
 
         public VacancySource Source { get; set; } = null!;
 
-        [MaxLength(100)]
+        [MaxLength(500)]
         public required string ExternalId { get; set; }
 
         [MaxLength(500)]

@@ -43,7 +43,7 @@ public class JobspinMapper(DescriptionParser parser)
       Company = offer.Company,
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
       Language = "en",
-      PostedAt = offer.PubDate.DateTime,
+      PostedAt = offer.PubDate.UtcDateTime,
     };
   }
 }

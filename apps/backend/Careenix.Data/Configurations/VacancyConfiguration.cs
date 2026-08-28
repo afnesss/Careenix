@@ -25,6 +25,8 @@ namespace Careenix.Data.Configurations
 
             builder.HasIndex(vacancy => vacancy.DedupHash);
 
+            builder.HasIndex(vacancy => vacancy.CountryCode);
+
             builder.HasIndex(vacancy => vacancy.Technologies)
                 .HasMethod("GIN");
 

@@ -15,6 +15,9 @@ namespace Careenix.Data.Entities
         [MaxLength(300)]
         public string? BaseUrl { get; set; }
 
+        [MaxLength(300)]
+        public string? LogoUrl { get; set; }
+
         public SourceType Type { get; set; } = SourceType.Bulk;
 
         public bool IsEnabled { get; set; } = true;

@@ -1,17 +1,25 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 
 #nullable disable
+
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace Careenix.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialIdentity : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS unaccent;");
+            migrationBuilder.Sql("CREATE TEXT SEARCH CONFIGURATION cs_unaccent (COPY = simple);");
+            migrationBuilder.Sql(@"ALTER TEXT SEARCH CONFIGURATION cs_unaccent                                                   
+                ALTER MAPPING FOR hword, hword_part, word WITH unaccent, simple;");
+
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
@@ -53,6 +61,29 @@ namespace Careenix.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VacancySources",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Key = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    BaseUrl = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    LogoUrl = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    IsEnabled = table.Column<bool>(type: "boolean", nullable: false),
+                    LastRunAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    LastSuccessAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    LastItemsCount = table.Column<int>(type: "integer", nullable: true),
+                    LastError = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VacancySources", x => x.Id);
+                    table.UniqueConstraint("AK_VacancySources_Key", x => x.Key);
                 });
 
             migrationBuilder.CreateTable(
@@ -161,6 +192,87 @@ namespace Careenix.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "RefreshTokens",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TokenHash = table.Column<string>(type: "text", nullable: false),
+                    UserId = table.Column<string>(type: "text", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    RevokedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RefreshTokens", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RefreshTokens_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Vacancies",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    SourceKey = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    ExternalId = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    ExternalUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    DedupHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    Title = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                    Company = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    CompanyWebsiteUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    CompanyLogoUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    DescriptionBlocks = table.Column<string>(type: "jsonb", nullable: false),
+                    DescriptionText = table.Column<string>(type: "text", nullable: false),
+                    Category = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    CountryCode = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: true),
+                    City = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    LocationRaw = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    Seniority = table.Column<string[]>(type: "text[]", nullable: false),
+                    EmploymentType = table.Column<string[]>(type: "text[]", nullable: false),
+                    RemoteType = table.Column<string[]>(type: "text[]", nullable: false),
+                    Technologies = table.Column<string[]>(type: "text[]", nullable: false),
+                    SalaryMin = table.Column<int>(type: "integer", nullable: true),
+                    SalaryMax = table.Column<int>(type: "integer", nullable: true),
+                    Currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: true),
+                    SalaryUnit = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
+                    Language = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
+                    PostedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    DetailFetchedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    EnrichedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    SearchVector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: false)
+                        .Annotation("Npgsql:TsVectorConfig", "cs_unaccent")
+                        .Annotation("Npgsql:TsVectorProperties", new[] { "Title", "DescriptionText" })
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Vacancies", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Vacancies_VacancySources_SourceKey",
+                        column: x => x.SourceKey,
+                        principalTable: "VacancySources",
+                        principalColumn: "Key",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.InsertData(
+                table: "VacancySources",
+                columns: new[] { "Id", "BaseUrl", "IsEnabled", "Key", "LastError", "LastItemsCount", "LastRunAt", "LastSuccessAt", "LogoUrl", "Name", "Type" },
+                values: new object[,]
+                {
+                    { 1, "https://www.startupjobs.cz", true, "startupjobscz", null, null, null, null, "/sources/startupjobscz.png", "StartupJobs.cz", 0 },
+                    { 2, "https://www.jobspin.cz", true, "jobspin", null, null, null, null, "/sources/jobspin.png", "Jobspin.cz", 0 },
+                    { 3, "https://startup.jobs", true, "startup-jobs", null, null, null, null, "/sources/startup-jobs.svg", "Startup.Jobs", 0 }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
                 table: "AspNetRoleClaims",
@@ -197,11 +309,57 @@ namespace Careenix.Data.Migrations
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RefreshTokens_TokenHash",
+                table: "RefreshTokens",
+                column: "TokenHash",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RefreshTokens_UserId",
+                table: "RefreshTokens",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_CountryCode",
+                table: "Vacancies",
+                column: "CountryCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_DedupHash",
+                table: "Vacancies",
+                column: "DedupHash");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_IsActive_PostedAt",
+                table: "Vacancies",
+                columns: new[] { "IsActive", "PostedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_SearchVector",
+                table: "Vacancies",
+                column: "SearchVector")
+                .Annotation("Npgsql:IndexMethod", "GIN");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_SourceKey_ExternalId",
+                table: "Vacancies",
+                columns: new[] { "SourceKey", "ExternalId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacancies_Technologies",
+                table: "Vacancies",
+                column: "Technologies")
+                .Annotation("Npgsql:IndexMethod", "GIN");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("DROP TEXT SEARCH CONFIGURATION IF EXISTS cs_unaccent;");
+
             migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
 
@@ -218,10 +376,19 @@ namespace Careenix.Data.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "RefreshTokens");
+
+            migrationBuilder.DropTable(
+                name: "Vacancies");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
+
+            migrationBuilder.DropTable(
+                name: "VacancySources");
         }
     }
 }

@@ -1,0 +1,10 @@
+namespace Careenix.Jobs.Sources.StartupJobs;
+
+internal static class StartupjobsConstants
+{
+  public const string BaseUrl = "https://startup.jobs";
+  public const string ApiUrl = "https://api.startup.jobs/v1/jobs";
+  // public const string SearchOffersPath = "/api/search/offers";
+}
+
+

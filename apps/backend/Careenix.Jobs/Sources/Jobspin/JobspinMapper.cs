@@ -1,34 +1,49 @@
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
+using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.Jobspin;
 
-public class JobspinMapper(DescriptionParser parser)
+public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logger)
 {
+  private const string CityPrefix = "City of ";
 
-  private static (string Country, string? City) ParseLocation(string? location)
+  private static string CleanCity(string city) =>
+      city.StartsWith(CityPrefix, StringComparison.OrdinalIgnoreCase)
+          ? city[CityPrefix.Length..]
+          : city;
+
+  private static (string? Country, string? City) ParseLocation(string? location)
   {
     if (string.IsNullOrWhiteSpace(location)) return ("CZ", null);
 
     var parts = location.Split(" - ", 2, StringSplitOptions.TrimEntries);
 
-    if (parts.Length == 1) return ("CZ", parts[0]);
+    if (parts.Length == 1)
+    {
+      return ("CZ", CleanCity(parts[0]));
+    }
 
     var country = parts[0] switch
     {
       "Czech" => "CZ",
       "Slovakia" => "SK",
-      _ => parts[0]
+      _ => null
     };
 
-    return (country, parts[1]);
+    return (country, CleanCity(parts[1]));
   }
   public Vacancy Map(JobspinOffer offer)
   {
     var parsed = parser.Parse(offer.ContentHtml);
 
     var (country, city) = ParseLocation(offer.Location);
+
+    if (country is null)
+    {
+      logger.LogWarning("Unrecognized jobspin location: {Location}", offer.Location);
+    }
 
     return new Vacancy
     {
@@ -39,7 +54,8 @@ public class JobspinMapper(DescriptionParser parser)
       DescriptionBlocks = parsed.Blocks,
       DescriptionText = parsed.PlainText,
       City = city,
-      Country = country,
+      CountryCode = country,
+      LocationRaw = offer.Location,
       Company = offer.Company,
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
       Language = "en",

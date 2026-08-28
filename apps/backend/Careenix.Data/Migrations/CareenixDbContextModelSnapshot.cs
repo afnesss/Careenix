@@ -151,9 +151,17 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<string>("Country")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                    b.Property<string>("CompanyLogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CompanyWebsiteUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -202,6 +210,10 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<string>("LocationRaw")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<DateTime>("PostedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -248,6 +260,8 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CountryCode");
 
                     b.HasIndex("DedupHash");
 
@@ -299,6 +313,10 @@ namespace Careenix.Data.Migrations
                     b.Property<DateTime?>("LastSuccessAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -317,7 +335,8 @@ namespace Careenix.Data.Migrations
                             Id = 1,
                             BaseUrl = "https://www.startupjobs.cz",
                             IsEnabled = true,
-                            Key = "startupjobs",
+                            Key = "startupjobscz",
+                            LogoUrl = "/sources/startupjobscz.png",
                             Name = "StartupJobs.cz",
                             Type = 0
                         },
@@ -327,7 +346,18 @@ namespace Careenix.Data.Migrations
                             BaseUrl = "https://www.jobspin.cz",
                             IsEnabled = true,
                             Key = "jobspin",
+                            LogoUrl = "/sources/jobspin.png",
                             Name = "Jobspin.cz",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BaseUrl = "https://startup.jobs",
+                            IsEnabled = true,
+                            Key = "startup-jobs",
+                            LogoUrl = "/sources/startup-jobs.svg",
+                            Name = "Startup.Jobs",
                             Type = 0
                         });
                 });

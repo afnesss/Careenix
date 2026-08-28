@@ -13,9 +13,10 @@ namespace Careenix.Data.Configurations
             builder.HasData(new VacancySource
             {
                 Id = 1,
-                Key = "startupjobs",
+                Key = "startupjobscz",
                 Name = "StartupJobs.cz",
                 BaseUrl = "https://www.startupjobs.cz",
+                LogoUrl = "/sources/startupjobscz.png",
                 Type = SourceType.Bulk,
                 IsEnabled = true
             });
@@ -26,6 +27,18 @@ namespace Careenix.Data.Configurations
                 Key = "jobspin",
                 Name = "Jobspin.cz",
                 BaseUrl = "https://www.jobspin.cz",
+                LogoUrl = "/sources/jobspin.png",
+                Type = SourceType.Bulk,
+                IsEnabled = true
+            });
+
+            builder.HasData(new VacancySource
+            {
+                Id = 3,
+                Key = "startup-jobs",
+                Name = "Startup.Jobs",
+                BaseUrl = "https://startup.jobs",
+                LogoUrl = "/sources/startup-jobs.svg",
                 Type = SourceType.Bulk,
                 IsEnabled = true
             });

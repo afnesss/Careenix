@@ -27,8 +27,9 @@ namespace Careenix.Data.Configurations
 
             builder.HasIndex(vacancy => vacancy.CountryCode);
 
-            builder.HasIndex(vacancy => vacancy.Technologies)
-                .HasMethod("GIN");
+            builder.HasIndex(vacancy => vacancy.Technologies).HasMethod("GIN");
+
+            builder.HasIndex(vacancy => vacancy.Category).HasMethod("GIN");
 
             builder.Property(vacancy => vacancy.DescriptionBlocks)
                 .HasColumnType("jsonb")

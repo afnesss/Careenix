@@ -38,7 +38,7 @@ namespace Careenix.Data.Entities
         public string DescriptionText { get; set; } = string.Empty;
 
         [MaxLength(100)]
-        public string? Category { get; set; }
+        public string[] Category { get; set; } = [];
 
         [MaxLength(2)]
         public string? CountryCode { get; set; }

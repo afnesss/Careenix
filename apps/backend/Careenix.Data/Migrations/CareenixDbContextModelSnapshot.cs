@@ -139,9 +139,10 @@ namespace Careenix.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Category")
+                    b.PrimitiveCollection<string[]>("Category")
+                        .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("text[]");
 
                     b.Property<string>("City")
                         .HasMaxLength(100)
@@ -260,6 +261,10 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Category"), "GIN");
 
                     b.HasIndex("CountryCode");
 

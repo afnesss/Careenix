@@ -112,12 +112,11 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
-builder.Services.AddCareenixJobs();
+builder.Services.AddCareenixJobs(builder.Configuration);
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IVacancyScraper, JobspinScraper>();
 builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 
 var app = builder.Build();
@@ -150,7 +149,7 @@ if (app.Environment.IsDevelopment())
         return offers.Take(3).Select(mapper.Map);
     });
 
-    app.MapGet("/api/admin/scrape/{key}", async (
+    app.MapPost("/api/admin/scrape/{key}", async (
     string key,
     IEnumerable<IVacancyScraper> scrapers,
     CancellationToken ct) =>

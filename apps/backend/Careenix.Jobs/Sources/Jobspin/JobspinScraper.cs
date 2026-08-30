@@ -14,40 +14,61 @@ public class JobspinScraper(
     CareenixDbContext _db
 ) : IVacancyScraper
 {
+  private static readonly SemaphoreSlim Gate = new(1, 1); //only one process can run
+
   public string SourceKey => JobspinConstants.SourceKey;
 
   public async Task<ScrapeResult> RunAsync(CancellationToken ct)
   {
-    int seen = 0, added = 0, updated = 0;
+    if (!await Gate.WaitAsync(0, ct)) return new ScrapeResult(0, 0, 0);
 
-    var offers = await _client.GetFeedAsync(ct);
-
-    foreach (var offer in _reader.ReadJobspinOffers(offers))
+    try
     {
-      seen++;
+      int seen = 0, added = 0, updated = 0;
 
-      Vacancy incoming = _mapper.Map(offer);
+      var offers = await _client.GetFeedAsync(ct);
 
-      Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
-
-      if (existing is null)
+      foreach (var offer in _reader.ReadJobspinOffers(offers))
       {
-        _db.Vacancies.Add(incoming);
-        added++;
+        seen++;
+
+        Vacancy incoming = _mapper.Map(offer);
+
+        Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
+
+        if (existing is null)
+        {
+          _db.Vacancies.Add(incoming);
+          added++;
+        }
+        else
+        {
+          existing.Title = incoming.Title;
+          existing.ExternalUrl = incoming.ExternalUrl;
+          existing.DescriptionBlocks = incoming.DescriptionBlocks;
+          existing.DescriptionText = incoming.DescriptionText;
+          existing.Company = incoming.Company;
+          existing.LocationRaw = incoming.LocationRaw;
+          existing.Language = incoming.Language;
+
+          existing.City = incoming.City ?? existing.City;
+          existing.CountryCode = incoming.CountryCode ?? existing.CountryCode;
+
+          existing.DedupHash = incoming.DedupHash;
+          existing.PostedAt = incoming.PostedAt;
+          existing.IsActive = true;
+          existing.UpdatedAt = DateTime.UtcNow;
+          updated++;
+        }
       }
-      else
-      {
-        existing.Title = incoming.Title;
-        existing.DescriptionBlocks = incoming.DescriptionBlocks;
-        existing.DescriptionText = incoming.DescriptionText;
-        existing.ExternalUrl = incoming.ExternalUrl;
-        existing.UpdatedAt = DateTime.UtcNow;
-        updated++;
-      }
+
+      await _db.SaveChangesAsync(ct);
+
+      return new ScrapeResult(seen, added, updated);
     }
-
-    await _db.SaveChangesAsync(ct);
-
-    return new ScrapeResult(seen, added, updated);
+    finally
+    {
+      Gate.Release();
+    }
   }
 }

@@ -1,6 +1,7 @@
 
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
+using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Sources.Startupjobs;
 using Careenix.Jobs.Sources.StartupJobs;
@@ -37,6 +38,12 @@ public static class JobsConfiguration
       client.BaseAddress = new Uri(StartupjobsConstants.BaseUrl);
       client.DefaultRequestHeaders.UserAgent.ParseAdd("Careenix/0.1");
       client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+    }).AddStandardResilienceHandler();
+
+    services.AddHttpClient<CoolJobsClient>(client =>
+    {
+      client.BaseAddress = new Uri(CoolJobsConstants.BaseUrl);
+      client.DefaultRequestHeaders.UserAgent.ParseAdd("Careenix/0.1");
     }).AddStandardResilienceHandler();
 
     return services;

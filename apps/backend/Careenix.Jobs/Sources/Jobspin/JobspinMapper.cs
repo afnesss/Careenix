@@ -16,7 +16,10 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
 
   private static (string? Country, string? City) ParseLocation(string? location)
   {
-    if (string.IsNullOrWhiteSpace(location)) return ("CZ", null);
+    if (string.IsNullOrWhiteSpace(location))
+    {
+      return ("CZ", null);
+    }
 
     var parts = location.Split(" - ", 2, StringSplitOptions.TrimEntries);
 

@@ -35,12 +35,12 @@ namespace Careenix.Data.Configurations
                 .HasColumnType("jsonb")
                 .HasConversion(
                     blocks => JsonSerializer.Serialize(blocks, JsonOptions),
-                    json => JsonSerializer.Deserialize<List<DescriptionBlock>>(json, JsonOptions)!,
-                    new ValueComparer<List<DescriptionBlock>>(
+                    json => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(json, JsonOptions)!,
+                    new ValueComparer<ICollection<DescriptionBlock>>(
                         (left, right) => JsonSerializer.Serialize(left, JsonOptions)
                                       == JsonSerializer.Serialize(right, JsonOptions),
                         blocks => JsonSerializer.Serialize(blocks, JsonOptions).GetHashCode(),
-                        blocks => JsonSerializer.Deserialize<List<DescriptionBlock>>(
+                        blocks => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(
                             JsonSerializer.Serialize(blocks, JsonOptions), JsonOptions)!));
 
             builder.HasGeneratedTsVectorColumn(vacancy => vacancy.SearchVector, "cs_unaccent",

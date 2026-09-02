@@ -1,3 +1,4 @@
+using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,26 +20,24 @@ namespace Careenix.Data.Configurations
                 LogoUrl = "/sources/startupjobscz.png",
                 Type = SourceType.Bulk,
                 IsEnabled = true
-            });
-
-            builder.HasData(new VacancySource
+            },
+            new()
             {
                 Id = 2,
-                Key = "jobspin",
-                Name = "Jobspin.cz",
-                BaseUrl = "https://www.jobspin.cz",
-                LogoUrl = "/sources/jobspin.png",
+                Key = VacancySources.Jobspin.Key,
+                Name = VacancySources.Jobspin.Name,
+                BaseUrl = VacancySources.Jobspin.BaseUrl,
+                LogoUrl = VacancySources.Jobspin.LogoUrl,
                 Type = SourceType.Bulk,
                 IsEnabled = true
-            });
-
-            builder.HasData(new VacancySource
+            },
+            new()
             {
                 Id = 3,
-                Key = "startup-jobs",
-                Name = "Startup.Jobs",
-                BaseUrl = "https://startup.jobs",
-                LogoUrl = "/sources/startup-jobs.svg",
+                Key = VacancySources.StartupJobs.Key,
+                Name = VacancySources.StartupJobs.Name,
+                BaseUrl = VacancySources.StartupJobs.BaseUrl,
+                LogoUrl = VacancySources.StartupJobs.LogoUrl,
                 Type = SourceType.Bulk,
                 IsEnabled = true
             });

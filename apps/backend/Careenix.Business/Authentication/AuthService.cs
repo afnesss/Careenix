@@ -103,6 +103,12 @@ public sealed class AuthService : IAuthService
 
   public async Task SendConfirmationEmail(AppUser user)
   {
+
+    if (string.IsNullOrWhiteSpace(user.Email))
+    {
+      return;
+    }
+
     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
     var encodedToken = WebEncoders.Base64UrlEncode(
      Encoding.UTF8.GetBytes(token));
@@ -114,11 +120,6 @@ public sealed class AuthService : IAuthService
           ["userId"] = user.Id,
           ["code"] = encodedToken
         });
-
-    if (string.IsNullOrWhiteSpace(user.Email))
-    {
-      return;
-    }
 
     try
     {

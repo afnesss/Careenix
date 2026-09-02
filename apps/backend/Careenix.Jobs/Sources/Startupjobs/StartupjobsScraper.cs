@@ -30,72 +30,84 @@ public class StartupjobsScraper(
 
     try
     {
-    string[] codes = ["de", "pl", "at"];
+      string[] codes = ["de", "pl", "at"];
 
-    int seen = 0, added = 0, updated = 0;
-    var seenIds = new HashSet<string>();
+      int seen = 0, added = 0, updated = 0;
+      var seenIds = new HashSet<string>();
 
-    foreach (string code in codes)
-    {
-      var offers = await _client.GetFeedAsync(ct, code);
-
-      foreach (var offer in offers)
+      foreach (string code in codes)
       {
-        seen++;
+        var offers = await _client.GetFeedAsync(ct, code);
 
-        Vacancy incoming = _mapper.Map(offer);
-
-        if (!seenIds.Add(incoming.ExternalId)) continue;
-
-        Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
-
-        if (existing is null)
+        foreach (var offer in offers)
         {
-          _db.Vacancies.Add(incoming);
-          added++;
+          seen++;
+
+          Vacancy incoming = _mapper.Map(offer);
+
+          if (!seenIds.Add(incoming.ExternalId))
+          {
+            continue;
+          }
+
+          Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
+
+          if (existing is null)
+          {
+            _db.Vacancies.Add(incoming);
+            added++;
+          }
+          else
+          {
+            existing.Title = incoming.Title;
+            existing.ExternalUrl = incoming.ExternalUrl;
+            existing.DescriptionBlocks = incoming.DescriptionBlocks;
+            existing.DescriptionText = incoming.DescriptionText;
+
+            existing.Company = incoming.Company;
+            existing.CompanyLogoUrl = incoming.CompanyLogoUrl;
+            existing.CompanyWebsiteUrl = incoming.CompanyWebsiteUrl;
+            existing.LocationRaw = incoming.LocationRaw;
+
+            existing.City = incoming.City ?? existing.City;
+            existing.CountryCode = incoming.CountryCode ?? existing.CountryCode;
+            existing.SalaryMin = incoming.SalaryMin ?? existing.SalaryMin;
+            existing.SalaryMax = incoming.SalaryMax ?? existing.SalaryMax;
+            existing.Currency = incoming.Currency ?? existing.Currency;
+            existing.SalaryUnit = incoming.SalaryUnit ?? existing.SalaryUnit;
+
+            if (incoming.Category.Length > 0)
+            {
+              existing.Category = incoming.Category;
+            }
+            if (incoming.EmploymentType.Length > 0)
+            {
+              existing.EmploymentType = incoming.EmploymentType;
+            }
+            if (incoming.RemoteType.Length > 0)
+            {
+              existing.RemoteType = incoming.RemoteType;
+            }
+
+            existing.PostedAt = incoming.PostedAt;
+            existing.DedupHash = incoming.DedupHash;
+            existing.IsActive = true;
+            existing.UpdatedAt = DateTime.UtcNow;
+            updated++;
+          }
         }
-        else
-        {
-          existing.Title = incoming.Title;
-          existing.ExternalUrl = incoming.ExternalUrl;
-          existing.DescriptionBlocks = incoming.DescriptionBlocks;
-          existing.DescriptionText = incoming.DescriptionText;
 
-          existing.Company = incoming.Company;
-          existing.CompanyLogoUrl = incoming.CompanyLogoUrl;
-          existing.CompanyWebsiteUrl = incoming.CompanyWebsiteUrl;
-          existing.LocationRaw = incoming.LocationRaw;
+        await _db.SaveChangesAsync(ct);
 
-          existing.City = incoming.City ?? existing.City;
-          existing.CountryCode = incoming.CountryCode ?? existing.CountryCode;
-          existing.SalaryMin = incoming.SalaryMin ?? existing.SalaryMin;
-          existing.SalaryMax = incoming.SalaryMax ?? existing.SalaryMax;
-          existing.Currency = incoming.Currency ?? existing.Currency;
-          existing.SalaryUnit = incoming.SalaryUnit ?? existing.SalaryUnit;
+        _logger.LogInformation("{Country}: saved. running totals seen={Seen} added={Added} updated={Updated}",
+            code, seen, added, updated);
 
-          if (incoming.Category.Length > 0) existing.Category = incoming.Category;
-          if (incoming.EmploymentType.Length > 0) existing.EmploymentType = incoming.EmploymentType;
-          if (incoming.RemoteType.Length > 0) existing.RemoteType = incoming.RemoteType;
 
-          existing.PostedAt = incoming.PostedAt;
-          existing.DedupHash = incoming.DedupHash;
-          existing.IsActive = true;
-          existing.UpdatedAt = DateTime.UtcNow;
-          updated++;
-        }
       }
+      _logger.LogInformation("startup.jobs finished: seen={Seen} added={Added} updated={Updated} unique={Unique}",
+          seen, added, updated, seenIds.Count);
 
-      await _db.SaveChangesAsync(ct);
-
-      _logger.LogInformation("{Country}: saved. running totals seen={Seen} added={Added} updated={Updated}",
-          code, seen, added, updated);
-
-
-    }
-    _logger.LogInformation("startup.jobs finished: seen={Seen} added={Added} updated={Updated} unique={Unique}",
-        seen, added, updated, seenIds.Count);
-
-    return new ScrapeResult(seen, added, updated);
+      return new ScrapeResult(seen, added, updated);
     }
     finally
     {

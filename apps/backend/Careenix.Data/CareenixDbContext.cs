@@ -10,10 +10,9 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   {
   }
 
-  public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
-
-  public DbSet<VacancySource> VacancySources => Set<VacancySource>();
-  public DbSet<Vacancy> Vacancies => Set<Vacancy>();
+  public DbSet<RefreshToken> RefreshTokens { get; set; }
+  public DbSet<VacancySource> VacancySources { get; set; }
+  public DbSet<Vacancy> Vacancies { get; set; }
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);

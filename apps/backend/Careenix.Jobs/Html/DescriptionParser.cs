@@ -6,7 +6,7 @@ namespace Careenix.Jobs.Html;
 public class DescriptionParser
 {
 
-  public record ParsedDescription(List<DescriptionBlock> Blocks, string PlainText);
+  public record ParsedDescription(ICollection<DescriptionBlock> Blocks, string PlainText);
   private static readonly HtmlParser Parser = new();
 
   public ParsedDescription Parse(string? html)
@@ -25,7 +25,10 @@ public class DescriptionParser
     foreach (var node in document.Body!.Children)
     {
       var text = node.TextContent.Replace('\u00A0', ' ').Trim();
-      if (text.Length == 0) continue;
+      if (text.Length == 0)
+      {
+        continue;
+      }
 
       switch (node.TagName.ToLowerInvariant())
       {
@@ -41,7 +44,10 @@ public class DescriptionParser
           .Where(t => t.Length > 0)
           .ToArray();
 
-          if (items.Length == 0) break;
+          if (items.Length == 0)
+          {
+            break;
+          }
           blocks.Add(new DescriptionBlock { Type = "list", Items = items });
 
           break;

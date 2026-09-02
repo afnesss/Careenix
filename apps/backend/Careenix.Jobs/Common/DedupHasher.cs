@@ -14,7 +14,10 @@ internal static class DedupHasher
   }
   public static string Normalize(string? value)
   {
-    if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+    if (string.IsNullOrWhiteSpace(value))
+    {
+      return string.Empty;
+    }
 
     var chars = value.ToLowerInvariant()
         .Normalize(NormalizationForm.FormD)

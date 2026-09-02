@@ -6,7 +6,7 @@ namespace Careenix.Jobs.Sources.Jobspin;
 
 public class JobspinReader
 {
-  public List<JobspinOffer> ReadJobspinOffers(string xmlString)
+  public ICollection<JobspinOffer> ReadJobspinOffers(string xmlString)
   {
     var fixedXml = Regex.Replace(xmlString, "\"(xmlns:)", "\" xmlns:");
 

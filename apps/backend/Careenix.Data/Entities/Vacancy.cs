@@ -10,7 +10,7 @@ namespace Careenix.Data.Entities
         [MaxLength(50)]
         public required string SourceKey { get; set; }
 
-        public VacancySource Source { get; set; } = null!;
+        public virtual VacancySource Source { get; set; } = default!;
 
         [MaxLength(500)]
         public required string ExternalId { get; set; }
@@ -33,9 +33,9 @@ namespace Careenix.Data.Entities
         [MaxLength(500)]
         public string? CompanyLogoUrl { get; set; }
 
-        public List<DescriptionBlock> DescriptionBlocks { get; set; } = [];
+        public ICollection<DescriptionBlock> DescriptionBlocks { get; set; } = [];
 
-        public string DescriptionText { get; set; } = string.Empty;
+        public string DescriptionText { get; set; } = default!;
 
         [MaxLength(100)]
         public string[] Category { get; set; } = [];

@@ -20,7 +20,10 @@ public class JobspinScraper(
 
   public async Task<ScrapeResult> RunAsync(CancellationToken ct)
   {
-    if (!await Gate.WaitAsync(0, ct)) return new ScrapeResult(0, 0, 0);
+    if (!await Gate.WaitAsync(0, ct))
+    {
+      return new ScrapeResult(0, 0, 0);
+    }
 
     try
     {

@@ -17,10 +17,16 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
 
   private static string? ParseSalaryUnit(string? salary)
   {
-    if (string.IsNullOrWhiteSpace(salary)) return null;
+    if (string.IsNullOrWhiteSpace(salary))
+    {
+      return null;
+    }
 
     var match = UnitPattern.Match(salary);
-    if (!match.Success) return null;
+    if (!match.Success)
+    {
+      return null;
+    }
 
     var unit = match.Groups[1].Value.ToLowerInvariant();
     return KnownUnits.Contains(unit) ? unit : null;
@@ -28,7 +34,10 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
 
   private static (int? Min, int? Max) ParseSalaryRange(string? salary)
   {
-    if (string.IsNullOrWhiteSpace(salary)) return (null, null);
+    if (string.IsNullOrWhiteSpace(salary))
+    {
+      return (null, null);
+    }
 
     var numbers = NumberPattern.Matches(salary)
         .Select(m => new string(m.Value.Where(char.IsDigit).ToArray()))

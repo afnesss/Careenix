@@ -9,6 +9,7 @@ using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.WebUtilities;
 namespace Careenix.Business.Services;
 
 public class TokenService : ITokenService
@@ -103,5 +104,20 @@ public class TokenService : ITokenService
     await _dbContext.RefreshTokens
       .Where(t => t.UserId == userId && t.RevokedAtUtc == null)
       .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAtUtc, now));
+  }
+
+  public string CreateUrl(string token, string url, string userId)
+  {
+    var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+    var confirmationUrl = QueryHelpers.AddQueryString(
+      url,
+      new Dictionary<string, string?>
+      {
+        ["userId"] = userId,
+        ["code"] = encodedToken
+      });
+
+    return confirmationUrl;
   }
 }

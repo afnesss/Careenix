@@ -1,41 +1,30 @@
-using System.Text;
 using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
 using Careenix.Business.Options;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Careenix.Business.Services;
 
 public sealed class AuthService : IAuthService
 {
+  private const string GoogleLoginProvider = "Google";
+
   private readonly UserManager<AppUser> _userManager;
   private readonly ITokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
-  private readonly string _clientUrl;
-  private readonly IEmailService _emailSender;
-  private readonly ILogger<AuthService> _logger;
+  private readonly IAccountVerificationService _accountVerificationService;
   public AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
-    IConfiguration configuration,
-    IEmailService emailSender,
-    ILogger<AuthService> logger)
+    IAccountVerificationService accountVerificationService)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
-    _emailSender = emailSender;
-    _logger = logger;
-
-    var clientUrl = configuration["ClientUrl"];
-
-    _clientUrl = clientUrl?.TrimEnd('/') ?? throw new InvalidOperationException("clientUrl is not configured.");
+    _accountVerificationService = accountVerificationService;
   }
 
   public async Task<IdentityResult> RegisterAsync(string email, string password, string? displayName)
@@ -57,11 +46,10 @@ public sealed class AuthService : IAuthService
       return result;
     }
 
-    await SendConfirmationEmail(user);
+    await _accountVerificationService.SendConfirmationEmailAsync(userEmail);
 
     return result;
   }
-
 
   public async Task<LoginResult> LoginAsync(string email, string password)
   {
@@ -96,86 +84,6 @@ public sealed class AuthService : IAuthService
     return await CreateLoginResultAsync(user);
   }
 
-  public async Task SendConfirmationEmail(AppUser user)
-  {
-
-    if (string.IsNullOrWhiteSpace(user.Email))
-    {
-      return;
-    }
-
-    var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-    var encodedToken = WebEncoders.Base64UrlEncode(
-     Encoding.UTF8.GetBytes(token));
-
-    var confirmationUrl = QueryHelpers.AddQueryString(
-        $"{_clientUrl}/confirm-email",
-        new Dictionary<string, string?>
-        {
-          ["userId"] = user.Id,
-          ["code"] = encodedToken
-        });
-
-    try
-    {
-      await _emailSender.SendEmailConfirmationAsync(user.Email!, user.DisplayName, confirmationUrl);
-    }
-    catch (HttpRequestException exception)
-    {
-      _logger.LogError(
-        exception,
-        "Failed to send the confirmation email to user {UserId}.",
-        user.Id);
-    }
-  }
-
-  public async Task ResendConfirmationEmailAsync(string email)
-  {
-    var user = await _userManager.FindByEmailAsync(email.Trim());
-    if (user is null || user.EmailConfirmed)
-    {
-      return;
-    }
-
-    await SendConfirmationEmail(user);
-  }
-
-  public async Task<IdentityResult> ConfirmEmailAsync(string userId, string code)
-  {
-    var user = await _userManager.FindByIdAsync(userId);
-
-    if (user is null)
-    {
-      return IdentityResult.Failed(new IdentityError
-      {
-        Code = "InvalidConfirmationLink",
-        Description = "The confirmation link is invalid or expired."
-      });
-    }
-
-    if (user.EmailConfirmed)
-    {
-      return IdentityResult.Success;
-    }
-
-    string token;
-
-    try
-    {
-      token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-    }
-    catch (FormatException)
-    {
-      return IdentityResult.Failed(new IdentityError
-      {
-        Code = "InvalidConfirmationLink",
-        Description = "The confirmation link is invalid or expired."
-      });
-    }
-
-    return await _userManager.ConfirmEmailAsync(user, token);
-  }
-
   public async Task<LoginResult> RefreshAsync(string rawRefreshToken)
   {
     var storedToken = await _tokenService.ValidateRefreshToken(rawRefreshToken);
@@ -203,14 +111,7 @@ public sealed class AuthService : IAuthService
       AccessToken = newAccessToken,
       RefreshToken = newRefreshToken,
       ExpiresIn = (int)TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes).TotalSeconds,
-      User = new AuthenticatedUser
-      {
-        Id = user.Id,
-        Email = user.Email ?? string.Empty,
-        CreditBalance = user.CreditBalance,
-        DisplayName = user.DisplayName,
-        EmailConfirmed = user.EmailConfirmed
-      }
+      User = MapToAuthenticatedUser(user)
     };
   }
 
@@ -226,88 +127,21 @@ public sealed class AuthService : IAuthService
     await _tokenService.RevokeRefreshToken(storedToken);
   }
 
-  public async Task ForgotPasswordAsync(string email)
+  private static AuthenticatedUser MapToAuthenticatedUser(AppUser user)
   {
-    var user = await _userManager.FindByEmailAsync(email.Trim());
-
-    if (user is null || !user.EmailConfirmed || string.IsNullOrWhiteSpace(user.Email))
+    return new AuthenticatedUser
     {
-      return;
-    }
-
-    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-    var encodedToken = WebEncoders.Base64UrlEncode(
-      Encoding.UTF8.GetBytes(token));
-
-    var resetPasswordUrl = QueryHelpers.AddQueryString(
-      $"{_clientUrl}/reset-password",
-      new Dictionary<string, string?>
-      {
-        ["userId"] = user.Id,
-        ["code"] = encodedToken
-      });
-
-    try
-    {
-      await _emailSender.SendPasswordResetAsync(
-        user.Email,
-        user.DisplayName,
-        resetPasswordUrl);
-    }
-    catch (HttpRequestException exception)
-    {
-      _logger.LogError(
-        exception,
-        "Failed to send password reset email for user {UserId}.",
-        user.Id);
-    }
-  }
-
-  public async Task<IdentityResult> ResetPasswordAsync(
-    string userId,
-    string code,
-    string newPassword)
-  {
-    var user = await _userManager.FindByIdAsync(userId);
-
-    if (user is null)
-    {
-      return InvalidPasswordResetTokenResult();
-    }
-
-    string token;
-
-    try
-    {
-      token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-    }
-    catch (FormatException)
-    {
-      return InvalidPasswordResetTokenResult();
-    }
-
-    var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
-
-    if (result.Succeeded)
-    {
-      await _tokenService.RevokeAllActiveRefreshTokens(user.Id);
-    }
-
-    return result;
-  }
-
-  private static IdentityResult InvalidPasswordResetTokenResult()
-  {
-    return IdentityResult.Failed(new IdentityError
-    {
-      Code = "InvalidPasswordResetToken",
-      Description = "The password reset link is invalid or expired."
-    });
+      Id = user.Id,
+      Email = user.Email ?? string.Empty,
+      CreditBalance = user.CreditBalance,
+      DisplayName = user.DisplayName,
+      EmailConfirmed = user.EmailConfirmed
+    };
   }
 
   public async Task<GoogleLoginResult> LoginWithGoogleAsync(string googleUserId, string email, string? displayName)
   {
-    var user = await _userManager.FindByLoginAsync("Google", googleUserId);
+    var user = await _userManager.FindByLoginAsync(GoogleLoginProvider, googleUserId);
 
     if (user is null)
     {
@@ -335,7 +169,7 @@ public sealed class AuthService : IAuthService
         }
       }
 
-      var loginInfo = new UserLoginInfo("Google", googleUserId, "Google");
+      var loginInfo = new UserLoginInfo(GoogleLoginProvider, googleUserId, GoogleLoginProvider);
       var result = await _userManager.AddLoginAsync(user, loginInfo);
 
       if (!result.Succeeded)
@@ -345,7 +179,6 @@ public sealed class AuthService : IAuthService
           IdentityResult = result
         };
       }
-
 
     }
     return new GoogleLoginResult
@@ -364,14 +197,7 @@ public sealed class AuthService : IAuthService
       return null;
     }
 
-    return new AuthenticatedUser
-    {
-      Id = user.Id,
-      Email = user.Email ?? string.Empty,
-      CreditBalance = user.CreditBalance,
-      DisplayName = user.DisplayName,
-      EmailConfirmed = user.EmailConfirmed
-    };
+    return MapToAuthenticatedUser(user);
   }
 
   private async Task<LoginResult> CreateLoginResultAsync(AppUser user)
@@ -386,14 +212,7 @@ public sealed class AuthService : IAuthService
       AccessToken = token,
       RefreshToken = refreshToken,
       ExpiresIn = (int)lifetime.TotalSeconds,
-      User = new AuthenticatedUser
-      {
-        Id = user.Id,
-        Email = user.Email ?? string.Empty,
-        CreditBalance = user.CreditBalance,
-        DisplayName = user.DisplayName,
-        EmailConfirmed = user.EmailConfirmed
-      }
+      User = MapToAuthenticatedUser(user)
     };
   }
 

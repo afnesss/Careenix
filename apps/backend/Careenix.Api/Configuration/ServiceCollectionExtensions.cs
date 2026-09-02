@@ -1,4 +1,5 @@
 using System.Text;
+using Careenix.Api.Constants;
 using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Business.Services;
@@ -12,7 +13,15 @@ namespace Careenix.Api.Configuration;
 
 public static class ServiceCollectionExtensions
 {
-  private const string GoogleExternalScheme = "GoogleExternal";
+  public static IServiceCollection AddCareenixClientOptions(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddOptions<ClientOptions>()
+        .Bind(configuration.GetSection(ClientOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+
+    return services;
+  }
 
   public static IServiceCollection AddCareenixJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
   {
@@ -71,7 +80,7 @@ public static class ServiceCollectionExtensions
 
     services
         .AddAuthentication()
-        .AddCookie(GoogleExternalScheme, options =>
+        .AddCookie(AuthConstants.GoogleExternal, options =>
         {
           options.Cookie.Name = "careenix_google_external";
           options.Cookie.HttpOnly = true;
@@ -81,7 +90,7 @@ public static class ServiceCollectionExtensions
         })
         .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
         {
-          options.SignInScheme = GoogleExternalScheme;
+          options.SignInScheme = AuthConstants.GoogleExternal;
           options.CallbackPath = "/auth/google/callback";
         });
 

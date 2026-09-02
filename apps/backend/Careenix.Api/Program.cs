@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Careenix.Business.Services;
 using Careenix.Api.Configuration;
+using Careenix.Business.Options;
 using Careenix.Api.ErrorHandling;
 using Careenix.Business.Interfaces;
 using Careenix.Jobs.Configuration;
@@ -20,8 +21,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-var clientUrl = builder.Configuration["ClientUrl"]
-    ?? throw new InvalidOperationException("ClientUrl is not configured.");
+var clientUrl = builder.Configuration[$"{ClientOptions.SectionName}:{nameof(ClientOptions.Url)}"]
+    ?? throw new InvalidOperationException("Client:Url is not configured.");
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins(clientUrl).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
@@ -34,6 +35,7 @@ builder.Services.Configure<IdentityOptions>(options =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization();
+builder.Services.AddCareenixClientOptions(builder.Configuration);
 builder.Services.AddCareenixIdentity();
 builder.Services.AddCareenixJwtAuthentication(builder.Configuration);
 builder.Services.AddCareenixGoogleAuthentication(builder.Configuration);
@@ -42,6 +44,7 @@ builder.Services.AddCareenixJobs(builder.Configuration);
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();

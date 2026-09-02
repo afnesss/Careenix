@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Careenix.Api.Constants;
 using Careenix.Api.DTO.Auth;
 using Careenix.Api.ErrorHandling;
 using Careenix.Business.Interfaces;
@@ -16,18 +17,20 @@ namespace Careenix.Api.Controllers;
 public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
+  private readonly IAccountVerificationService _accountVerificationService;
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
 
   public AuthController(
     IAuthService authService,
+    IAccountVerificationService accountVerificationService,
     IOptions<JwtOptions> jwtOptions,
-    IConfiguration configuration)
+    IOptions<ClientOptions> clientOptions)
   {
     _authService = authService;
+    _accountVerificationService = accountVerificationService;
     _jwtOptions = jwtOptions.Value;
-    _clientUrl = configuration["ClientUrl"]?.TrimEnd('/')
-      ?? throw new InvalidOperationException("ClientUrl is not configured.");
+    _clientUrl = clientOptions.Value.Url.TrimEnd('/');
   }
 
   [AllowAnonymous]
@@ -114,7 +117,7 @@ public class AuthController : ApiControllerBase
         });
     }
 
-    Response.Cookies.Append("refreshToken", result.RefreshToken,
+    Response.Cookies.Append(AuthConstants.RefreshToken, result.RefreshToken,
     new CookieOptions
     {
       HttpOnly = true,
@@ -144,7 +147,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("confirm-email")]
   public async Task<ActionResult> ConfirmEmail(ConfirmEmailRequest request)
   {
-    var result = await _authService.ConfirmEmailAsync(request.UserId, request.Code);
+    var result = await _accountVerificationService.ConfirmEmailAsync(request.UserId, request.Code);
 
     if (!result.Succeeded)
     {
@@ -167,14 +170,14 @@ public class AuthController : ApiControllerBase
   [HttpPost("logout")]
   public async Task<ActionResult> Logout()
   {
-    var refreshToken = Request.Cookies["refreshToken"];
+    var refreshToken = Request.Cookies[AuthConstants.RefreshToken];
 
     if (!string.IsNullOrWhiteSpace(refreshToken))
     {
       await _authService.LogoutAsync(refreshToken);
     }
 
-    Response.Cookies.Delete("refreshToken");
+    Response.Cookies.Delete(AuthConstants.RefreshToken);
 
     return Ok(new
     {
@@ -186,7 +189,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("refresh")]
   public async Task<ActionResult<RefreshTokenResponse>> RefreshToken()
   {
-    var refreshToken = Request.Cookies["refreshToken"];
+    var refreshToken = Request.Cookies[AuthConstants.RefreshToken];
 
     if (string.IsNullOrWhiteSpace(refreshToken))
     {
@@ -199,7 +202,7 @@ public class AuthController : ApiControllerBase
         string.IsNullOrWhiteSpace(result.AccessToken) ||
         string.IsNullOrWhiteSpace(result.RefreshToken))
     {
-      Response.Cookies.Delete("refreshToken");
+      Response.Cookies.Delete(AuthConstants.RefreshToken);
       return Problem(
           statusCode: StatusCodes.Status401Unauthorized,
           title: "Invalid token.",
@@ -210,7 +213,7 @@ public class AuthController : ApiControllerBase
           });
     }
 
-    Response.Cookies.Append("refreshToken", result.RefreshToken,
+    Response.Cookies.Append(AuthConstants.RefreshToken, result.RefreshToken,
     new CookieOptions
     {
       HttpOnly = true,
@@ -232,7 +235,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("resend-confirmation")]
   public async Task<ActionResult> ResendConfirmation(ForgotPasswordRequest request)
   {
-    await _authService.ResendConfirmationEmailAsync(request.Email);
+    await _accountVerificationService.SendConfirmationEmailAsync(request.Email);
 
     return Accepted(new
     {
@@ -244,7 +247,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("forgot-password")]
   public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest request)
   {
-    await _authService.ForgotPasswordAsync(request.Email);
+    await _accountVerificationService.ForgotPasswordAsync(request.Email);
 
     return Accepted(new
     {
@@ -256,7 +259,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("reset-password")]
   public async Task<ActionResult> ResetPassword(ResetPasswordRequest request)
   {
-    var result = await _authService.ResetPasswordAsync(
+    var result = await _accountVerificationService.ResetPasswordAsync(
       request.UserId,
       request.Code,
       request.NewPassword);
@@ -281,7 +284,7 @@ public class AuthController : ApiControllerBase
       return IdentityErrorMapper.Map(result);
     }
 
-    Response.Cookies.Delete("refreshToken");
+    Response.Cookies.Delete(AuthConstants.RefreshToken);
 
     return Ok(new
     {
@@ -293,7 +296,7 @@ public class AuthController : ApiControllerBase
   [HttpGet("google/complete")]
   public async Task<IActionResult> GoogleLoginComplete()
   {
-    var externalResult = await HttpContext.AuthenticateAsync("GoogleExternal");
+    var externalResult = await HttpContext.AuthenticateAsync(AuthConstants.GoogleExternal);
 
     if (!externalResult.Succeeded || externalResult.Principal is null)
     {
@@ -309,7 +312,7 @@ public class AuthController : ApiControllerBase
     if (string.IsNullOrWhiteSpace(googleUserId) ||
         string.IsNullOrWhiteSpace(email))
     {
-      await HttpContext.SignOutAsync("GoogleExternal");
+      await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
 
       return Unauthorized();
     }
@@ -317,7 +320,7 @@ public class AuthController : ApiControllerBase
     var result = await _authService.LoginWithGoogleAsync(googleUserId, email, displayName);
     if (!result.IdentityResult.Succeeded)
     {
-      await HttpContext.SignOutAsync("GoogleExternal");
+      await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
 
       return IdentityErrorMapper.Map(
           result.IdentityResult);
@@ -327,14 +330,14 @@ public class AuthController : ApiControllerBase
 
     if (refreshToken is null)
     {
-      await HttpContext.SignOutAsync("GoogleExternal");
+      await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
 
       return Problem(
           statusCode: StatusCodes.Status500InternalServerError,
           title: "Google login failed.");
     }
 
-    Response.Cookies.Append("refreshToken", refreshToken,
+    Response.Cookies.Append(AuthConstants.RefreshToken, refreshToken,
       new CookieOptions
       {
         HttpOnly = true,
@@ -344,7 +347,7 @@ public class AuthController : ApiControllerBase
         Path = "/"
       });
 
-    await HttpContext.SignOutAsync("GoogleExternal");
+    await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
 
     return Redirect($"{_clientUrl}/dashboard?googleLogin=success");
   }

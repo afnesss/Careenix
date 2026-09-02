@@ -1,8 +1,7 @@
-namespace Careenix.Data.Entities
+namespace Careenix.Data.Enums;
+
+public enum SourceType
 {
-    public enum SourceType
-    {
-        Bulk = 0,
-        Queryable = 1
-    }
+    Bulk = 0,
+    Queryable = 1
 }

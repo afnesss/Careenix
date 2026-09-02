@@ -1,35 +1,24 @@
 using System.Net.Http.Headers;
-using Careenix.Business.Emails;
+using System.Net.Http.Json;
+using Careenix.Business.Interfaces;
+using Careenix.Business.Options;
+using Microsoft.Extensions.Options;
 
-namespace Careenix.Api.Emails;
+namespace Careenix.Business.Services;
 
 public sealed class BrevoEmailService : IEmailService
 {
   private const string SendEmailUrl = "https://api.brevo.com/v3/smtp/email";
 
   private readonly HttpClient _httpClient;
-  private readonly string _apiKey;
-  private readonly string _senderEmail;
-  private readonly string _senderName;
-  private readonly int _confirmationTemplateId;
-  private readonly int _passwordResetTemplateId;
+  private readonly BrevoApiOptions _options;
 
-  public BrevoEmailService(HttpClient httpClient, IConfiguration config)
+  public BrevoEmailService(
+      HttpClient httpClient,
+      IOptions<BrevoApiOptions> options)
   {
     _httpClient = httpClient;
-
-    _apiKey = config["BrevoApi:ApiKey"] ?? throw new InvalidOperationException("BrevoApi:ApiKey is not configured.");
-    _senderEmail = config["BrevoApi:SenderEmail"] ?? throw new InvalidOperationException("BrevoApi:SenderEmail is not configured.");
-    _senderName = config["BrevoApi:SenderName"] ?? throw new InvalidOperationException("BrevoApi:SenderName is not configured.");
-    if (!int.TryParse(config["BrevoApi:ConfirmationTemplateId"], out _confirmationTemplateId))
-    {
-      throw new InvalidOperationException("BrevoApi:ConfirmationTemplateId is not configured.");
-    }
-    if (!int.TryParse(config["BrevoApi:PasswordResetTemplateId"], out _passwordResetTemplateId))
-    {
-      throw new InvalidOperationException("BrevoApi:PasswordResetTemplateId is not configured.");
-    }
-
+    _options = options.Value;
   }
 
   private async Task SendTemplateAsync(
@@ -43,8 +32,8 @@ public sealed class BrevoEmailService : IEmailService
     {
       sender = new
       {
-        email = _senderEmail,
-        name = _senderName
+        email = _options.SenderEmail,
+        name = _options.SenderName
       },
       to = new[]
         {
@@ -60,7 +49,7 @@ public sealed class BrevoEmailService : IEmailService
 
     var request = new HttpRequestMessage(HttpMethod.Post, SendEmailUrl);
 
-    request.Headers.Add("api-key", _apiKey);
+    request.Headers.Add("api-key", _options.ApiKey);
     request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     request.Content = JsonContent.Create(payload);
 
@@ -84,7 +73,7 @@ public sealed class BrevoEmailService : IEmailService
       string confirmationUrl,
       CancellationToken cancellationToken = default)
   {
-    await SendTemplateAsync(_confirmationTemplateId, recipientEmail, recipientName, new
+    await SendTemplateAsync(_options.ConfirmationTemplateId, recipientEmail, recipientName, new
     {
       displayName = recipientName?.Trim() ?? "",
       confirmationUrl
@@ -98,7 +87,7 @@ public sealed class BrevoEmailService : IEmailService
       string resetPasswordUrl,
       CancellationToken cancellationToken = default)
   {
-    await SendTemplateAsync(_passwordResetTemplateId, recipientEmail, recipientName, new
+    await SendTemplateAsync(_options.PasswordResetTemplateId, recipientEmail, recipientName, new
     {
       displayName = recipientName?.Trim() ?? "",
       resetPasswordUrl

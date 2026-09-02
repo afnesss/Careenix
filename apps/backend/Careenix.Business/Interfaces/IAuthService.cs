@@ -1,8 +1,8 @@
-using Careenix.Business.Authentication.Models;
+using Careenix.Business.Models;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 
-namespace Careenix.Business.Authentication.Interfaces;
+namespace Careenix.Business.Interfaces;
 
 public interface IAuthService
 {

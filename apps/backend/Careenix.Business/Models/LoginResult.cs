@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace Careenix.Business.Authentication.Models;
+namespace Careenix.Business.Models;
 
 public sealed class LoginResult
 {

@@ -1,8 +1,7 @@
-using System.Security.Cryptography;
 using System.Text;
-using Careenix.Business.Authentication.Interfaces;
-using Careenix.Business.Authentication.Models;
-using Careenix.Business.Emails;
+using Careenix.Business.Interfaces;
+using Careenix.Business.Models;
+using Careenix.Business.Options;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -10,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Careenix.Business.Authentication;
+namespace Careenix.Business.Services;
 
 public sealed class AuthService : IAuthService
 {
@@ -20,23 +19,19 @@ public sealed class AuthService : IAuthService
   private readonly string _clientUrl;
   private readonly IEmailService _emailSender;
   private readonly ILogger<AuthService> _logger;
-  private readonly GoogleAuthOptions _googleAuthOptions;
-
   public AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
     IConfiguration configuration,
     IEmailService emailSender,
-    ILogger<AuthService> logger,
-    IOptions<GoogleAuthOptions> googleAuthOptions)
+    ILogger<AuthService> logger)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
     _emailSender = emailSender;
     _logger = logger;
-    _googleAuthOptions = googleAuthOptions.Value;
 
     var clientUrl = configuration["ClientUrl"];
 

@@ -1,6 +1,6 @@
 using Careenix.Data.Entities;
 
-namespace Careenix.Business.Authentication.Interfaces;
+namespace Careenix.Business.Interfaces;
 
 public interface ITokenService
 {

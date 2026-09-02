@@ -1,3 +1,4 @@
+using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
@@ -50,7 +51,7 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
 
     return new Vacancy
     {
-      SourceKey = JobspinConstants.SourceKey,
+      SourceKey = VacancySources.Jobspin.Key,
       ExternalId = offer.Guid,
       ExternalUrl = offer.Link,
       Title = offer.Title,

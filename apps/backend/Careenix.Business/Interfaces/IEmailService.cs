@@ -1,6 +1,6 @@
 
 
-namespace Careenix.Business.Emails;
+namespace Careenix.Business.Interfaces;
 
 public interface IEmailService
 {

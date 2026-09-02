@@ -1,4 +1,4 @@
-namespace Careenix.Business.Authentication.Models;
+namespace Careenix.Business.Models;
 
 public sealed class AuthenticatedUser
 {

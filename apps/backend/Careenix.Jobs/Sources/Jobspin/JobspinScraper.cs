@@ -1,6 +1,7 @@
 
 
 using Careenix.Data;
+using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public class JobspinScraper(
 {
   private static readonly SemaphoreSlim Gate = new(1, 1); //only one process can run
 
-  public string SourceKey => JobspinConstants.SourceKey;
+  public string SourceKey => VacancySources.Jobspin.Key;
 
   public async Task<ScrapeResult> RunAsync(CancellationToken ct)
   {

@@ -1,3 +1,4 @@
+using Careenix.Data.Constants;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -20,7 +21,7 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
 
     while (hasMore)
     {
-      var apiUrl = StartupjobsConstants.ApiUrl;
+      var apiUrl = VacancySources.StartupJobs.ApiUrl;
 
       if (CountryCode is not null && CountryCode.Length == 2)
       {

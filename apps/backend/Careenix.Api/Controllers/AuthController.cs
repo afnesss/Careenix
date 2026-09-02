@@ -1,8 +1,9 @@
 using System.Security.Claims;
 using Careenix.Api.DTO.Auth;
 using Careenix.Api.ErrorHandling;
-using Careenix.Business.Authentication.Interfaces;
-using Careenix.Business.Authentication.Models;
+using Careenix.Business.Interfaces;
+using Careenix.Business.Models;
+using Careenix.Business.Options;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;

@@ -1,46 +1,46 @@
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
+using Careenix.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Careenix.Data.Configurations
-{
-    public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource>
-    {
-        public void Configure(EntityTypeBuilder<VacancySource> builder)
-        {
-            builder.HasAlternateKey(source => source.Key);
+namespace Careenix.Data.Configurations;
 
-            builder.HasData(new VacancySource
-            {
-                Id = 1,
-                Key = "startupjobscz",
-                Name = "StartupJobs.cz",
-                BaseUrl = "https://www.startupjobs.cz",
-                LogoUrl = "/sources/startupjobscz.png",
-                Type = SourceType.Bulk,
-                IsEnabled = true
-            },
-            new()
-            {
-                Id = 2,
-                Key = VacancySources.Jobspin.Key,
-                Name = VacancySources.Jobspin.Name,
-                BaseUrl = VacancySources.Jobspin.BaseUrl,
-                LogoUrl = VacancySources.Jobspin.LogoUrl,
-                Type = SourceType.Bulk,
-                IsEnabled = true
-            },
-            new()
-            {
-                Id = 3,
-                Key = VacancySources.StartupJobs.Key,
-                Name = VacancySources.StartupJobs.Name,
-                BaseUrl = VacancySources.StartupJobs.BaseUrl,
-                LogoUrl = VacancySources.StartupJobs.LogoUrl,
-                Type = SourceType.Bulk,
-                IsEnabled = true
-            });
-        }
+public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource>
+{
+    public void Configure(EntityTypeBuilder<VacancySource> builder)
+    {
+        builder.HasAlternateKey(source => source.Key);
+
+        builder.HasData(new VacancySource
+        {
+            Id = 1,
+            Key = "startupjobscz",
+            Name = "StartupJobs.cz",
+            BaseUrl = "https://www.startupjobs.cz",
+            LogoUrl = "/sources/startupjobscz.png",
+            Type = SourceType.Bulk,
+            IsEnabled = true
+        },
+        new()
+        {
+            Id = 2,
+            Key = VacancySources.Jobspin.Key,
+            Name = VacancySources.Jobspin.Name,
+            BaseUrl = VacancySources.Jobspin.BaseUrl,
+            LogoUrl = VacancySources.Jobspin.LogoUrl,
+            Type = SourceType.Bulk,
+            IsEnabled = true
+        },
+        new()
+        {
+            Id = 3,
+            Key = VacancySources.StartupJobs.Key,
+            Name = VacancySources.StartupJobs.Name,
+            BaseUrl = VacancySources.StartupJobs.BaseUrl,
+            LogoUrl = VacancySources.StartupJobs.LogoUrl,
+            Type = SourceType.Bulk,
+            IsEnabled = true
+        });
     }
 }

@@ -2,7 +2,7 @@ using Careenix.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using Careenix.Business.Authentication;
+using Careenix.Business.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -10,10 +10,8 @@ using Microsoft.Extensions.Options;
 using System.Text;
 using Careenix.Api.Configuration;
 using Careenix.Api.ErrorHandling;
-using Careenix.Business.Authentication.Interfaces;
-using Careenix.Business.Authentication.Models;
-using Careenix.Business.Emails;
-using Careenix.Api.Emails;
+using Careenix.Business.Interfaces;
+using Careenix.Business.Options;
 using Microsoft.AspNetCore.Authentication.Google;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
@@ -55,6 +53,11 @@ builder.Services
 
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddOptions<BrevoApiOptions>()
+    .Bind(builder.Configuration.GetSection(BrevoApiOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
 

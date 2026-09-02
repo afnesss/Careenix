@@ -1,3 +1,4 @@
+using Careenix.Data.Constants;
 using Microsoft.Extensions.Logging;
 using Careenix.Jobs.Html;
 using Careenix.Data.Entities;
@@ -81,7 +82,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
 
     return new Vacancy
     {
-      SourceKey = StartupjobsConstants.SourceKey,
+      SourceKey = VacancySources.StartupJobs.Key,
       ExternalId = offer.Id.ToString(),
       ExternalUrl = offer.Url,
       Title = offer.Title,

@@ -1,19 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Careenix.Business.Authentication.Models;
+namespace Careenix.Business.Options;
 
 public class JwtOptions
 {
   public const string SectionName = "Jwt";
 
   [Required, MinLength(32)]
-  public string SecretKey { get; set; } = null!;
+  public string SecretKey { get; set; } = default!;
 
   [Required]
-  public string Issuer { get; set; } = null!;
+  public string Issuer { get; set; } = default!;
 
   [Required]
-  public string Audience { get; set; } = null!;
+  public string Audience { get; set; } = default!;
   public int AccessTokenMinutes { get; set; } = 15;
   public int RefreshTokenDays { get; set; } = 30;
 }

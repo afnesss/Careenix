@@ -1,10 +1,8 @@
-namespace Careenix.Data.Entities;
+namespace Careenix.Data.Objects;
 
 public class DescriptionBlock
 {
-    public required string Type { get; set; }
-
+    public string Type { get; set; } = default!;
     public string? Text { get; set; }
-
     public string[]? Items { get; set; }
 }

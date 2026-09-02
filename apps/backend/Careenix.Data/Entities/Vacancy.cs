@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using Careenix.Data.Entities.Base;
+using Careenix.Data.Objects;
 using NpgsqlTypes;
 
 namespace Careenix.Data.Entities;
 
-public class Vacancy
+public class Vacancy : EntityBase
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-
     [MaxLength(50)]
     public required string SourceKey { get; set; }
 
@@ -72,15 +72,13 @@ public class Vacancy
 
     public DateTime PostedAt { get; set; }
 
-    public bool IsActive { get; set; } = true;
+    public bool IsActive { get; set; }
 
     public DateTime? DetailFetchedAt { get; set; }
 
     public DateTime? EnrichedAt { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; }
 
     public NpgsqlTsVector SearchVector { get; set; } = default!;
 }

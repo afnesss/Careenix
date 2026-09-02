@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Careenix.Data.Entities;
+using Careenix.Data.Objects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -42,6 +43,12 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
                     blocks => JsonSerializer.Serialize(blocks, JsonOptions).GetHashCode(),
                     blocks => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(
                         JsonSerializer.Serialize(blocks, JsonOptions), JsonOptions)!));
+
+        builder.Property(vacancy => vacancy.CreatedAt).HasDefaultValueSql("NOW()");
+
+        builder.Property(vacancy => vacancy.UpdatedAt).HasDefaultValueSql("NOW()");
+
+        builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 
         builder.HasGeneratedTsVectorColumn(vacancy => vacancy.SearchVector, "cs_unaccent",
         vacancy => new { vacancy.Title, vacancy.DescriptionText })

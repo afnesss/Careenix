@@ -17,16 +17,6 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   {
     base.OnModelCreating(builder);
 
-    builder.Entity<RefreshToken>()
-    .HasOne(token => token.User) //connection to user, one token to one user
-    .WithMany() // user can be with many tokens
-    .HasForeignKey(token => token.UserId)
-    .OnDelete(DeleteBehavior.Cascade);
-
-    builder.Entity<RefreshToken>()
-    .HasIndex(token => token.TokenHash)
-    .IsUnique();
-
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
   }
 }

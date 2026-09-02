@@ -12,6 +12,10 @@ public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource
     {
         builder.HasAlternateKey(source => source.Key);
 
+        builder.Property(source => source.Type).HasDefaultValue(SourceType.Bulk);
+
+        builder.Property(source => source.IsEnabled).HasDefaultValue(true);
+
         builder.HasData(new VacancySource
         {
             Id = 1,

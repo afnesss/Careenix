@@ -54,11 +54,9 @@ public class TokenService : ITokenService
 
     var refreshToken = new RefreshToken
     {
-      Id = Guid.NewGuid(),
       ExpiresAtUtc = DateTime.UtcNow.AddDays(refreshTokenValidityDays),
       UserId = userId,
       TokenHash = hashedToken,
-      CreatedAtUtc = DateTime.UtcNow,
     };
 
     _dbContext.RefreshTokens.Add(refreshToken);

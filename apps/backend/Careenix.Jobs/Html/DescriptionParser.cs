@@ -1,5 +1,5 @@
 using AngleSharp.Html.Parser;
-using Careenix.Data.Entities;
+using Careenix.Data.Objects;
 
 namespace Careenix.Jobs.Html;
 

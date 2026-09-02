@@ -19,9 +19,9 @@ public class VacancySource
     [MaxLength(300)]
     public string? LogoUrl { get; set; }
 
-    public SourceType Type { get; set; } = SourceType.Bulk;
+    public SourceType Type { get; set; }
 
-    public bool IsEnabled { get; set; } = true;
+    public bool IsEnabled { get; set; }
 
     public DateTime? LastRunAt { get; set; }
 

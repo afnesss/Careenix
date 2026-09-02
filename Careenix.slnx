@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/apps/">
+    <Project Path="apps/backend/Careenix.Api/Careenix.Api.csproj" />
+    <Project Path="apps/backend/Careenix.Business/Careenix.Business.csproj" />
+    <Project Path="apps/backend/Careenix.Data/Careenix.Data.csproj" />
+    <Project Path="apps/backend/Careenix.Jobs/Careenix.Jobs.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>

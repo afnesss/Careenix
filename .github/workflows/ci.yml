@@ -21,10 +21,10 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore Careenix.sln
+        run: dotnet restore Careenix.slnx
 
       - name: Build
-        run: dotnet build Careenix.sln --configuration Release --no-restore
+        run: dotnet build Careenix.slnx --configuration Release --no-restore
 
   frontend:
     name: Frontend

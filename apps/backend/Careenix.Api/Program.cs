@@ -42,7 +42,7 @@ builder.Services.Configure<IdentityOptions>(options =>
 
 builder.Services
     .AddOptions<GoogleAuthOptions>()
-    .Bind(builder.Configuration.GetSection("GoogleAuth"))
+    .Bind(builder.Configuration.GetSection(GoogleAuthOptions.SectionName))
     .Validate(
         options => !string.IsNullOrWhiteSpace(options.ClientId),
         "GoogleAuth:ClientId is required.")

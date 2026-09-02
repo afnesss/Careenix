@@ -2,17 +2,20 @@
 using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
+using Careenix.Jobs.Options;
 using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Sources.Startupjobs;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
 
 namespace Careenix.Jobs.Configuration;
 
 public static class JobsConfiguration
 {
+  private const string UserAgent = "Careenix/0.1";
   public static IServiceCollection AddCareenixJobs(this IServiceCollection services, IConfiguration configuration)
   {
 
@@ -26,24 +29,30 @@ public static class JobsConfiguration
     services.AddHttpClient<JobspinClient>(client =>
     {
       client.BaseAddress = new Uri(VacancySources.Jobspin.BaseUrl);
-      client.DefaultRequestHeaders.UserAgent.ParseAdd("Careenix/0.1");
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
       client.Timeout = TimeSpan.FromSeconds(30);
     }).AddStandardResilienceHandler();
 
-    var apiKey = configuration["ScrapingSecrets:StartupJobsGlobalKey"] ??
-      throw new InvalidOperationException("ScrapingSecrets:StartupJobsGlobalKey is not configured.");
+    services.AddOptions<ScrapingSecretsOptions>()
+    .Bind(configuration.GetSection(ScrapingSecretsOptions.SectionName))
+    .Validate(
+      options => !string.IsNullOrWhiteSpace(options.StartupJobsGlobalKey),
+      "ScrapingSecrets:StartupJobsGlobalKey is required.")
+    .ValidateOnStart();
 
-    services.AddHttpClient<StartupjobsClient>(client =>
+    services.AddHttpClient<StartupjobsClient>((serviceProvider, client) =>
     {
+      var options = serviceProvider.GetRequiredService<IOptions<ScrapingSecretsOptions>>().Value;
+
       client.BaseAddress = new Uri(VacancySources.StartupJobs.BaseUrl);
-      client.DefaultRequestHeaders.UserAgent.ParseAdd("Careenix/0.1");
-      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.StartupJobsGlobalKey);
     }).AddStandardResilienceHandler();
 
     services.AddHttpClient<CoolJobsClient>(client =>
     {
       client.BaseAddress = new Uri(CoolJobsConstants.BaseUrl);
-      client.DefaultRequestHeaders.UserAgent.ParseAdd("Careenix/0.1");
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
     }).AddStandardResilienceHandler();
 
     return services;

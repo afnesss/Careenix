@@ -3,16 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Careenix.Business.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.Extensions.Options;
-using System.Text;
 using Careenix.Api.Configuration;
 using Careenix.Api.ErrorHandling;
 using Careenix.Business.Interfaces;
-using Careenix.Business.Options;
-using Microsoft.AspNetCore.Authentication.Google;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.Jobspin;
@@ -27,100 +20,29 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-
 var clientUrl = builder.Configuration["ClientUrl"]
     ?? throw new InvalidOperationException("ClientUrl is not configured.");
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins(clientUrl).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
-
 builder.Services.Configure<IdentityOptions>(options =>
 {
     options.User.RequireUniqueEmail = true;
 });
 
-builder.Services
-    .AddOptions<GoogleAuthOptions>()
-    .Bind(builder.Configuration.GetSection(GoogleAuthOptions.SectionName))
-    .Validate(
-        options => !string.IsNullOrWhiteSpace(options.ClientId),
-        "GoogleAuth:ClientId is required.")
-    .Validate(
-        options => !string.IsNullOrWhiteSpace(options.ClientSecret),
-        "GoogleAuth:ClientSecret is required.")
-    .ValidateOnStart();
-
-builder.Services.AddOptions<JwtOptions>()
-    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddOptions<BrevoApiOptions>()
-    .Bind(builder.Configuration.GetSection(BrevoApiOptions.SectionName))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer()
-    .AddCookie("GoogleExternal", options =>
-    {
-        options.Cookie.Name = "careenix_google_external";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
-    })
-    .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
-    {
-        options.ClientId =
-            builder.Configuration["GoogleAuth:ClientId"]!;
-
-        options.ClientSecret =
-            builder.Configuration["GoogleAuth:ClientSecret"]!;
-
-        options.SignInScheme = "GoogleExternal";
-        options.CallbackPath = "/auth/google/callback";
-    });
-
-builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-    .Configure<IOptions<JwtOptions>>((options, jwt) =>
-    {
-        var jwtOptions = jwt.Value;
-
-        options.MapInboundClaims = false;
-
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            NameClaimType = JwtRegisteredClaimNames.Sub,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-
-            ValidateIssuer = true,
-            ValidIssuer = jwtOptions.Issuer,
-
-            ValidateAudience = true,
-            ValidAudience = jwtOptions.Audience,
-
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromSeconds(30),
-        };
-    });
-
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization();
 builder.Services.AddCareenixIdentity();
+builder.Services.AddCareenixJwtAuthentication(builder.Configuration);
+builder.Services.AddCareenixGoogleAuthentication(builder.Configuration);
+builder.Services.AddCareenixBrevo(builder.Configuration);
 builder.Services.AddCareenixJobs(builder.Configuration);
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
 
 var app = builder.Build();
 

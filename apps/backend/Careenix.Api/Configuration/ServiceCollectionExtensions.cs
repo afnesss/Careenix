@@ -1,0 +1,109 @@
+using System.Text;
+using Careenix.Business.Interfaces;
+using Careenix.Business.Options;
+using Careenix.Business.Services;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+
+namespace Careenix.Api.Configuration;
+
+public static class ServiceCollectionExtensions
+{
+  private const string GoogleExternalScheme = "GoogleExternal";
+
+  public static IServiceCollection AddCareenixJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddOptions<JwtOptions>()
+        .Bind(configuration.GetSection(JwtOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+
+    services
+        .AddAuthentication(options =>
+        {
+          options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+          options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer();
+
+    services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+        .Configure<IOptions<JwtOptions>>((options, jwt) =>
+        {
+          var jwtOptions = jwt.Value;
+
+          options.MapInboundClaims = false;
+
+          options.TokenValidationParameters = new TokenValidationParameters
+          {
+            NameClaimType = JwtRegisteredClaimNames.Sub,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+          };
+        });
+
+    return services;
+  }
+
+  public static IServiceCollection AddCareenixGoogleAuthentication(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddOptions<GoogleAuthOptions>()
+        .Bind(configuration.GetSection(GoogleAuthOptions.SectionName))
+        .Validate(
+            options => !string.IsNullOrWhiteSpace(options.ClientId),
+            "GoogleAuth:ClientId is required.")
+        .Validate(
+            options => !string.IsNullOrWhiteSpace(options.ClientSecret),
+            "GoogleAuth:ClientSecret is required.")
+        .ValidateOnStart();
+
+    services
+        .AddAuthentication()
+        .AddCookie(GoogleExternalScheme, options =>
+        {
+          options.Cookie.Name = "careenix_google_external";
+          options.Cookie.HttpOnly = true;
+          options.Cookie.SameSite = SameSiteMode.Lax;
+          options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+          options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+        })
+        .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+        {
+          options.SignInScheme = GoogleExternalScheme;
+          options.CallbackPath = "/auth/google/callback";
+        });
+
+    services.AddOptions<GoogleOptions>(GoogleDefaults.AuthenticationScheme)
+        .Configure<IOptions<GoogleAuthOptions>>((options, google) =>
+        {
+          options.ClientId = google.Value.ClientId;
+          options.ClientSecret = google.Value.ClientSecret;
+        });
+
+    return services;
+  }
+
+  public static IServiceCollection AddCareenixBrevo(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddOptions<BrevoApiOptions>()
+        .Bind(configuration.GetSection(BrevoApiOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+
+    services.AddHttpClient<IEmailService, BrevoEmailService>();
+
+    return services;
+  }
+}

@@ -47,21 +47,7 @@ public class JobspinScraper(
         }
         else
         {
-          existing.Title = incoming.Title;
-          existing.ExternalUrl = incoming.ExternalUrl;
-          existing.DescriptionBlocks = incoming.DescriptionBlocks;
-          existing.DescriptionText = incoming.DescriptionText;
-          existing.Company = incoming.Company;
-          existing.LocationRaw = incoming.LocationRaw;
-          existing.Language = incoming.Language;
-
-          existing.City = incoming.City ?? existing.City;
-          existing.CountryCode = incoming.CountryCode ?? existing.CountryCode;
-
-          existing.DedupHash = incoming.DedupHash;
-          existing.PostedAt = incoming.PostedAt;
-          existing.IsActive = true;
-          existing.UpdatedAt = DateTime.UtcNow;
+          existing.UpdateFrom(incoming);
           updated++;
         }
       }

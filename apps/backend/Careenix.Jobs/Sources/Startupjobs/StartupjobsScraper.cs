@@ -60,40 +60,7 @@ public class StartupjobsScraper(
           }
           else
           {
-            existing.Title = incoming.Title;
-            existing.ExternalUrl = incoming.ExternalUrl;
-            existing.DescriptionBlocks = incoming.DescriptionBlocks;
-            existing.DescriptionText = incoming.DescriptionText;
-
-            existing.Company = incoming.Company;
-            existing.CompanyLogoUrl = incoming.CompanyLogoUrl;
-            existing.CompanyWebsiteUrl = incoming.CompanyWebsiteUrl;
-            existing.LocationRaw = incoming.LocationRaw;
-
-            existing.City = incoming.City ?? existing.City;
-            existing.CountryCode = incoming.CountryCode ?? existing.CountryCode;
-            existing.SalaryMin = incoming.SalaryMin ?? existing.SalaryMin;
-            existing.SalaryMax = incoming.SalaryMax ?? existing.SalaryMax;
-            existing.Currency = incoming.Currency ?? existing.Currency;
-            existing.SalaryUnit = incoming.SalaryUnit ?? existing.SalaryUnit;
-
-            if (incoming.Category.Length > 0)
-            {
-              existing.Category = incoming.Category;
-            }
-            if (incoming.EmploymentType.Length > 0)
-            {
-              existing.EmploymentType = incoming.EmploymentType;
-            }
-            if (incoming.RemoteType.Length > 0)
-            {
-              existing.RemoteType = incoming.RemoteType;
-            }
-
-            existing.PostedAt = incoming.PostedAt;
-            existing.DedupHash = incoming.DedupHash;
-            existing.IsActive = true;
-            existing.UpdatedAt = DateTime.UtcNow;
+            existing.UpdateFrom(incoming);
             updated++;
           }
         }

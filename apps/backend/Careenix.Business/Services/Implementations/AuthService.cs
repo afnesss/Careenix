@@ -1,6 +1,5 @@
 using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
 using Careenix.Business.Options;
 using Careenix.Data.Entities;
@@ -14,17 +13,17 @@ public sealed class AuthService : IAuthService
   private readonly UserManager<AppUser> _userManager;
   private readonly ITokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
-  private readonly IAccountVerificationService _accountVerificationService;
+  private readonly IAccountAccessService _accountAccessService;
   public AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
-    IAccountVerificationService accountVerificationService)
+    IAccountAccessService accountAccessService)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
-    _accountVerificationService = accountVerificationService;
+    _accountAccessService = accountAccessService;
   }
 
   public async Task<bool> RegisterAsync(string email, string password, string? displayName)
@@ -46,7 +45,7 @@ public sealed class AuthService : IAuthService
       throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
     }
 
-    return await _accountVerificationService.SendConfirmationEmailAsync(userEmail);
+    return await _accountAccessService.RequestEmailConfirmationAsync(userEmail);
   }
 
   public async Task<LoginResult> LoginAsync(string email, string password)

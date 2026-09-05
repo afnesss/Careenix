@@ -31,7 +31,7 @@ public sealed class HandledException : AppException
     }
 }
 
-public class InternalServerErrorException : Exception, IHasErrorCode
+public class InternalServerErrorException : AppException
 {
     public InternalServerErrorException()
         : this(ErrorCodes.Common.InternalServerError)
@@ -41,13 +41,10 @@ public class InternalServerErrorException : Exception, IHasErrorCode
     public InternalServerErrorException(string code)
         : base(code)
     {
-        Code = code;
     }
 
     public InternalServerErrorException(string code, Exception innerException)
         : base(code, innerException)
     {
-        Code = code;
     }
-    public string Code { get; }
 }

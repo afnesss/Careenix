@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Careenix.Api.Constants;
 using Careenix.Api.DTO.Auth;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
+using Careenix.Business.Services;
 using Careenix.Business.Options;
 using Careenix.Api.Controllers.Base;
 using Careenix.Api.Extentions;
@@ -18,20 +18,20 @@ namespace Careenix.Api.Controllers;
 public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
-  private readonly IAccountVerificationService _accountVerificationService;
+  private readonly IAccountAccessService _accountAccessService;
   private readonly IGoogleAuthService _googleAuthService;
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
 
   public AuthController(
     IAuthService authService,
-    IAccountVerificationService accountVerificationService,
+    IAccountAccessService accountAccessService,
     IGoogleAuthService googleAuthService,
     IOptions<JwtOptions> jwtOptions,
     IOptions<ClientOptions> clientOptions)
   {
     _authService = authService;
-    _accountVerificationService = accountVerificationService;
+    _accountAccessService = accountAccessService;
     _googleAuthService = googleAuthService;
     _jwtOptions = jwtOptions.Value;
     _clientUrl = clientOptions.Value.Url.TrimEnd('/');
@@ -88,7 +88,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("confirm-email")]
   public async Task<ActionResult> ConfirmEmail(ConfirmEmailRequest request)
   {
-    await _accountVerificationService.ConfirmEmailAsync(request.UserId, request.Code);
+    await _accountAccessService.ConfirmEmailAsync(request.UserId, request.Code);
 
     return Ok();
   }
@@ -145,7 +145,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("resend-confirmation")]
   public async Task<ActionResult> ResendConfirmation(ForgotPasswordRequest request)
   {
-    await _accountVerificationService.SendConfirmationEmailAsync(request.Email);
+    await _accountAccessService.RequestEmailConfirmationAsync(request.Email);
 
     return Accepted();
   }
@@ -154,7 +154,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("forgot-password")]
   public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest request)
   {
-    await _accountVerificationService.ForgotPasswordAsync(request.Email);
+    await _accountAccessService.ForgotPasswordAsync(request.Email);
 
     return Accepted();
   }
@@ -163,7 +163,7 @@ public class AuthController : ApiControllerBase
   [HttpPost("reset-password")]
   public async Task<ActionResult> ResetPassword(ResetPasswordRequest request)
   {
-    await _accountVerificationService.ResetPasswordAsync(
+    await _accountAccessService.ResetPasswordAsync(
       request.UserId,
       request.Code,
       request.NewPassword);

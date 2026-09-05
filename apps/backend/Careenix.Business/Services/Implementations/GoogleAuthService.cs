@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;

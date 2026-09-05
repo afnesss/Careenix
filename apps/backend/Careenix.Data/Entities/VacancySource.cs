@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Careenix.Data.Enums;
 
 namespace Careenix.Data.Entities;
@@ -7,16 +6,12 @@ public class VacancySource
 {
     public int Id { get; set; }
 
-    [MaxLength(50)]
     public required string Key { get; set; }
 
-    [MaxLength(100)]
     public required string Name { get; set; }
 
-    [MaxLength(300)]
     public string? BaseUrl { get; set; }
 
-    [MaxLength(300)]
     public string? LogoUrl { get; set; }
 
     public SourceType Type { get; set; }

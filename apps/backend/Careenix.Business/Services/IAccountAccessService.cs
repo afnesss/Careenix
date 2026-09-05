@@ -1,8 +1,8 @@
-namespace Careenix.Business.Interfaces;
+namespace Careenix.Business.Services;
 
-public interface IAccountVerificationService
+public interface IAccountAccessService
 {
-  Task<bool> SendConfirmationEmailAsync(string email);
+  Task<bool> RequestEmailConfirmationAsync(string email);
   Task ConfirmEmailAsync(string userId, string code);
   Task ForgotPasswordAsync(string email);
   Task ResetPasswordAsync(string userId, string code, string newPassword);

@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Data;
 using Microsoft.EntityFrameworkCore;

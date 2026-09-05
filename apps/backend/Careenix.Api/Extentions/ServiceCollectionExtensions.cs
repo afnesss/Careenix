@@ -1,6 +1,5 @@
 using System.Text;
 using Careenix.Api.Constants;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Business.Services;
 using Microsoft.AspNetCore.Authentication.Google;
@@ -111,7 +110,8 @@ public static class ServiceCollectionExtensions
         .ValidateDataAnnotations()
         .ValidateOnStart();
 
-    services.AddHttpClient<IEmailService, BrevoEmailService>();
+    services.AddHttpClient<IEmailSenderService, EmailSenderService>();
+    services.AddScoped<IEmailHelperService, EmailHelperService>();
 
     return services;
   }
@@ -119,7 +119,7 @@ public static class ServiceCollectionExtensions
   public static IServiceCollection AddCareenixAuthServices(this IServiceCollection services)
   {
     services.AddScoped<ITokenService, TokenService>();
-    services.AddScoped<IAccountVerificationService, AccountVerificationService>();
+    services.AddScoped<IAccountAccessService, AccountAccessService>();
     services.AddScoped<IAuthService, AuthService>();
     services.AddScoped<IGoogleAuthService, GoogleAuthService>();
 

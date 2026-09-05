@@ -12,6 +12,11 @@ public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource
     {
         builder.HasAlternateKey(source => source.Key);
 
+        builder.Property(source => source.Key).HasMaxLength(50);
+        builder.Property(source => source.Name).HasMaxLength(100);
+        builder.Property(source => source.BaseUrl).HasMaxLength(300);
+        builder.Property(source => source.LogoUrl).HasMaxLength(300);
+
         builder.Property(source => source.Type).HasDefaultValue(SourceType.Bulk);
 
         builder.Property(source => source.IsEnabled).HasDefaultValue(true);
@@ -43,6 +48,16 @@ public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource
             Name = VacancySources.StartupJobs.Name,
             BaseUrl = VacancySources.StartupJobs.BaseUrl,
             LogoUrl = VacancySources.StartupJobs.LogoUrl,
+            Type = SourceType.Bulk,
+            IsEnabled = true
+        },
+        new()
+        {
+            Id = 4,
+            Key = VacancySources.CoolJobs.Key,
+            Name = VacancySources.CoolJobs.Name,
+            BaseUrl = VacancySources.CoolJobs.BaseUrl,
+            LogoUrl = VacancySources.CoolJobs.LogoUrl,
             Type = SourceType.Bulk,
             IsEnabled = true
         });

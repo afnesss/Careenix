@@ -22,4 +22,9 @@ public static class ErrorCodes
         public const string InvalidCredentials = "INVALID_CREDENTIALS";
     }
 
+    public static class Email
+    {
+        public const string SendFailed = "EMAIL_SEND_FAILED";
+    }
+
 }

@@ -8,6 +8,8 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     public void Configure(EntityTypeBuilder<AppUser> builder)
     {
+        builder.Property(user => user.DisplayName).HasMaxLength(50);
+
         builder.Property(user => user.CreatedAt).HasDefaultValueSql("NOW()");
 
         builder.Property(user => user.CreditsRenewedAt).HasDefaultValueSql("NOW()");

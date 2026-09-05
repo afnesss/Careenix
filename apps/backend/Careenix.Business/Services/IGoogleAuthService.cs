@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Careenix.Business.Models;
 
-namespace Careenix.Business.Interfaces;
+namespace Careenix.Business.Services;
 
 public interface IGoogleAuthService
 {

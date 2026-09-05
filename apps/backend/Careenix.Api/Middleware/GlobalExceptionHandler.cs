@@ -1,6 +1,7 @@
 using Careenix.Api.Errors;
 using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
+using Careenix.Business.Exceptions.Base;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace Careenix.Api.Middleware;
@@ -85,7 +86,7 @@ public sealed class GlobalExceptionHandler(
   private static string GetErrorCode(Exception exception)
     => exception switch
     {
-      IHasErrorCode withCode => withCode.Code,
+      AppException withCode => withCode.Code,
       _ => ErrorCodes.Common.InternalServerError
     };
 }

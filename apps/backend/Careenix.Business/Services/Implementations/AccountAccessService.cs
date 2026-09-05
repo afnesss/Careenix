@@ -1,7 +1,6 @@
 using System.Text;
 using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
-using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Data.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -11,23 +10,23 @@ using Microsoft.Extensions.Options;
 
 namespace Careenix.Business.Services;
 
-public sealed class AccountVerificationService : IAccountVerificationService
+public sealed class AccountAccessService : IAccountAccessService
 {
   private const string ConfirmEmailPath = "/confirm-email";
   private const string ResetPasswordPath = "/reset-password";
 
   private readonly UserManager<AppUser> _userManager;
   private readonly ITokenService _tokenService;
-  private readonly IEmailService _emailSender;
-  private readonly ILogger<AccountVerificationService> _logger;
+  private readonly IEmailHelperService _emailSender;
+  private readonly ILogger<AccountAccessService> _logger;
   private readonly string _clientUrl;
 
-  public AccountVerificationService(
+  public AccountAccessService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
-    IEmailService emailSender,
+    IEmailHelperService emailSender,
     IOptions<ClientOptions> clientOptions,
-    ILogger<AccountVerificationService> logger)
+    ILogger<AccountAccessService> logger)
   {
     _userManager = userManager;
     _tokenService = tokenService;
@@ -37,7 +36,7 @@ public sealed class AccountVerificationService : IAccountVerificationService
     _clientUrl = clientOptions.Value.Url.TrimEnd('/');
   }
 
-  public async Task<bool> SendConfirmationEmailAsync(string email)
+  public async Task<bool> RequestEmailConfirmationAsync(string email)
   {
     var user = await _userManager.FindByEmailAsync(email.Trim());
 

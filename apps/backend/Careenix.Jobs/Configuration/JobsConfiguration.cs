@@ -6,6 +6,7 @@ using Careenix.Jobs.Options;
 using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Sources.Startupjobs;
+using AngleSharp.Html.Parser;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -25,6 +26,8 @@ public static class JobsConfiguration
     services.AddScoped<IVacancyScraper, JobspinScraper>();
     services.AddSingleton<StartupjobsMapper>();
     services.AddScoped<IVacancyScraper, StartupjobsScraper>();
+    services.AddSingleton<HtmlParser>();// just for testing cooljobs reader
+    services.AddSingleton<CoolJobsReader>();
 
     services.AddHttpClient<JobspinClient>(client =>
     {
@@ -51,7 +54,7 @@ public static class JobsConfiguration
 
     services.AddHttpClient<CoolJobsClient>(client =>
     {
-      client.BaseAddress = new Uri(CoolJobsConstants.BaseUrl);
+      client.BaseAddress = new Uri(VacancySources.CoolJobs.BaseUrl);
       client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
     }).AddStandardResilienceHandler();
 

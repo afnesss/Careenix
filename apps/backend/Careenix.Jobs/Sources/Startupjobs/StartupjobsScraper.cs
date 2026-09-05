@@ -63,6 +63,11 @@ public class StartupjobsScraper(
             existing.UpdateFrom(incoming);
             updated++;
           }
+
+          if (seen % VacancySources.SaveBatchSize == 0)
+          {
+            await _db.SaveChangesAsync(ct);
+          }
         }
 
         await _db.SaveChangesAsync(ct);

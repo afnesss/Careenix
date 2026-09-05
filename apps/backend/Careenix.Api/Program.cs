@@ -2,11 +2,9 @@ using Careenix.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using Careenix.Business.Services;
 using Careenix.Api.Configuration;
 using Careenix.Api.Extentions;
 using Careenix.Business.Options;
-using Careenix.Business.Interfaces;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.Jobspin;
@@ -42,11 +40,8 @@ builder.Services.AddCareenixJwtAuthentication(builder.Configuration);
 builder.Services.AddCareenixGoogleAuthentication(builder.Configuration);
 builder.Services.AddCareenixBrevo(builder.Configuration);
 builder.Services.AddCareenixJobs(builder.Configuration);
+builder.Services.AddCareenixAuthServices();
 builder.Services.AddControllers();
-
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IAccountVerificationService, AccountVerificationService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 

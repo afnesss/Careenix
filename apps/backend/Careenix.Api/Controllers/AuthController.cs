@@ -1,10 +1,11 @@
 using System.Security.Claims;
 using Careenix.Api.Constants;
 using Careenix.Api.DTO.Auth;
-using Careenix.Api.ErrorHandling;
 using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
 using Careenix.Business.Options;
+using Careenix.Api.Controllers.Base;
+using Careenix.Api.Extentions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
@@ -18,40 +19,37 @@ public class AuthController : ApiControllerBase
 {
   private readonly IAuthService _authService;
   private readonly IAccountVerificationService _accountVerificationService;
+  private readonly IGoogleAuthService _googleAuthService;
   private readonly JwtOptions _jwtOptions;
   private readonly string _clientUrl;
 
   public AuthController(
     IAuthService authService,
     IAccountVerificationService accountVerificationService,
+    IGoogleAuthService googleAuthService,
     IOptions<JwtOptions> jwtOptions,
     IOptions<ClientOptions> clientOptions)
   {
     _authService = authService;
     _accountVerificationService = accountVerificationService;
+    _googleAuthService = googleAuthService;
     _jwtOptions = jwtOptions.Value;
     _clientUrl = clientOptions.Value.Url.TrimEnd('/');
   }
 
   [AllowAnonymous]
   [HttpPost("register")]
-  public async Task<ActionResult> Register(RegisterRequest request)
+  public async Task<ActionResult<RegisterResponse>> Register(RegisterRequest request)
   {
-    var result = await _authService.RegisterAsync(request.Email, request.Password, request.DisplayName);
-
-    if (!result.Succeeded)
-    {
-      return IdentityErrorMapper.Map(result);
-    }
+    var emailSent = await _authService.RegisterAsync(request.Email, request.Password, request.DisplayName);
 
     return StatusCode(
       StatusCodes.Status201Created,
-      new { message = "User registered. Email confirmation is required." });
-
+      new RegisterResponse { EmailSent = emailSent });
   }
 
   [HttpGet("me")]
-  public async Task<ActionResult<AuthUserResponse>> Me()
+  public async Task<ActionResult<AuthenticatedUser>> Me()
   {
     var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
@@ -67,14 +65,7 @@ public class AuthController : ApiControllerBase
       return NotFound();
     }
 
-    return Ok(new AuthUserResponse
-    {
-      Id = user.Id,
-      Email = user.Email,
-      CreditBalance = user.CreditBalance,
-      DisplayName = user.DisplayName,
-      EmailConfirmed = user.EmailConfirmed
-    });
+    return Ok(user);
   }
 
   [AllowAnonymous]
@@ -83,63 +74,13 @@ public class AuthController : ApiControllerBase
   {
     var result = await _authService.LoginAsync(request.Email, request.Password);
 
-    if (result.Status == LoginStatus.InvalidCredentials)
-    {
-      return Unauthorized(new ProblemDetails
-      {
-        Status = StatusCodes.Status401Unauthorized,
-        Title = "Invalid email or password."
-      });
-    }
-
-    if (result.Status == LoginStatus.EmailConfirmationNeeded)
-    {
-      return Problem(
-        statusCode: StatusCodes.Status403Forbidden,
-        title: "Email confirmation required.",
-        detail: "Confirm your email before signing in.",
-        extensions: new Dictionary<string, object?>
-        {
-          ["code"] = "email_confirmation_required"
-        });
-    }
-
-    if (string.IsNullOrWhiteSpace(result.AccessToken) ||
-        string.IsNullOrWhiteSpace(result.RefreshToken))
-    {
-      return Problem(
-        statusCode: StatusCodes.Status500InternalServerError,
-        title: "Token generation failed.",
-        detail: "Authentication tokens could not be generated.",
-        extensions: new Dictionary<string, object?>
-        {
-          ["code"] = "token_generation_failed"
-        });
-    }
-
-    Response.Cookies.Append(AuthConstants.RefreshToken, result.RefreshToken,
-    new CookieOptions
-    {
-      HttpOnly = true,
-      Secure = true,
-      SameSite = SameSiteMode.Strict,
-      Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
-      Path = "/"
-    });
+    Response.AppendRefreshTokenCookie(result.RefreshToken, _jwtOptions.RefreshTokenDays);
 
     return Ok(new AuthResponse
     {
       AccessToken = result.AccessToken,
       ExpiresIn = result.ExpiresIn,
-
-      User = new AuthUserResponse
-      {
-        Id = result.User!.Id,
-        Email = result.User.Email,
-        CreditBalance = result.User.CreditBalance,
-        DisplayName = result.User.DisplayName,
-        EmailConfirmed = result.User.EmailConfirmed
-      }
+      User = result.User
     });
   }
 
@@ -147,24 +88,9 @@ public class AuthController : ApiControllerBase
   [HttpPost("confirm-email")]
   public async Task<ActionResult> ConfirmEmail(ConfirmEmailRequest request)
   {
-    var result = await _accountVerificationService.ConfirmEmailAsync(request.UserId, request.Code);
+    await _accountVerificationService.ConfirmEmailAsync(request.UserId, request.Code);
 
-    if (!result.Succeeded)
-    {
-      return Problem(
-          statusCode: StatusCodes.Status400BadRequest,
-          title: "Invalid confirmation link.",
-          detail: "The confirmation link is invalid or expired.",
-          extensions: new Dictionary<string, object?>
-          {
-            ["code"] = "invalid_or_expired_confirmation_link"
-          });
-    }
-
-    return Ok(new
-    {
-      message = "Email confirmed successfully."
-    });
+    return Ok();
   }
 
   [HttpPost("logout")]
@@ -177,12 +103,9 @@ public class AuthController : ApiControllerBase
       await _authService.LogoutAsync(refreshToken);
     }
 
-    Response.Cookies.Delete(AuthConstants.RefreshToken);
+    Response.DeleteRefreshTokenCookie();
 
-    return Ok(new
-    {
-      message = "Logged out successfully."
-    });
+    return Ok();
   }
 
   [AllowAnonymous]
@@ -196,32 +119,19 @@ public class AuthController : ApiControllerBase
       return Unauthorized();
     }
 
-    var result = await _authService.RefreshAsync(refreshToken);
+    LoginResult result;
 
-    if (result.Status != LoginStatus.Success ||
-        string.IsNullOrWhiteSpace(result.AccessToken) ||
-        string.IsNullOrWhiteSpace(result.RefreshToken))
+    try
     {
-      Response.Cookies.Delete(AuthConstants.RefreshToken);
-      return Problem(
-          statusCode: StatusCodes.Status401Unauthorized,
-          title: "Invalid token.",
-          detail: "The token is invalid or expired.",
-          extensions: new Dictionary<string, object?>
-          {
-            ["code"] = "invalid_or_expired_token"
-          });
+      result = await _authService.RefreshAsync(refreshToken);
+    }
+    catch (Exception)
+    {
+      Response.DeleteRefreshTokenCookie();
+      throw;
     }
 
-    Response.Cookies.Append(AuthConstants.RefreshToken, result.RefreshToken,
-    new CookieOptions
-    {
-      HttpOnly = true,
-      Secure = true,
-      SameSite = SameSiteMode.Strict,
-      Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
-      Path = "/"
-    });
+    Response.AppendRefreshTokenCookie(result.RefreshToken, _jwtOptions.RefreshTokenDays);
 
     return Ok(new RefreshTokenResponse
     {
@@ -237,10 +147,7 @@ public class AuthController : ApiControllerBase
   {
     await _accountVerificationService.SendConfirmationEmailAsync(request.Email);
 
-    return Accepted(new
-    {
-      message = "If the account exists and is not confirmed yet, a confirmation link has been sent."
-    });
+    return Accepted();
   }
 
   [AllowAnonymous]
@@ -249,47 +156,21 @@ public class AuthController : ApiControllerBase
   {
     await _accountVerificationService.ForgotPasswordAsync(request.Email);
 
-    return Accepted(new
-    {
-      message = "If an account with this email exists, a password reset link has been sent."
-    });
+    return Accepted();
   }
 
   [AllowAnonymous]
   [HttpPost("reset-password")]
   public async Task<ActionResult> ResetPassword(ResetPasswordRequest request)
   {
-    var result = await _accountVerificationService.ResetPasswordAsync(
+    await _accountVerificationService.ResetPasswordAsync(
       request.UserId,
       request.Code,
       request.NewPassword);
 
-    if (!result.Succeeded)
-    {
-      bool invalidToken = result.Errors.Any(error =>
-        error.Code is "InvalidToken" or "InvalidPasswordResetToken");
+    Response.DeleteRefreshTokenCookie();
 
-      if (invalidToken)
-      {
-        return Problem(
-          statusCode: StatusCodes.Status400BadRequest,
-          title: "Invalid password reset link.",
-          detail: "The password reset link is invalid or expired.",
-          extensions: new Dictionary<string, object?>
-          {
-            ["code"] = "invalid_or_expired_password_reset_token"
-          });
-      }
-
-      return IdentityErrorMapper.Map(result);
-    }
-
-    Response.Cookies.Delete(AuthConstants.RefreshToken);
-
-    return Ok(new
-    {
-      message = "Password has been reset successfully."
-    });
+    return Ok();
   }
 
   [AllowAnonymous]
@@ -303,53 +184,18 @@ public class AuthController : ApiControllerBase
       return Unauthorized();
     }
 
-    var principal = externalResult.Principal;
+    try
+    {
+      var result = await _googleAuthService.LoginWithGoogleAsync(externalResult.Principal);
 
-    var googleUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
-    var email = principal.FindFirstValue(ClaimTypes.Email);
-    var displayName = principal.FindFirstValue(ClaimTypes.Name);
+      Response.AppendRefreshTokenCookie(result.RefreshToken, _jwtOptions.RefreshTokenDays);
 
-    if (string.IsNullOrWhiteSpace(googleUserId) ||
-        string.IsNullOrWhiteSpace(email))
+      return Redirect($"{_clientUrl}/dashboard?googleLogin=success");
+    }
+    finally
     {
       await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
-
-      return Unauthorized();
     }
-
-    var result = await _authService.LoginWithGoogleAsync(googleUserId, email, displayName);
-    if (!result.IdentityResult.Succeeded)
-    {
-      await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
-
-      return IdentityErrorMapper.Map(
-          result.IdentityResult);
-    }
-
-    var refreshToken = result.RefreshToken;
-
-    if (refreshToken is null)
-    {
-      await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
-
-      return Problem(
-          statusCode: StatusCodes.Status500InternalServerError,
-          title: "Google login failed.");
-    }
-
-    Response.Cookies.Append(AuthConstants.RefreshToken, refreshToken,
-      new CookieOptions
-      {
-        HttpOnly = true,
-        Secure = true,
-        SameSite = SameSiteMode.Strict,
-        Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenDays),
-        Path = "/"
-      });
-
-    await HttpContext.SignOutAsync(AuthConstants.GoogleExternal);
-
-    return Redirect($"{_clientUrl}/dashboard?googleLogin=success");
   }
 
 

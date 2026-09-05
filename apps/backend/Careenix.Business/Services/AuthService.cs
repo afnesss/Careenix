@@ -1,3 +1,5 @@
+using Careenix.Business.Errors;
+using Careenix.Business.Exceptions;
 using Careenix.Business.Interfaces;
 using Careenix.Business.Models;
 using Careenix.Business.Options;
@@ -9,8 +11,6 @@ namespace Careenix.Business.Services;
 
 public sealed class AuthService : IAuthService
 {
-  private const string GoogleLoginProvider = "Google";
-
   private readonly UserManager<AppUser> _userManager;
   private readonly ITokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
@@ -27,7 +27,7 @@ public sealed class AuthService : IAuthService
     _accountVerificationService = accountVerificationService;
   }
 
-  public async Task<IdentityResult> RegisterAsync(string email, string password, string? displayName)
+  public async Task<bool> RegisterAsync(string email, string password, string? displayName)
   {
     string userEmail = email.Trim();
     string? displayUserName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
@@ -43,12 +43,10 @@ public sealed class AuthService : IAuthService
 
     if (!result.Succeeded)
     {
-      return result;
+      throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
     }
 
-    await _accountVerificationService.SendConfirmationEmailAsync(userEmail);
-
-    return result;
+    return await _accountVerificationService.SendConfirmationEmailAsync(userEmail);
   }
 
   public async Task<LoginResult> LoginAsync(string email, string password)
@@ -57,28 +55,19 @@ public sealed class AuthService : IAuthService
 
     if (user is null)
     {
-      return new LoginResult
-      {
-        Status = LoginStatus.InvalidCredentials
-      };
+      throw new UnauthorizedException(ErrorCodes.Auth.InvalidCredentials);
     }
 
     var passwordValid = await _userManager.CheckPasswordAsync(user, password);
 
     if (!passwordValid)
     {
-      return new LoginResult
-      {
-        Status = LoginStatus.InvalidCredentials
-      };
+      throw new UnauthorizedException(ErrorCodes.Auth.InvalidCredentials);
     }
 
     if (!user.EmailConfirmed)
     {
-      return new LoginResult
-      {
-        Status = LoginStatus.EmailConfirmationNeeded
-      };
+      throw new ForbiddenException(ErrorCodes.Auth.EmailConfirmationRequired);
     }
 
     return await CreateLoginResultAsync(user);
@@ -90,7 +79,7 @@ public sealed class AuthService : IAuthService
 
     if (storedToken is null)
     {
-      return new LoginResult { Status = LoginStatus.InvalidCredentials };
+      throw new UnauthorizedException(ErrorCodes.Auth.InvalidToken);
     }
 
     await _tokenService.RevokeRefreshToken(storedToken);
@@ -99,15 +88,19 @@ public sealed class AuthService : IAuthService
 
     if (user is null)
     {
-      return new LoginResult { Status = LoginStatus.InvalidCredentials };
+      throw new UnauthorizedException(ErrorCodes.Auth.InvalidToken);
     }
 
     string newAccessToken = _tokenService.GenerateJWTToken(user);
     string newRefreshToken = await _tokenService.GenerateRefreshToken(user.Id.ToString());
 
+    if (string.IsNullOrWhiteSpace(newAccessToken) || string.IsNullOrWhiteSpace(newRefreshToken))
+    {
+      throw new InternalServerErrorException(ErrorCodes.Auth.TokenGenerationFailed);
+    }
+
     return new LoginResult
     {
-      Status = LoginStatus.Success,
       AccessToken = newAccessToken,
       RefreshToken = newRefreshToken,
       ExpiresIn = (int)TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes).TotalSeconds,
@@ -139,55 +132,6 @@ public sealed class AuthService : IAuthService
     };
   }
 
-  public async Task<GoogleLoginResult> LoginWithGoogleAsync(string googleUserId, string email, string? displayName)
-  {
-    var user = await _userManager.FindByLoginAsync(GoogleLoginProvider, googleUserId);
-
-    if (user is null)
-    {
-      user = await _userManager.FindByEmailAsync(email);
-
-      if (user is null)
-      {
-
-        user = new AppUser
-        {
-          Email = email,
-          UserName = email,
-          DisplayName = displayName,
-          EmailConfirmed = true
-        };
-
-        var createResult = await _userManager.CreateAsync(user);
-
-        if (!createResult.Succeeded)
-        {
-          return new GoogleLoginResult
-          {
-            IdentityResult = createResult
-          };
-        }
-      }
-
-      var loginInfo = new UserLoginInfo(GoogleLoginProvider, googleUserId, GoogleLoginProvider);
-      var result = await _userManager.AddLoginAsync(user, loginInfo);
-
-      if (!result.Succeeded)
-      {
-        return new GoogleLoginResult
-        {
-          IdentityResult = result
-        };
-      }
-
-    }
-    return new GoogleLoginResult
-    {
-      IdentityResult = IdentityResult.Success,
-      RefreshToken = await _tokenService.GenerateRefreshToken(user.Id)
-    };
-  }
-
   public async Task<AuthenticatedUser?> GetCurrentUserAsync(string userId)
   {
     var user = await _userManager.FindByIdAsync(userId);
@@ -206,9 +150,13 @@ public sealed class AuthService : IAuthService
     var lifetime = TimeSpan.FromMinutes(_jwtOptions.AccessTokenMinutes);
     var refreshToken = await _tokenService.GenerateRefreshToken(user.Id);
 
+    if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(refreshToken))
+    {
+      throw new InternalServerErrorException(ErrorCodes.Auth.TokenGenerationFailed);
+    }
+
     return new LoginResult
     {
-      Status = LoginStatus.Success,
       AccessToken = token,
       RefreshToken = refreshToken,
       ExpiresIn = (int)lifetime.TotalSeconds,

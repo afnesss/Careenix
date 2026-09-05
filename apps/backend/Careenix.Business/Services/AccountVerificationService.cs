@@ -1,4 +1,6 @@
 using System.Text;
+using Careenix.Business.Errors;
+using Careenix.Business.Exceptions;
 using Careenix.Business.Interfaces;
 using Careenix.Business.Options;
 using Careenix.Data.Entities;
@@ -13,8 +15,6 @@ public sealed class AccountVerificationService : IAccountVerificationService
 {
   private const string ConfirmEmailPath = "/confirm-email";
   private const string ResetPasswordPath = "/reset-password";
-  private const string InvalidConfirmationLinkCode = "InvalidConfirmationLink";
-  private const string InvalidPasswordResetTokenCode = "InvalidPasswordResetToken";
 
   private readonly UserManager<AppUser> _userManager;
   private readonly ITokenService _tokenService;
@@ -37,30 +37,30 @@ public sealed class AccountVerificationService : IAccountVerificationService
     _clientUrl = clientOptions.Value.Url.TrimEnd('/');
   }
 
-  public async Task SendConfirmationEmailAsync(string email)
+  public async Task<bool> SendConfirmationEmailAsync(string email)
   {
     var user = await _userManager.FindByEmailAsync(email.Trim());
 
     if (user is null || user.EmailConfirmed)
     {
-      return;
+      return true;
     }
 
-    await SendConfirmationEmailAsync(user);
+    return await SendConfirmationEmailAsync(user);
   }
 
-  public async Task<IdentityResult> ConfirmEmailAsync(string userId, string code)
+  public async Task ConfirmEmailAsync(string userId, string code)
   {
     var user = await _userManager.FindByIdAsync(userId);
 
     if (user is null)
     {
-      return InvalidConfirmationLinkResult();
+      throw new HandledException(ErrorCodes.Auth.InvalidConfirmationLink);
     }
 
     if (user.EmailConfirmed)
     {
-      return IdentityResult.Success;
+      return;
     }
 
     string token;
@@ -71,10 +71,15 @@ public sealed class AccountVerificationService : IAccountVerificationService
     }
     catch (FormatException)
     {
-      return InvalidConfirmationLinkResult();
+      throw new HandledException(ErrorCodes.Auth.InvalidConfirmationLink);
     }
 
-    return await _userManager.ConfirmEmailAsync(user, token);
+    var result = await _userManager.ConfirmEmailAsync(user, token);
+
+    if (!result.Succeeded)
+    {
+      throw new HandledException(ErrorCodes.Auth.InvalidConfirmationLink);
+    }
   }
 
   public async Task ForgotPasswordAsync(string email)
@@ -105,13 +110,13 @@ public sealed class AccountVerificationService : IAccountVerificationService
     }
   }
 
-  public async Task<IdentityResult> ResetPasswordAsync(string userId, string code, string newPassword)
+  public async Task ResetPasswordAsync(string userId, string code, string newPassword)
   {
     var user = await _userManager.FindByIdAsync(userId);
 
     if (user is null)
     {
-      return InvalidPasswordResetTokenResult();
+      throw new HandledException(ErrorCodes.Auth.InvalidPasswordResetToken);
     }
 
     string token;
@@ -122,24 +127,32 @@ public sealed class AccountVerificationService : IAccountVerificationService
     }
     catch (FormatException)
     {
-      return InvalidPasswordResetTokenResult();
+      throw new HandledException(ErrorCodes.Auth.InvalidPasswordResetToken);
     }
 
     var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
 
-    if (result.Succeeded)
+    if (!result.Succeeded)
     {
-      await _tokenService.RevokeAllActiveRefreshTokens(user.Id);
+      bool invalidToken = result.Errors.Any(error =>
+        error.Code is "InvalidToken" or "InvalidPasswordResetToken");
+
+      if (invalidToken)
+      {
+        throw new HandledException(ErrorCodes.Auth.InvalidPasswordResetToken);
+      }
+
+      throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
     }
 
-    return result;
+    await _tokenService.RevokeAllActiveRefreshTokens(user.Id);
   }
 
-  private async Task SendConfirmationEmailAsync(AppUser user)
+  private async Task<bool> SendConfirmationEmailAsync(AppUser user)
   {
     if (string.IsNullOrWhiteSpace(user.Email))
     {
-      return;
+      return true;
     }
 
     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -148,6 +161,8 @@ public sealed class AccountVerificationService : IAccountVerificationService
     try
     {
       await _emailSender.SendEmailConfirmationAsync(user.Email, user.DisplayName, confirmationUrl);
+
+      return true;
     }
     catch (HttpRequestException exception)
     {
@@ -155,24 +170,8 @@ public sealed class AccountVerificationService : IAccountVerificationService
         exception,
         "Failed to send the confirmation email to user {UserId}.",
         user.Id);
+
+      return false;
     }
-  }
-
-  private static IdentityResult InvalidConfirmationLinkResult()
-  {
-    return IdentityResult.Failed(new IdentityError
-    {
-      Code = InvalidConfirmationLinkCode,
-      Description = "The confirmation link is invalid or expired."
-    });
-  }
-
-  private static IdentityResult InvalidPasswordResetTokenResult()
-  {
-    return IdentityResult.Failed(new IdentityError
-    {
-      Code = InvalidPasswordResetTokenCode,
-      Description = "The password reset link is invalid or expired."
-    });
   }
 }

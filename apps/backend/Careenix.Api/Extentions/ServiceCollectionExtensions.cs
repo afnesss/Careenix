@@ -115,4 +115,14 @@ public static class ServiceCollectionExtensions
 
     return services;
   }
+
+  public static IServiceCollection AddCareenixAuthServices(this IServiceCollection services)
+  {
+    services.AddScoped<ITokenService, TokenService>();
+    services.AddScoped<IAccountVerificationService, AccountVerificationService>();
+    services.AddScoped<IAuthService, AuthService>();
+    services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+
+    return services;
+  }
 }

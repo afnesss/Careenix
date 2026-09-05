@@ -41,12 +41,29 @@ public sealed class AccountVerificationService : IAccountVerificationService
   {
     var user = await _userManager.FindByEmailAsync(email.Trim());
 
-    if (user is null || user.EmailConfirmed)
+    if (user is null || user.EmailConfirmed || string.IsNullOrWhiteSpace(user.Email))
     {
       return true;
     }
 
-    return await SendConfirmationEmailAsync(user);
+    var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+    var confirmationUrl = _tokenService.CreateUrl(token, $"{_clientUrl}{ConfirmEmailPath}", user.Id);
+
+    try
+    {
+      await _emailSender.SendEmailConfirmationAsync(user.Email, user.DisplayName, confirmationUrl);
+
+      return true;
+    }
+    catch (HttpRequestException exception)
+    {
+      _logger.LogError(
+        exception,
+        "Failed to send the confirmation email to user {UserId}.",
+        user.Id);
+
+      return false;
+    }
   }
 
   public async Task ConfirmEmailAsync(string userId, string code)
@@ -148,30 +165,4 @@ public sealed class AccountVerificationService : IAccountVerificationService
     await _tokenService.RevokeAllActiveRefreshTokens(user.Id);
   }
 
-  private async Task<bool> SendConfirmationEmailAsync(AppUser user)
-  {
-    if (string.IsNullOrWhiteSpace(user.Email))
-    {
-      return true;
-    }
-
-    var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-    var confirmationUrl = _tokenService.CreateUrl(token, $"{_clientUrl}{ConfirmEmailPath}", user.Id);
-
-    try
-    {
-      await _emailSender.SendEmailConfirmationAsync(user.Email, user.DisplayName, confirmationUrl);
-
-      return true;
-    }
-    catch (HttpRequestException exception)
-    {
-      _logger.LogError(
-        exception,
-        "Failed to send the confirmation email to user {UserId}.",
-        user.Id);
-
-      return false;
-    }
-  }
 }

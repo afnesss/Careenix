@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Careenix.Api.Configuration;
+namespace Careenix.Api.Extentions;
 
 public static class ServiceCollectionExtensions
 {

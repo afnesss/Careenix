@@ -1,0 +1,25 @@
+namespace Careenix.Business.Errors;
+
+public static class ErrorCodes
+{
+    public static class Common
+    {
+        public const string InternalServerError = "INTERNAL_SERVER_ERROR";
+        public const string ValidationFailed = "VALIDATION_FAILED";
+        public const string Forbidden = "FORBIDDEN";
+    }
+
+    public static class Auth
+    {
+        public const string EmailConfirmationRequired = "EMAIL_CONFIRMATION_REQUIRED";
+        public const string TokenGenerationFailed = "TOKEN_GENERATION_FAILED";
+        public const string InvalidConfirmationLink = "INVALID_CONFIRMATION_LINK";
+        public const string InvalidToken = "INVALID_TOKEN";
+        public const string InvalidPasswordResetToken = "INVALID_PASSWORD_RESET_TOKEN";
+        public const string EmailAddressTaken = "EMAIL_ADDRESS_TAKEN";
+        public const string InvalidPasswordFormat = "INVALID_PASSWORD_FORMAT";
+        public const string InvalidEmailAddress = "INVALID_EMAIL_ADDRESS";
+        public const string InvalidCredentials = "INVALID_CREDENTIALS";
+    }
+
+}

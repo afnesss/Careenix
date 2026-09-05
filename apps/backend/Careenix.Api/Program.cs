@@ -4,13 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Careenix.Business.Services;
 using Careenix.Api.Configuration;
+using Careenix.Api.Extentions;
 using Careenix.Business.Options;
-using Careenix.Api.ErrorHandling;
 using Careenix.Business.Interfaces;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Common;
+using Careenix.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 

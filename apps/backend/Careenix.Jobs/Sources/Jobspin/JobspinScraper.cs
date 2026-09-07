@@ -4,7 +4,6 @@ using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
-using Microsoft.EntityFrameworkCore;
 
 namespace Careenix.Jobs.Sources.Jobspin;
 
@@ -38,18 +37,8 @@ public class JobspinScraper(
 
         Vacancy incoming = _mapper.Map(offer);
 
-        Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
-
-        if (existing is null)
-        {
-          _db.Vacancies.Add(incoming);
-          added++;
-        }
-        else
-        {
-          existing.UpdateFrom(incoming);
-          updated++;
-        }
+        bool wasAdded = await _db.UpsertAsync(incoming, ct);
+        if (wasAdded) added++; else updated++;
 
         if (seen % VacancySources.SaveBatchSize == 0)
         {

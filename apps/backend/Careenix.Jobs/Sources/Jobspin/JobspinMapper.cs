@@ -57,13 +57,14 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       Title = offer.Title,
       DescriptionBlocks = parsed.Blocks,
       DescriptionText = parsed.PlainText,
-      City = city,
-      CountryCode = country,
+      City = city is null ? [] : [city],
+      CountryCode = country is null ? [] : [country],
       LocationRaw = offer.Location,
       Company = offer.Company,
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
       Language = "en",
       PostedAt = offer.PubDate.UtcDateTime,
+      IsActive = true
     };
   }
 }

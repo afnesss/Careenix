@@ -1,9 +1,25 @@
+using Careenix.Data;
 using Careenix.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Careenix.Jobs.Common;
 
 public static class VacancyUpdater
 {
+  public static async Task<bool> UpsertAsync(this CareenixDbContext db, Vacancy incoming, CancellationToken ct)
+  {
+    Vacancy? existing = await db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
+
+    if (existing is null)
+    {
+      db.Vacancies.Add(incoming);
+      return true;
+    }
+
+    existing.UpdateFrom(incoming);
+    return false;
+  }
+
   public static void UpdateFrom(this Vacancy existing, Vacancy incoming)
   {
     existing.Title = incoming.Title;
@@ -19,8 +35,17 @@ public static class VacancyUpdater
     existing.CompanyLogoUrl = KeepExistingWhenBlank(incoming.CompanyLogoUrl, existing.CompanyLogoUrl);
     existing.CompanyWebsiteUrl = KeepExistingWhenBlank(incoming.CompanyWebsiteUrl, existing.CompanyWebsiteUrl);
     existing.LocationRaw = KeepExistingWhenBlank(incoming.LocationRaw, existing.LocationRaw);
-    existing.City = KeepExistingWhenBlank(incoming.City, existing.City);
-    existing.CountryCode = KeepExistingWhenBlank(incoming.CountryCode, existing.CountryCode);
+
+    if (incoming.City.Length > 0)
+    {
+      existing.City = incoming.City;
+    }
+
+    if (incoming.CountryCode.Length > 0)
+    {
+      existing.CountryCode = incoming.CountryCode;
+    }
+
     existing.SalaryMin = incoming.SalaryMin ?? existing.SalaryMin;
     existing.SalaryMax = incoming.SalaryMax ?? existing.SalaryMax;
     existing.Currency = KeepExistingWhenBlank(incoming.Currency, existing.Currency);
@@ -54,7 +79,7 @@ public static class VacancyUpdater
 
     existing.PostedAt = incoming.PostedAt;
     existing.DedupHash = incoming.DedupHash;
-    existing.IsActive = true;
+    existing.IsActive = incoming.IsActive;
     existing.UpdatedAt = DateTime.UtcNow;
   }
 

@@ -152,9 +152,9 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("text[]");
 
-                    b.Property<string>("City")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                    b.PrimitiveCollection<string[]>("City")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<string>("Company")
                         .HasMaxLength(200)
@@ -168,9 +168,9 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<string>("CountryCode")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)");
+                    b.PrimitiveCollection<string[]>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -227,7 +227,7 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<DateTime>("PostedAt")
+                    b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.PrimitiveCollection<string[]>("RemoteType")
@@ -381,6 +381,16 @@ namespace Careenix.Data.Migrations
                             Key = "startup-jobs",
                             LogoUrl = "/sources/startup-jobs.svg",
                             Name = "Startup.Jobs",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BaseUrl = "https://www.cooljobs.eu/cz/",
+                            IsEnabled = true,
+                            Key = "cooljobs",
+                            LogoUrl = "/sources/cooljobs.svg",
+                            Name = "CoolJobs",
                             Type = 0
                         });
                 });

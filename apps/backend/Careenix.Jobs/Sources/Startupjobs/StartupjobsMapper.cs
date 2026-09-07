@@ -12,8 +12,6 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
 
   private static readonly Regex UnitPattern = new(@"\bper\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
   // \b - start of the word , s+ - spaces, (\w+) - group after per, RegexOptions.Compiled - for better speed
-  private static readonly Regex NumberPattern = new(@"\d[\d.,\s]*\d|\d", RegexOptions.Compiled);
-
   private static readonly string[] KnownUnits = ["year", "month", "week", "day", "hour"];
 
   private static string? ParseSalaryUnit(string? salary)
@@ -33,32 +31,11 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
     return KnownUnits.Contains(unit) ? unit : null;
   }
 
-  private static (int? Min, int? Max) ParseSalaryRange(string? salary)
-  {
-    if (string.IsNullOrWhiteSpace(salary))
-    {
-      return (null, null);
-    }
-
-    var numbers = NumberPattern.Matches(salary)
-        .Select(m => new string(m.Value.Where(char.IsDigit).ToArray()))
-        .Select(digits => int.TryParse(digits, out var n) ? n : (int?)null)
-        .Where(n => n is not null)
-        .Select(n => n!.Value)
-        .ToArray();
-
-    return numbers.Length switch
-    {
-      0 => (null, null),
-      1 => (numbers[0], null),
-      _ => (numbers[0], numbers[1])
-    };
-  }
   public Vacancy Map(StartupjobsOffer offer)
   {
     var parsed = parser.Parse(offer.DescriptionHtml);
 
-    var (salaryMin, salaryMax) = ParseSalaryRange(offer.Salary);
+    var (salaryMin, salaryMax) = SalaryAmountParser.ParseRange(offer.Salary);
     var location = offer.Location;
 
     var currency = CurrencyParser.Parse(offer.Salary);
@@ -88,8 +65,8 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       Title = offer.Title,
       DescriptionBlocks = parsed.Blocks,
       DescriptionText = parsed.PlainText,
-      City = location?.City,
-      CountryCode = location?.CountryCode,
+      City = string.IsNullOrWhiteSpace(location?.City) ? [] : [location.City],
+      CountryCode = string.IsNullOrWhiteSpace(location?.CountryCode) ? [] : [location.CountryCode],
       LocationRaw = location is null ? null : $"{location.City}, {location.Country}",
       Company = offer.Company?.Name,
       CompanyLogoUrl = offer.Company?.LogoUrl,
@@ -105,6 +82,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       Currency = currency,
       RemoteType = string.IsNullOrWhiteSpace(offer.WorkplaceType) ? [] : [offer.WorkplaceType],
       PostedAt = offer.PublishedAt.UtcDateTime,
+      IsActive = true
     };
   }
 }

@@ -3,19 +3,15 @@ using Careenix.Data.Objects;
 
 namespace Careenix.Jobs.Html;
 
-public class DescriptionParser
+public class DescriptionParser(HtmlParser parser)
 {
-
-  public record ParsedDescription(ICollection<DescriptionBlock> Blocks, string PlainText);
-  private static readonly HtmlParser Parser = new();
-
   public ParsedDescription Parse(string? html)
   {
     if (string.IsNullOrWhiteSpace(html))
     {
       return new ParsedDescription([], string.Empty);
     }
-    var document = Parser.ParseDocument(html);
+    var document = parser.ParseDocument(html);
 
     foreach (var br in document.QuerySelectorAll("br").ToArray())
       br.Replace(document.CreateTextNode(" "));

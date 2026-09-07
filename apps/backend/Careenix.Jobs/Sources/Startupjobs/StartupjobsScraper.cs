@@ -4,7 +4,6 @@ using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.Startupjobs;
@@ -51,18 +50,8 @@ public class StartupjobsScraper(
             continue;
           }
 
-          Vacancy? existing = await _db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
-
-          if (existing is null)
-          {
-            _db.Vacancies.Add(incoming);
-            added++;
-          }
-          else
-          {
-            existing.UpdateFrom(incoming);
-            updated++;
-          }
+          bool wasAdded = await _db.UpsertAsync(incoming, ct);
+          if (wasAdded) added++; else updated++;
 
           if (seen % VacancySources.SaveBatchSize == 0)
           {
@@ -74,7 +63,6 @@ public class StartupjobsScraper(
 
         _logger.LogInformation("{Country}: saved. running totals seen={Seen} added={Added} updated={Updated}",
             code, seen, added, updated);
-
 
       }
       _logger.LogInformation("startup.jobs finished: seen={Seen} added={Added} updated={Updated} unique={Unique}",

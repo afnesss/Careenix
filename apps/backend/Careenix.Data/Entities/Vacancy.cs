@@ -4,7 +4,7 @@ using NpgsqlTypes;
 
 namespace Careenix.Data.Entities;
 
-public class Vacancy : EntityBase
+public class Vacancy : EntityBase, IAuditable
 {
     public required string SourceKey { get; set; }
 
@@ -62,7 +62,7 @@ public class Vacancy : EntityBase
 
     public DateTime? EnrichedAt { get; set; }
 
-    public DateTime UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 
     public NpgsqlTsVector SearchVector { get; set; } = default!;
 }

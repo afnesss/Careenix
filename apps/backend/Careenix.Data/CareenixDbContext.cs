@@ -1,4 +1,5 @@
 ﻿using Careenix.Data.Entities;
+using Careenix.Data.Entities.Base;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,18 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
     base.OnModelCreating(builder);
 
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
+
+    foreach (var entityType in builder.Model.GetEntityTypes())
+    {
+      if (!typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
+      {
+        continue;
+      }
+
+      builder.Entity(entityType.ClrType)
+        .Property(nameof(IAuditable.CreatedAt))
+        .HasDefaultValueSql("NOW()");
+    }
   }
 }
 

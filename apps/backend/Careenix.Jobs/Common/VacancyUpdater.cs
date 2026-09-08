@@ -6,12 +6,18 @@ namespace Careenix.Jobs.Common;
 
 public static class VacancyUpdater
 {
-  public static async Task<bool> UpsertAsync(this CareenixDbContext db, Vacancy incoming, CancellationToken ct)
+  public static async Task<bool?> UpsertAsync(this CareenixDbContext db, Vacancy incoming, CancellationToken ct)
   {
     Vacancy? existing = await db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
 
     if (existing is null)
     {
+      if (!incoming.IsActive)
+      {
+        return null;
+      }
+
+      incoming.PostedAt ??= DateTime.UtcNow;
       db.Vacancies.Add(incoming);
       return true;
     }
@@ -77,7 +83,7 @@ public static class VacancyUpdater
       existing.Technologies = incoming.Technologies;
     }
 
-    existing.PostedAt = incoming.PostedAt;
+    existing.PostedAt = incoming.PostedAt ?? existing.PostedAt;
     existing.DedupHash = incoming.DedupHash;
     existing.IsActive = incoming.IsActive;
     existing.UpdatedAt = DateTime.UtcNow;

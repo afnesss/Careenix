@@ -50,8 +50,9 @@ public class StartupjobsScraper(
             continue;
           }
 
-          bool wasAdded = await _db.UpsertAsync(incoming, ct);
-          if (wasAdded) added++; else updated++;
+          bool? wasAdded = await _db.UpsertAsync(incoming, ct);
+          if (wasAdded == true) added++;
+          else if (wasAdded == false) updated++;
 
           if (seen % VacancySources.SaveBatchSize == 0)
           {

@@ -58,10 +58,6 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
                     blocks => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(
                         JsonSerializer.Serialize(blocks, JsonOptions), JsonOptions)!));
 
-        builder.Property(vacancy => vacancy.CreatedAt).HasDefaultValueSql("NOW()");
-
-        builder.Property(vacancy => vacancy.UpdatedAt).HasDefaultValueSql("NOW()");
-
         builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 
         builder.HasGeneratedTsVectorColumn(vacancy => vacancy.SearchVector, "cs_unaccent",

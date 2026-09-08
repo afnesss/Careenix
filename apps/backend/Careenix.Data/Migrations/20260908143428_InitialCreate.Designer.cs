@@ -13,8 +13,8 @@ using NpgsqlTypes;
 namespace Careenix.Data.Migrations
 {
     [DbContext(typeof(CareenixDbContext))]
-    [Migration("20260905180217_MakePostedAtAndLocationNullableArrays")]
-    partial class MakePostedAtAndLocationNullableArrays
+    [Migration("20260908143428_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

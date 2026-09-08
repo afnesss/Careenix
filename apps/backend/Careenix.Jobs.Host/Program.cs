@@ -1,0 +1,75 @@
+using Careenix.Data;
+using Careenix.Jobs.Common;
+using Careenix.Jobs.Configuration;
+using Careenix.Jobs.Html;
+using Careenix.Jobs.Sources.CoolJobs;
+using Careenix.Jobs.Sources.Jobspin;
+using Hangfire;
+using Hangfire.PostgreSql;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Services.AddDbContext<CareenixDbContext>(opt =>
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddHangfire(configuration => configuration
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddHangfireServer();
+
+builder.Services.AddCareenixJobs(builder.Configuration);
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/api/admin/parse-description", async (HttpRequest request, DescriptionParser parser) =>
+    {
+        using var reader = new StreamReader(request.Body);
+        return parser.Parse(await reader.ReadToEndAsync());
+    });
+
+    app.MapPost("/api/admin/jobspin-count", async (JobspinClient c, JobspinReader r, CancellationToken ct) =>
+    {
+        var xml = await c.GetFeedAsync(ct);
+        return r.ReadJobspinOffers(xml);
+    });
+
+    app.MapGet("/api/admin/jobspin-preview", async (
+    JobspinClient client,
+    JobspinReader reader,
+    JobspinMapper mapper,
+    CancellationToken ct) =>
+    {
+        var offers = reader.ReadJobspinOffers(await client.GetFeedAsync(ct));
+        return offers.Take(3).Select(mapper.Map);
+    });
+
+    app.MapGet("/api/admin/cooljobs-preview", async (
+    CoolJobsClient client,
+    CoolJobsReader reader,
+    CancellationToken ct) =>
+    {
+        var html = await client.GetFirstPageAsync(ct);
+        return reader.ReadOffers(html);
+    });
+
+    app.MapPost("/api/admin/scrape/{key}", async (
+    string key,
+    IEnumerable<IVacancyScraper> scrapers,
+    CancellationToken ct) =>
+    {
+        var scraper = scrapers.FirstOrDefault(s => s.SourceKey == key);
+        return scraper is null ? Results.NotFound() : Results.Ok(await scraper.RunAsync(ct));
+    });
+}
+
+app.MapGet("/", () => "Hello World!");
+app.UseHangfireDashboard();
+
+app.Run();

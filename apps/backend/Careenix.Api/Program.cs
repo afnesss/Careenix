@@ -5,11 +5,6 @@ using Scalar.AspNetCore;
 using Careenix.Api.Configuration;
 using Careenix.Api.Extentions;
 using Careenix.Business.Options;
-using Careenix.Jobs.Configuration;
-using Careenix.Jobs.Html;
-using Careenix.Jobs.Sources.Jobspin;
-using Careenix.Jobs.Sources.CoolJobs;
-using Careenix.Jobs.Common;
 using Careenix.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,7 +35,6 @@ builder.Services.AddCareenixIdentity();
 builder.Services.AddCareenixJwtAuthentication(builder.Configuration);
 builder.Services.AddCareenixGoogleAuthentication(builder.Configuration);
 builder.Services.AddCareenixBrevo(builder.Configuration);
-builder.Services.AddCareenixJobs(builder.Configuration);
 builder.Services.AddCareenixAuthServices();
 builder.Services.AddControllers();
 
@@ -51,46 +45,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference("/api/docs");
-
-    app.MapPost("/api/admin/parse-description", async (HttpRequest request, DescriptionParser parser) =>
-    {
-        using var reader = new StreamReader(request.Body);
-        return parser.Parse(await reader.ReadToEndAsync());
-    });
-
-    app.MapPost("/api/admin/jobspin-count", async (JobspinClient c, JobspinReader r, CancellationToken ct) =>
-    {
-        var xml = await c.GetFeedAsync(ct);
-        return r.ReadJobspinOffers(xml);
-    });
-
-    app.MapGet("/api/admin/jobspin-preview", async (
-    JobspinClient client,
-    JobspinReader reader,
-    JobspinMapper mapper,
-    CancellationToken ct) =>
-    {
-        var offers = reader.ReadJobspinOffers(await client.GetFeedAsync(ct));
-        return offers.Take(3).Select(mapper.Map);
-    });
-
-    app.MapGet("/api/admin/cooljobs-preview", async (
-    CoolJobsClient client,
-    CoolJobsReader reader,
-    CancellationToken ct) =>
-    {
-        var html = await client.GetFirstPageAsync(ct);
-        return reader.ReadOffers(html);
-    });
-
-    app.MapPost("/api/admin/scrape/{key}", async (
-    string key,
-    IEnumerable<IVacancyScraper> scrapers,
-    CancellationToken ct) =>
-    {
-        var scraper = scrapers.FirstOrDefault(s => s.SourceKey == key);
-        return scraper is null ? Results.NotFound() : Results.Ok(await scraper.RunAsync(ct));
-    });
 }
 else
 {

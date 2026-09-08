@@ -10,7 +10,7 @@
     }
   },
   "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
-  "editor.tabSize": 2,
+  "editor.tabSize": 4,
   "files.associations": {
     ".prettierignore": "ignore",
     ".eslintignore": "ignore",

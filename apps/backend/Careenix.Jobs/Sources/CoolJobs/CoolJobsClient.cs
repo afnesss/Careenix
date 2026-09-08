@@ -1,12 +1,18 @@
 using System.Net.Http.Json;
+using Careenix.Data.Constants;
 
 namespace Careenix.Jobs.Sources.CoolJobs;
 
 public class CoolJobsClient(HttpClient http)
 {
-  public async Task<string> GetFirstPageAsync(CancellationToken ct)
+  public async Task<string> GetPageAsync(string url, CancellationToken ct)
   {
-    return await http.GetStringAsync(CoolJobsConstants.FeedPath, ct);
+    return await http.GetStringAsync(url, ct);
+  }
+
+  public Task<string> GetFirstPageAsync(CancellationToken ct)
+  {
+    return GetPageAsync(VacancySources.CoolJobs.ApiUrl, ct);
   }
 
   public async Task<CoolJobsPage> GetNextPageAsync(string cursor, CancellationToken ct)
@@ -17,11 +23,19 @@ public class CoolJobsClient(HttpClient http)
       ["nextdata"] = cursor,
     });
 
-    var response = await http.PostAsync(CoolJobsConstants.FeedPath, form, ct);
+    var response = await http.PostAsync(VacancySources.CoolJobs.ApiUrl, form, ct);
     response.EnsureSuccessStatusCode();
 
-    return await response.Content.ReadFromJsonAsync<CoolJobsPage>(ct)
-       ?? throw new InvalidOperationException("CoolJobs returned an empty body");
+    var isJson = response.Content.Headers.ContentType?.MediaType == "application/json";
+
+    if (isJson)
+    {
+      return await response.Content.ReadFromJsonAsync<CoolJobsPage>(ct)
+         ?? throw new InvalidOperationException("CoolJobs returned an empty JSON body");
+    }
+
+    var html = await response.Content.ReadAsStringAsync(ct);
+    return new CoolJobsPage(html, NextData: null);
 
   }
 }

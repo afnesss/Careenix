@@ -27,7 +27,10 @@ public static class JobsConfiguration
     services.AddSingleton<StartupjobsMapper>();
     services.AddScoped<IVacancyScraper, StartupjobsScraper>();
     services.AddSingleton<HtmlParser>();// just for testing cooljobs reader
+    services.AddSingleton<CoolJobsDescriptionParser>();
     services.AddSingleton<CoolJobsReader>();
+    services.AddSingleton<CoolJobsMapper>();
+    services.AddScoped<IVacancyScraper, CoolJobsScraper>();
 
     services.AddHttpClient<JobspinClient>(client =>
     {

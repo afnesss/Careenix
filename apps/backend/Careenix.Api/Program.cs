@@ -8,6 +8,7 @@ using Careenix.Business.Options;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.Jobspin;
+using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Common;
 using Careenix.Api.Middleware;
 
@@ -71,6 +72,15 @@ if (app.Environment.IsDevelopment())
     {
         var offers = reader.ReadJobspinOffers(await client.GetFeedAsync(ct));
         return offers.Take(3).Select(mapper.Map);
+    });
+
+    app.MapGet("/api/admin/cooljobs-preview", async (
+    CoolJobsClient client,
+    CoolJobsReader reader,
+    CancellationToken ct) =>
+    {
+        var html = await client.GetFirstPageAsync(ct);
+        return reader.ReadOffers(html);
     });
 
     app.MapPost("/api/admin/scrape/{key}", async (

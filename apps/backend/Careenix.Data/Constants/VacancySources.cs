@@ -2,6 +2,8 @@ namespace Careenix.Data.Constants;
 
 public static class VacancySources
 {
+    public const int SaveBatchSize = 50;
+
     public static class Jobspin
     {
         public const string Key = "jobspin";
@@ -18,5 +20,14 @@ public static class VacancySources
         public const string BaseUrl = "https://startup.jobs";
         public const string ApiUrl = "https://api.startup.jobs/v1/jobs";
         public const string LogoUrl = "/sources/startup-jobs.svg";
+    }
+
+    public static class CoolJobs
+    {
+        public const string Key = "cooljobs";
+        public const string Name = "CoolJobs";
+        public const string BaseUrl = "https://www.cooljobs.eu/cz/";
+        public const string ApiUrl = "hledat-pozici/1096.html";
+        public const string LogoUrl = "/sources/cooljobs.svg";
     }
 }

@@ -30,4 +30,13 @@ public static class VacancySources
         public const string ApiUrl = "hledat-pozici/1096.html";
         public const string LogoUrl = "/sources/cooljobs.svg";
     }
+
+    public static class Himalayas
+    {
+        public const string Key = "himalayas";
+        public const string Name = "Himalayas";
+        public const string BaseUrl = "https://himalayas.app";
+        public const string ApiUrl = "/jobs/api/search";
+        public const string LogoUrl = "/sources/himalayas.svg";
+    }
 }

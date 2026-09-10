@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
+using Careenix.Jobs.Sources.Himalayas;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -30,11 +31,20 @@ public static class JobsConfiguration
     services.AddSingleton<CoolJobsDescriptionParser>();
     services.AddSingleton<CoolJobsReader>();
     services.AddSingleton<CoolJobsMapper>();
+    services.AddSingleton<HimalayasMapper>();
     services.AddScoped<IVacancyScraper, CoolJobsScraper>();
+    services.AddScoped<IVacancyScraper, HimalayasScraper>();
 
     services.AddHttpClient<JobspinClient>(client =>
     {
       client.BaseAddress = new Uri(VacancySources.Jobspin.BaseUrl);
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+      client.Timeout = TimeSpan.FromSeconds(30);
+    }).AddStandardResilienceHandler();
+
+    services.AddHttpClient<HimalayasClient>(client =>
+    {
+      client.BaseAddress = new Uri(VacancySources.Himalayas.BaseUrl);
       client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
       client.Timeout = TimeSpan.FromSeconds(30);
     }).AddStandardResilienceHandler();

@@ -1,0 +1,62 @@
+using Careenix.Data;
+using Careenix.Data.Constants;
+using Careenix.Data.Entities;
+using Microsoft.Extensions.Logging;
+
+namespace Careenix.Jobs.Common;
+
+public static class CountryLoopScraper
+{
+  public static async Task<ScrapeResult> RunAsync<TOffer>(
+      string[] codes,
+      Func<string, CancellationToken, IAsyncEnumerable<TOffer[]>> getFeed,
+      Func<TOffer, Vacancy> map,
+      CareenixDbContext db,
+      ILogger logger,
+      string sourceName,
+      CancellationToken ct)
+  {
+    int seen = 0, added = 0, updated = 0, skipped = 0;
+    var seenIds = new HashSet<string>();
+
+    foreach (var code in codes)
+    {
+      await foreach (var page in getFeed(code, ct))
+      {
+        foreach (var offer in page)
+        {
+          seen++;
+
+          Vacancy incoming = map(offer);
+
+          if (!seenIds.Add(incoming.ExternalId))
+          {
+            continue;
+          }
+
+          bool? wasAdded = await db.UpsertAsync(incoming, ct);
+          if (wasAdded == true) added++;
+          else if (wasAdded == false) updated++;
+          else skipped++;
+
+          if (seen % VacancySources.SaveBatchSize == 0)
+          {
+            await db.SaveChangesAsync(ct);
+          }
+        }
+      }
+
+      await db.SaveChangesAsync(ct);
+
+      logger.LogInformation(
+          "{Source}/{Code}: saved. running totals seen={Seen} added={Added} updated={Updated} skipped={Skipped}",
+          sourceName, code, seen, added, updated, skipped);
+    }
+
+    logger.LogInformation(
+        "{Source} finished: seen={Seen} added={Added} updated={Updated} skipped={Skipped} unique={Unique}",
+        sourceName, seen, added, updated, skipped, seenIds.Count);
+
+    return new ScrapeResult(seen, added, updated, skipped);
+  }
+}

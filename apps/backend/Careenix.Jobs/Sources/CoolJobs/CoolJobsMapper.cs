@@ -66,7 +66,9 @@ public class CoolJobsMapper
 
             DedupHash = DedupHasher.Build(null, offer.Title, offer.Location),
 
-            Category = string.IsNullOrWhiteSpace(offer.Slug) ? [offer.Title ?? string.Empty] : [offer.Slug.Replace('-', ' '), offer.Title ?? string.Empty],
+            Category = string.IsNullOrWhiteSpace(offer.Slug)
+                ? [(offer.Title ?? string.Empty).ToLowerInvariant()]
+                : [offer.Slug.Replace('-', ' ').ToLowerInvariant(), (offer.Title ?? string.Empty).ToLowerInvariant()],
 
             //country code, city will be saved from ai, because here are no pattern in locations
             LocationRaw = offer.Location,

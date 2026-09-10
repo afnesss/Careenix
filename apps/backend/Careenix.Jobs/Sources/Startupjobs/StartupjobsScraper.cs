@@ -1,10 +1,8 @@
-
-
 using Careenix.Data;
 using Careenix.Data.Constants;
-using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Microsoft.Extensions.Logging;
+using System.Runtime.CompilerServices;
 
 namespace Careenix.Jobs.Sources.Startupjobs;
 
@@ -15,7 +13,6 @@ public class StartupjobsScraper(
     ILogger<StartupjobsScraper> _logger
 ) : IVacancyScraper
 {
-
   private static readonly SemaphoreSlim Gate = new(1, 1);
 
   public string SourceKey => VacancySources.StartupJobs.Key;
@@ -30,46 +27,16 @@ public class StartupjobsScraper(
 
     try
     {
-      string[] codes = ["de", "pl", "at"];
+      string[] codes = ["cz", "sk", "de", "pl", "at"];
 
-      int seen = 0, added = 0, updated = 0;
-      var seenIds = new HashSet<string>();
-
-      foreach (string code in codes)
-      {
-        var offers = await _client.GetFeedAsync(ct, code);
-
-        foreach (var offer in offers)
-        {
-          seen++;
-
-          Vacancy incoming = _mapper.Map(offer);
-
-          if (!seenIds.Add(incoming.ExternalId))
-          {
-            continue;
-          }
-
-          bool? wasAdded = await _db.UpsertAsync(incoming, ct);
-          if (wasAdded == true) added++;
-          else if (wasAdded == false) updated++;
-
-          if (seen % VacancySources.SaveBatchSize == 0)
-          {
-            await _db.SaveChangesAsync(ct);
-          }
-        }
-
-        await _db.SaveChangesAsync(ct);
-
-        _logger.LogInformation("{Country}: saved. running totals seen={Seen} added={Added} updated={Updated}",
-            code, seen, added, updated);
-
-      }
-      _logger.LogInformation("startup.jobs finished: seen={Seen} added={Added} updated={Updated} unique={Unique}",
-          seen, added, updated, seenIds.Count);
-
-      return new ScrapeResult(seen, added, updated);
+      return await CountryLoopScraper.RunAsync(
+          codes,
+          GetFeedPages,
+          _mapper.Map,
+          _db,
+          _logger,
+          "startup.jobs",
+          ct);
     }
     finally
     {
@@ -77,4 +44,8 @@ public class StartupjobsScraper(
     }
   }
 
+  private async IAsyncEnumerable<StartupjobsOffer[]> GetFeedPages(string code, [EnumeratorCancellation] CancellationToken ct)
+  {
+    yield return await _client.GetFeedAsync(ct, code);
+  }
 }

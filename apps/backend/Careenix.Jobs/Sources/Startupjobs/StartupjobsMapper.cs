@@ -12,7 +12,6 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
 
   private static readonly Regex UnitPattern = new(@"\bper\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
   // \b - start of the word , s+ - spaces, (\w+) - group after per, RegexOptions.Compiled - for better speed
-  private static readonly string[] KnownUnits = ["year", "month", "week", "day", "hour"];
 
   private static string? ParseSalaryUnit(string? salary)
   {
@@ -28,7 +27,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
     }
 
     var unit = match.Groups[1].Value.ToLowerInvariant();
-    return KnownUnits.Contains(unit) ? unit : null;
+    return SalaryAmountParser.KnownUnits.Contains(unit) ? unit : null;
   }
 
   public Vacancy Map(StartupjobsOffer offer)
@@ -50,13 +49,6 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
         logger.LogWarning("Unknown salary unit in: {Salary}", offer.Salary);
     }
 
-    if (location?.City?.Length > 100)
-      logger.LogWarning("Long city ({Len}): {City}", location.City.Length, location.City);
-
-    foreach (var c in offer.Roles?.Select(r => r.Title) ?? [])
-      if (c.Length > 100)
-        logger.LogWarning("Long category ({Len}): {Category}", c.Length, c);
-
     return new Vacancy
     {
       SourceKey = VacancySources.StartupJobs.Key,
@@ -72,7 +64,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       CompanyLogoUrl = offer.Company?.LogoUrl,
       CompanyWebsiteUrl = offer.Company?.WebsiteUrl,
       DedupHash = DedupHasher.Build(offer.Company?.Slug, offer.Title, location?.City),
-      Category = offer.Roles?.Select(r => r.Title).ToArray<string>() ?? [],
+      Category = offer.Roles?.Select(r => r.Title.ToLowerInvariant()).ToArray<string>() ?? [],
       EmploymentType = string.IsNullOrWhiteSpace(offer.EmploymentType)
         ? []
         : [offer.EmploymentType],

@@ -5,7 +5,7 @@ namespace Careenix.Jobs.Common;
 internal static class SalaryAmountParser
 {
     private static readonly Regex NumberPattern = new(@"\d[\d.,\s]*\d|\d", RegexOptions.Compiled);
-
+    public static readonly string[] KnownUnits = ["year", "month", "week", "day", "hour", "fortnight"];
     public static (int? Min, int? Max) ParseRange(string? salary)
     {
         if (string.IsNullOrWhiteSpace(salary))

@@ -269,10 +269,8 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("NOW()");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -391,6 +389,16 @@ namespace Careenix.Data.Migrations
                             Key = "cooljobs",
                             LogoUrl = "/sources/cooljobs.svg",
                             Name = "CoolJobs",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BaseUrl = "https://himalayas.app",
+                            IsEnabled = true,
+                            Key = "himalayas",
+                            LogoUrl = "/sources/himalayas.svg",
+                            Name = "Himalayas",
                             Type = 0
                         });
                 });

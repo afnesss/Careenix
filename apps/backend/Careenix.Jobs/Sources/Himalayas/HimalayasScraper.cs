@@ -1,0 +1,45 @@
+using Careenix.Data;
+using Careenix.Data.Constants;
+using Careenix.Jobs.Common;
+using Microsoft.Extensions.Logging;
+
+namespace Careenix.Jobs.Sources.Himalayas;
+
+public class HimalayasScraper(
+    HimalayasClient _client,
+    HimalayasMapper _mapper,
+    CareenixDbContext _db,
+    ILogger<HimalayasScraper> _logger
+) : IVacancyScraper
+{
+  private static readonly SemaphoreSlim Gate = new(1, 1);
+
+  public string SourceKey => VacancySources.Himalayas.Key;
+
+  public async Task<ScrapeResult> RunAsync(CancellationToken ct)
+  {
+    if (!await Gate.WaitAsync(0, ct))
+    {
+      _logger.LogWarning("Himalayas scrape already running, skipping");
+      return new ScrapeResult(0, 0, 0);
+    }
+
+    try
+    {
+      string[] countries = ["Czechia"];
+
+      return await CountryLoopScraper.RunAsync(
+          countries,
+          (country, token) => _client.GetFeedAsync(token, country),
+          _mapper.Map,
+          _db,
+          _logger,
+          "Himalayas",
+          ct);
+    }
+    finally
+    {
+      Gate.Release();
+    }
+  }
+}

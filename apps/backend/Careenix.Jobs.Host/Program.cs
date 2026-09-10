@@ -1,6 +1,8 @@
 using Careenix.Data;
+using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Configuration;
+using Careenix.Jobs.Host.Jobs;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
@@ -68,6 +70,13 @@ if (app.Environment.IsDevelopment())
         return scraper is null ? Results.NotFound() : Results.Ok(await scraper.RunAsync(ct));
     });
 }
+
+using var scope = app.Services.CreateScope();
+var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+recurringJobManager.AddOrUpdate<ScrapeRunner>(
+    VacancySources.Himalayas.Key,
+    runner => runner.RunAsync(VacancySources.Himalayas.Key, CancellationToken.None),
+    Cron.Daily());
 
 app.MapGet("/", () => "Hello World!");
 app.UseHangfireDashboard();

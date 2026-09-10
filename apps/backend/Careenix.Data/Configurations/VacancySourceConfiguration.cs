@@ -60,6 +60,16 @@ public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource
             LogoUrl = VacancySources.CoolJobs.LogoUrl,
             Type = SourceType.Bulk,
             IsEnabled = true
+        },
+        new()
+        {
+            Id = 5,
+            Key = VacancySources.Himalayas.Key,
+            Name = VacancySources.Himalayas.Name,
+            BaseUrl = VacancySources.Himalayas.BaseUrl,
+            LogoUrl = VacancySources.Himalayas.LogoUrl,
+            Type = SourceType.Bulk,
+            IsEnabled = true
         });
     }
 }

@@ -70,6 +70,16 @@ public class VacancySourceConfiguration : IEntityTypeConfiguration<VacancySource
             LogoUrl = VacancySources.Himalayas.LogoUrl,
             Type = SourceType.Bulk,
             IsEnabled = true
+        },
+        new()
+        {
+            Id = 6,
+            Key = VacancySources.Mpsv.Key,
+            Name = VacancySources.Mpsv.Name,
+            BaseUrl = VacancySources.Mpsv.BaseUrl,
+            LogoUrl = VacancySources.Mpsv.LogoUrl,
+            Type = SourceType.Bulk,
+            IsEnabled = true
         });
     }
 }

@@ -39,4 +39,14 @@ public static class VacancySources
         public const string ApiUrl = "/jobs/api/search";
         public const string LogoUrl = "/sources/himalayas.svg";
     }
+
+    public static class Mpsv
+    {
+        public const string Key = "mpsv";
+        public const string Name = "MPSV";
+        public const string BaseUrl = "https://data.mpsv.cz";
+        public const string JsonUrl = "/od/soubory/volna-mista/volna-mista.json";
+        public const string LogoUrl = "/sources/mpsv.png";
+
+    }
 }

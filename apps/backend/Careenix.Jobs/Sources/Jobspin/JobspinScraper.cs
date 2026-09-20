@@ -4,6 +4,7 @@ using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Jobspin;
 
@@ -25,10 +26,10 @@ public class JobspinScraper(
       return new ScrapeResult(0, 0, 0);
     }
 
+    int seen = 0, added = 0, updated = 0;
+
     try
     {
-      int seen = 0, added = 0, updated = 0;
-
       var offers = await _client.GetFeedAsync(ct);
 
       foreach (var offer in _reader.ReadJobspinOffers(offers))
@@ -49,7 +50,14 @@ public class JobspinScraper(
 
       await _db.SaveChangesAsync(ct);
 
+      await _db.UpdateStatsAsync(SourceKey, seen, error: null, ct);
+
       return new ScrapeResult(seen, added, updated);
+    }
+    catch (Exception ex)
+    {
+      await _db.UpdateStatsAsync(SourceKey, seen, error: ex.Message, ct);
+      throw;
     }
     finally
     {

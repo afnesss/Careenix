@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
 using Careenix.Jobs.Sources.Himalayas;
+using Careenix.Jobs.Sources.Mpsv;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -21,19 +22,24 @@ public static class JobsConfiguration
   public static IServiceCollection AddCareenixJobs(this IServiceCollection services, IConfiguration configuration)
   {
 
-    services.AddSingleton<DescriptionParser>();
+
     services.AddSingleton<JobspinReader>();
     services.AddSingleton<JobspinMapper>();
-    services.AddScoped<IVacancyScraper, JobspinScraper>();
     services.AddSingleton<StartupjobsMapper>();
-    services.AddScoped<IVacancyScraper, StartupjobsScraper>();
-    services.AddSingleton<HtmlParser>();// just for testing cooljobs reader
-    services.AddSingleton<CoolJobsDescriptionParser>();
-    services.AddSingleton<CoolJobsReader>();
     services.AddSingleton<CoolJobsMapper>();
     services.AddSingleton<HimalayasMapper>();
+
+    services.AddSingleton<DescriptionParser>();
+    services.AddSingleton<HtmlParser>();// just for testing cooljobs reader
+    services.AddSingleton<CoolJobsDescriptionParser>();
+
+    services.AddSingleton<CoolJobsReader>();
+
+    services.AddScoped<IVacancyScraper, JobspinScraper>();
+    services.AddScoped<IVacancyScraper, StartupjobsScraper>();
     services.AddScoped<IVacancyScraper, CoolJobsScraper>();
     services.AddScoped<IVacancyScraper, HimalayasScraper>();
+    services.AddScoped<IVacancyScraper, MpsvScraper>();
 
     services.AddHttpClient<JobspinClient>(client =>
     {
@@ -47,6 +53,18 @@ public static class JobsConfiguration
       client.BaseAddress = new Uri(VacancySources.Himalayas.BaseUrl);
       client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
       client.Timeout = TimeSpan.FromSeconds(30);
+    }).AddStandardResilienceHandler();
+
+    services.AddHttpClient<MpsvClient>(client =>
+    {
+      client.BaseAddress = new Uri(VacancySources.Mpsv.BaseUrl);
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+    }).AddStandardResilienceHandler();
+
+    services.AddHttpClient<MpsvCodelistProvider>(client =>
+    {
+      client.BaseAddress = new Uri(VacancySources.Mpsv.BaseUrl);
+      client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
     }).AddStandardResilienceHandler();
 
     services.AddOptions<ScrapingSecretsOptions>()

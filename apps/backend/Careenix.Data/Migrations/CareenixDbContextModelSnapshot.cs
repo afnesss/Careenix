@@ -220,8 +220,8 @@ namespace Careenix.Data.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<string>("Language")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("LocationRaw")
                         .HasMaxLength(300)
@@ -399,6 +399,16 @@ namespace Careenix.Data.Migrations
                             Key = "himalayas",
                             LogoUrl = "/sources/himalayas.svg",
                             Name = "Himalayas",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            BaseUrl = "https://data.mpsv.cz",
+                            IsEnabled = true,
+                            Key = "mpsv",
+                            LogoUrl = "/sources/mpsv.png",
+                            Name = "MPSV",
                             Type = 0
                         });
                 });

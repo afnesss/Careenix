@@ -4,6 +4,7 @@ using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Data.ValueObjects;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.CoolJobs;

@@ -1,6 +1,7 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
+using Careenix.Jobs.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Common;
@@ -10,47 +11,64 @@ public static class CountryLoopScraper
   public static async Task<ScrapeResult> RunAsync<TOffer>(
       string[] codes,
       Func<string, CancellationToken, IAsyncEnumerable<TOffer[]>> getFeed,
-      Func<TOffer, Vacancy> map,
+      Func<TOffer, Vacancy?> map,
       CareenixDbContext db,
       ILogger logger,
+      string sourceKey,
       string sourceName,
       CancellationToken ct)
   {
     int seen = 0, added = 0, updated = 0, skipped = 0;
     var seenIds = new HashSet<string>();
 
-    foreach (var code in codes)
+    try
     {
-      await foreach (var page in getFeed(code, ct))
+      foreach (var code in codes)
       {
-        foreach (var offer in page)
+        await foreach (var page in getFeed(code, ct))
         {
-          seen++;
-
-          Vacancy incoming = map(offer);
-
-          if (!seenIds.Add(incoming.ExternalId))
+          foreach (var offer in page)
           {
-            continue;
-          }
+            seen++;
 
-          bool? wasAdded = await db.UpsertAsync(incoming, ct);
-          if (wasAdded == true) added++;
-          else if (wasAdded == false) updated++;
-          else skipped++;
+            Vacancy? incoming = map(offer);
 
-          if (seen % VacancySources.SaveBatchSize == 0)
-          {
-            await db.SaveChangesAsync(ct);
+            if (incoming is null)
+            {
+              skipped++;
+              continue;
+            }
+
+            if (!seenIds.Add(incoming.ExternalId))
+            {
+              continue;
+            }
+
+            bool? wasAdded = await db.UpsertAsync(incoming, ct);
+            if (wasAdded == true) added++;
+            else if (wasAdded == false) updated++;
+            else skipped++;
+
+            if (seen % VacancySources.SaveBatchSize == 0)
+            {
+              await db.SaveChangesAsync(ct);
+            }
           }
         }
+
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation(
+            "{Source}/{Code}: saved. running totals seen={Seen} added={Added} updated={Updated} skipped={Skipped}",
+            sourceName, code, seen, added, updated, skipped);
       }
 
-      await db.SaveChangesAsync(ct);
-
-      logger.LogInformation(
-          "{Source}/{Code}: saved. running totals seen={Seen} added={Added} updated={Updated} skipped={Skipped}",
-          sourceName, code, seen, added, updated, skipped);
+      await db.UpdateStatsAsync(sourceKey, seen, error: null, ct);
+    }
+    catch (Exception ex)
+    {
+      await db.UpdateStatsAsync(sourceKey, seen, error: ex.Message, ct);
+      throw;
     }
 
     logger.LogInformation(

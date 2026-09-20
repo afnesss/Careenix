@@ -75,6 +75,7 @@ using var scope = app.Services.CreateScope();
 var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
 string[] sources =
 {
+      VacancySources.Mpsv.Key,
       VacancySources.Jobspin.Key,
       VacancySources.StartupJobs.Key,
       VacancySources.CoolJobs.Key,

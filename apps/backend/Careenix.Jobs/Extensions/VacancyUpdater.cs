@@ -2,7 +2,7 @@ using Careenix.Data;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Careenix.Jobs.Common;
+namespace Careenix.Jobs.Extensions;
 
 public static class VacancyUpdater
 {

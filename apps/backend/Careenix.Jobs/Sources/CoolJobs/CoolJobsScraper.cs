@@ -2,7 +2,7 @@ using System.Threading.Channels;
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
-using Careenix.Data.Objects;
+using Careenix.Data.ValueObjects;
 using Careenix.Jobs.Common;
 using Microsoft.Extensions.Logging;
 

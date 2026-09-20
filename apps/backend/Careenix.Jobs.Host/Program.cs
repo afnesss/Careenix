@@ -73,10 +73,21 @@ if (app.Environment.IsDevelopment())
 
 using var scope = app.Services.CreateScope();
 var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
-recurringJobManager.AddOrUpdate<ScrapeRunner>(
-    VacancySources.Himalayas.Key,
-    runner => runner.RunAsync(VacancySources.Himalayas.Key, CancellationToken.None),
+string[] sources =
+{
+      VacancySources.Jobspin.Key,
+      VacancySources.StartupJobs.Key,
+      VacancySources.CoolJobs.Key,
+      VacancySources.Himalayas.Key,
+};
+
+foreach (var source in sources)
+{
+    recurringJobManager.AddOrUpdate<ScrapeRunner>(
+    source,
+    runner => runner.RunAsync(source, CancellationToken.None),
     Cron.Daily());
+}
 
 app.MapGet("/", () => "Hello World!");
 app.UseHangfireDashboard();

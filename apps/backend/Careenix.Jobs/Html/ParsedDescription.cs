@@ -1,4 +1,4 @@
-using Careenix.Data.Objects;
+using Careenix.Data.ValueObjects;
 
 namespace Careenix.Jobs.Html;
 

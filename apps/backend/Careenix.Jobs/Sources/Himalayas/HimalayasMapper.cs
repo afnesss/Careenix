@@ -4,6 +4,7 @@ using Careenix.Jobs.Html;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
+using System.Text.RegularExpressions;
 
 namespace Careenix.Jobs.Sources.Himalayas;
 
@@ -18,9 +19,15 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
         ["Executive"] = VacancySeniority.Head
     };
 
+    private static readonly Regex OriginallyPostedOnPattern = new(
+        @"<p>\s*Originally posted on\s*<a[^>]*>.*?</a>\s*</p>",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     public Vacancy Map(HimalayasOffer offer)
     {
-        var parsed = parser.Parse(offer.Description);
+        var description = offer.Description is null ? null : OriginallyPostedOnPattern.Replace(offer.Description, string.Empty);
+
+        var parsed = parser.Parse(description);
 
         return new Vacancy
         {

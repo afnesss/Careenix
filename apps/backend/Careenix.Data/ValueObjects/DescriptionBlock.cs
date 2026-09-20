@@ -1,4 +1,4 @@
-namespace Careenix.Data.Objects;
+namespace Careenix.Data.ValueObjects;
 
 public class DescriptionBlock
 {

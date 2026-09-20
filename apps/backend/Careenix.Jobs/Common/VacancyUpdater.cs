@@ -56,7 +56,11 @@ public static class VacancyUpdater
     existing.SalaryMax = incoming.SalaryMax ?? existing.SalaryMax;
     existing.Currency = KeepExistingWhenBlank(incoming.Currency, existing.Currency);
     existing.SalaryUnit = KeepExistingWhenBlank(incoming.SalaryUnit, existing.SalaryUnit);
-    existing.Language = KeepExistingWhenBlank(incoming.Language, existing.Language);
+
+    if (incoming.Language.Count > 0)
+    {
+      existing.Language = incoming.Language;
+    }
 
     if (incoming.Category.Length > 0)
     {

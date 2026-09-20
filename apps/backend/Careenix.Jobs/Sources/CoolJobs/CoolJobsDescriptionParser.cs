@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
-using Careenix.Data.Objects;
+using Careenix.Data.ValueObjects;
 using Careenix.Jobs.Html;
 using Microsoft.Extensions.Logging;
 

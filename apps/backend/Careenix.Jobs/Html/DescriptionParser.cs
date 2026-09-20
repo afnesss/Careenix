@@ -1,5 +1,5 @@
 using AngleSharp.Html.Parser;
-using Careenix.Data.Objects;
+using Careenix.Data.ValueObjects;
 
 namespace Careenix.Jobs.Html;
 
@@ -32,7 +32,11 @@ public class DescriptionParser(HtmlParser parser)
           blocks.Add(new DescriptionBlock { Type = "heading", Text = text });
           break;
         case "p":
-          blocks.Add(new DescriptionBlock { Type = "paragraph", Text = text });
+          var boldChildren = node.Children.Where(c => c.TagName is "STRONG" or "B").ToArray();
+          var isFullyBold = boldChildren.Length == 1
+            && boldChildren[0].TextContent.Replace('\u00A0', ' ').Trim() == text;
+
+          blocks.Add(new DescriptionBlock { Type = isFullyBold ? "heading" : "paragraph", Text = text });
           break;
         case "ul" or "ol":
           var items = node.Children.Where(c => c.TagName == "LI")

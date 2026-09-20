@@ -62,7 +62,6 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       LocationRaw = offer.Location,
       Company = offer.Company,
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
-      Language = "en",
       PostedAt = offer.PubDate.UtcDateTime,
       IsActive = true
     };

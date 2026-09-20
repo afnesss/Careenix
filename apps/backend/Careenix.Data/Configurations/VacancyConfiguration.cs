@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Careenix.Data.Entities;
-using Careenix.Data.Objects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -25,7 +24,6 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.Property(vacancy => vacancy.LocationRaw).HasMaxLength(300);
         builder.Property(vacancy => vacancy.Currency).HasMaxLength(3);
         builder.Property(vacancy => vacancy.SalaryUnit).HasMaxLength(10);
-        builder.Property(vacancy => vacancy.Language).HasMaxLength(10);
 
         builder.HasOne(vacancy => vacancy.Source)
             .WithMany(source => source.Vacancies)
@@ -46,17 +44,8 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
 
         builder.HasIndex(vacancy => vacancy.Category).HasMethod("GIN");
 
-        builder.Property(vacancy => vacancy.DescriptionBlocks)
-            .HasColumnType("jsonb")
-            .HasConversion(
-                blocks => JsonSerializer.Serialize(blocks, JsonOptions),
-                json => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(json, JsonOptions)!,
-                new ValueComparer<ICollection<DescriptionBlock>>(
-                    (left, right) => JsonSerializer.Serialize(left, JsonOptions)
-                                  == JsonSerializer.Serialize(right, JsonOptions),
-                    blocks => JsonSerializer.Serialize(blocks, JsonOptions).GetHashCode(),
-                    blocks => JsonSerializer.Deserialize<ICollection<DescriptionBlock>>(
-                        JsonSerializer.Serialize(blocks, JsonOptions), JsonOptions)!));
+        ConfigureJsonbCollection(builder.Property(vacancy => vacancy.DescriptionBlocks));
+        ConfigureJsonbCollection(builder.Property(vacancy => vacancy.Language));
 
         builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 
@@ -64,5 +53,20 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         vacancy => new { vacancy.Title, vacancy.DescriptionText })
             .HasIndex(vacancy => vacancy.SearchVector)
             .HasMethod("GIN");
+    }
+
+    private static void ConfigureJsonbCollection<T>(PropertyBuilder<ICollection<T>> property)
+    {
+        property
+            .HasColumnType("jsonb")
+            .HasConversion(
+                items => JsonSerializer.Serialize(items, JsonOptions),
+                json => JsonSerializer.Deserialize<ICollection<T>>(json, JsonOptions)!,
+                new ValueComparer<ICollection<T>>(
+                    (left, right) => JsonSerializer.Serialize(left, JsonOptions)
+                                  == JsonSerializer.Serialize(right, JsonOptions),
+                    items => JsonSerializer.Serialize(items, JsonOptions).GetHashCode(),
+                    items => JsonSerializer.Deserialize<ICollection<T>>(
+                        JsonSerializer.Serialize(items, JsonOptions), JsonOptions)!));
     }
 }

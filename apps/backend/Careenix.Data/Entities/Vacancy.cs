@@ -1,5 +1,5 @@
 using Careenix.Data.Entities.Base;
-using Careenix.Data.Objects;
+using Careenix.Data.ValueObjects;
 using NpgsqlTypes;
 
 namespace Careenix.Data.Entities;
@@ -52,7 +52,7 @@ public class Vacancy : EntityBase, IAuditable
 
     public string? SalaryUnit { get; set; }
 
-    public string? Language { get; set; }
+    public ICollection<LanguageRequirement> Language { get; set; } = [];
 
     public DateTime? PostedAt { get; set; }
 

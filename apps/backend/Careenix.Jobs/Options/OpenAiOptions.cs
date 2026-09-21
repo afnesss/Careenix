@@ -1,0 +1,7 @@
+namespace Careenix.Jobs.Options;
+
+public class OpenAiOptions
+{
+    public const string SectionName = "OpenAi";
+    public string Model { get; set; } = default!;
+}

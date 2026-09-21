@@ -36,5 +36,6 @@ public record MpsvOffer(
     MpsvSkill[]? PozadovanaDovednost,
     MpsvLanguageRequirement[]? PozadovanaJazykovaZnalost,
     CodelistRef[]? PozadovanePovolani,
-    CodelistRef[]? PozadovaneVzdelani
+    CodelistRef[]? PozadovaneVzdelani,
+    CodelistRef[]? VhodnostiPracovnihoMista
 );

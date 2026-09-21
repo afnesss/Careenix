@@ -9,7 +9,9 @@ public class MpsvCodelistProvider(HttpClient http)
     [
         "obce",
         "cz-isco",
-        "dovednosti"
+        "dovednosti",
+        "vzdelani-detailni-kategorie",
+        "vhodnosti-pro-typ-zamestnance"
     ];
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

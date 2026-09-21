@@ -74,6 +74,13 @@ public static class JobsConfiguration
       "ScrapingSecrets:StartupJobsGlobalKey is required.")
     .ValidateOnStart();
 
+    services.AddOptions<OpenAiOptions>()
+    .Bind(configuration.GetSection(OpenAiOptions.SectionName))
+    .Validate(
+      options => !string.IsNullOrWhiteSpace(options.Model),
+      "OpenAi:Model is required.")
+    .ValidateOnStart();
+
     services.AddHttpClient<StartupjobsClient>((serviceProvider, client) =>
     {
       var options = serviceProvider.GetRequiredService<IOptions<ScrapingSecretsOptions>>().Value;

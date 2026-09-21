@@ -29,7 +29,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             return null;
         }
 
-        var descriptionBlocks = BuildDescriptionBlocks(offer);
+        var descriptionBlocks = BuildDescriptionBlocks(offer, codelists);
         var descriptionText = string.Join('\n', descriptionBlocks.SelectMany(b => b.Items ?? [b.Text!]));
 
         return new Vacancy
@@ -93,13 +93,38 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
         return $"https://europa.eu/eures/portal/jv-se/jv-details/{token}?jvDisplayLanguage=cs";
     }
 
-    private static List<DescriptionBlock> BuildDescriptionBlocks(MpsvOffer offer)
+    private static List<DescriptionBlock> BuildDescriptionBlocks(MpsvOffer offer, MpsvCodelistProvider codelists)
     {
-        List<DescriptionBlock> blocks = [];
+        List<DescriptionBlock> blocks =
+        [
+            new DescriptionBlock
+            {
+                Type = "paragraph",
+                Text = $"Termín zahájení pracovního poměru: {offer.TerminZahajeniPracovnihoPomeru:d.M.yyyy}"
+            }
+        ];
 
-        if (!string.IsNullOrWhiteSpace(offer.UpresnujiciInformace?.Cs))
+        var vzdelani = codelists.GetName("vzdelani-detailni-kategorie", offer.MinPozadovaneVzdelani?.Id);
+
+        if (vzdelani is not null)
         {
-            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = offer.UpresnujiciInformace.Cs });
+            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Minimální požadované vzdělání: {vzdelani}" });
+        }
+
+        var vhodnosti = offer.VhodnostiPracovnihoMista?
+            .Select(v => codelists.GetName("vhodnosti-pro-typ-zamestnance", v.Id) ?? v.Id)
+            .ToArray() ?? [];
+
+        if (vhodnosti.Length > 0)
+        {
+            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Vhodné pro: {string.Join(", ", vhodnosti)}" });
+        }
+
+        var informace = ContactInfoRemover.Remove(offer.UpresnujiciInformace?.Cs);
+
+        if (!string.IsNullOrWhiteSpace(informace))
+        {
+            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = informace });
         }
 
         var benefitLines = offer.VyhodyVolnehoMista?

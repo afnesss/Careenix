@@ -9,6 +9,7 @@ using Careenix.Jobs.Sources.Jobspin;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
+using OpenAI.Chat;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +69,31 @@ if (app.Environment.IsDevelopment())
     {
         var scraper = scrapers.FirstOrDefault(s => s.SourceKey == key);
         return scraper is null ? Results.NotFound() : Results.Ok(await scraper.RunAsync(ct));
+    });
+
+    app.MapPost("/api/admin/ai-test", async (
+    ChatClient client,
+    CancellationToken ct) =>
+    {
+        var completion = await client.CompleteChatAsync(
+            [new UserChatMessage("Response with the message that tell me you model, and your strength and weeknesses")],
+            cancellationToken: ct);
+
+        return completion.Value.Content[0].Text;
+    });
+
+    app.MapPost("/api/admin/ai-test-desc", async (
+    ChatClient client,
+    CareenixDbContext db,
+    CancellationToken ct) =>
+    {
+        var vacancy = await db.Vacancies.FirstAsync(v => v.SourceKey == "mpsv" && v.DescriptionText.Length > 100, ct);
+
+        var completion = await client.CompleteChatAsync(
+            [new UserChatMessage($"Extract the technologies mentioned in this job description, comma-separated: {vacancy.DescriptionText}, if there is no technologies, write skills that are needed, in neither, write Answer: none")],
+            cancellationToken: ct);
+
+        return $"Text: [{completion.Value.Content[0].Text}] | Refusal: [{completion.Value.Content[0].Refusal}] | FinishReason:{completion.Value.FinishReason} | ContentParts: {completion.Value.Content.Count}";
     });
 }
 

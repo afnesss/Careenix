@@ -1,12 +1,14 @@
 using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Enums;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.CoolJobs;
 
 public class CoolJobsMapper
 {
-    private static string? ParseEmploymentType(string? rawEmploymentType)
+    private static VacancyEmploymentType? ParseEmploymentType(string? rawEmploymentType)
     {
         if (string.IsNullOrWhiteSpace(rawEmploymentType))
         {
@@ -17,12 +19,12 @@ public class CoolJobsMapper
 
         if (lower.Contains("hpp"))
         {
-            return "full-time";
+            return VacancyEmploymentType.FullTimeHpp;
         }
 
         if (lower.Contains("kontrakt"))
         {
-            return "contract";
+            return VacancyEmploymentType.Contract;
         }
 
         return null;
@@ -74,7 +76,7 @@ public class CoolJobsMapper
             LocationRaw = offer.Location,
 
             EmploymentType = ParseEmploymentType(offer.EmploymentType) is { } employmentType
-                ? [employmentType]
+                ? [employmentType.ToKebabCase()]
                 : [],
 
             RemoteType = ParseRemoteType(offer.HomeOfficeProcents),

@@ -3,18 +3,20 @@ using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Data.ValueObjects;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Enums;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Mpsv;
 
 public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
 {
-    private static readonly Dictionary<string, string> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, VacancyEmploymentType> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["PracovnepravniVztah/plny"] = "full-time",
-        ["PracovnepravniVztah/zkraceny"] = "part-time",
-        ["PracovnepravniVztah/dpp"] = "part-time (dpp)",
-        ["PracovnepravniVztah/dpc"] = "part-time (dpc)",
-        ["PracovnepravniVztah/sluzebni"] = "civil-service"
+        ["PracovnepravniVztah/plny"] = VacancyEmploymentType.FullTime,
+        ["PracovnepravniVztah/zkraceny"] = VacancyEmploymentType.PartTime,
+        ["PracovnepravniVztah/dpp"] = VacancyEmploymentType.PartTimeDpp,
+        ["PracovnepravniVztah/dpc"] = VacancyEmploymentType.PartTimeDpc,
+        ["PracovnepravniVztah/sluzebni"] = VacancyEmploymentType.CivilService
     };
 
     public Vacancy? Map(MpsvOffer offer)
@@ -31,6 +33,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
 
         var descriptionBlocks = BuildDescriptionBlocks(offer, codelists);
         var descriptionText = string.Join('\n', descriptionBlocks.SelectMany(b => b.Items ?? [b.Text!]));
+        var cityId = offer.MistoVykonuPrace?.Obec?.Id ?? offer.MistoVykonuPrace?.Pracoviste?.FirstOrDefault()?.Adresa?.Obec?.Id;
 
         return new Vacancy
         {
@@ -44,15 +47,15 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             DedupHash = DedupHasher.Build(
                 offer.Zamestnavatel?.Ico ?? offer.Zamestnavatel?.Nazev,
                 offer.PozadovanaProfese?.Cs,
-                offer.MistoVykonuPrace?.Obec?.Id),
-            City = codelists.GetName("obce", offer.MistoVykonuPrace?.Obec?.Id) is { } city ? [city] : [],
+                cityId),
+            City = cityId is { } city ? [codelists.GetName("obce", city)] : [],
             LocationRaw = offer.MistoVykonuPrace?.AdresaText,
             CountryCode = ["CZ"],
             Category = offer.ProfeseCzIsco is null
                 ? []
                 : [codelists.GetName("cz-isco", offer.ProfeseCzIsco.Id) ?? offer.ProfeseCzIsco.Id],
             EmploymentType = offer.PracovnePravniVztahy?
-                .Select(r => EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type : r.Id)
+                .Select(r => EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type.ToKebabCase() : r.Id)
                 .ToArray() ?? [],
             Technologies = offer.PozadovanaDovednost?
                 .Select(s => codelists.GetName("dovednosti", s.Dovednost.Id) ?? s.Dovednost.Id)
@@ -75,16 +78,16 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
         };
     }
 
+    private static readonly TimeSpan EuresSyncLag = TimeSpan.FromDays(30);
+
     private static string BuildExternalUrl(MpsvOffer offer)
     {
-        //link format is not documented, found it by testing records against eures
-
         if (!string.IsNullOrWhiteSpace(offer.UrlAdresa))
         {
             return offer.UrlAdresa;
         }
 
-        if (string.IsNullOrWhiteSpace(offer.ReferencniCislo))
+        if (offer.DatumVlozeni >= DateTime.UtcNow - EuresSyncLag)
         {
             return "https://up.gov.cz/volna-mista-v-cr";
         }

@@ -5,6 +5,7 @@ using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
 using System.Text.RegularExpressions;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Himalayas;
 
@@ -17,6 +18,20 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
         ["Senior"] = VacancySeniority.Senior,
         ["Director"] = VacancySeniority.Head,
         ["Executive"] = VacancySeniority.Head
+    };
+
+    private static readonly Dictionary<string, VacancyEmploymentType> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Full Time"] = VacancyEmploymentType.FullTime,
+        ["Full-time"] = VacancyEmploymentType.FullTime,
+        ["Part Time"] = VacancyEmploymentType.PartTime,
+        ["Part-time"] = VacancyEmploymentType.PartTime,
+        ["Contractor"] = VacancyEmploymentType.Contract,
+        ["Contract"] = VacancyEmploymentType.Contract,
+        ["Intern"] = VacancyEmploymentType.Internship,
+        ["Freelance"] = VacancyEmploymentType.Freelance,
+        ["Temporary"] = VacancyEmploymentType.Temporary,
+        ["Volunteer"] = VacancyEmploymentType.Volunteer
     };
 
     private static readonly Regex OriginallyPostedOnPattern = new(
@@ -42,9 +57,9 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             DedupHash = DedupHasher.Build(offer.CompanySlug, offer.Title, "Global"),
             Category = [.. offer.ParentCategories.Select(c => c.Replace('-', ' ')
                 .ToLowerInvariant()), .. offer.Categories.Select(c => c.Replace('-', ' ').ToLowerInvariant())],
-            EmploymentType = string.IsNullOrWhiteSpace(offer.EmploymentType)
-            ? []
-            : [offer.EmploymentType == "Contractor" ? "contract" : offer.EmploymentType.Replace(' ', '-').ToLowerInvariant()],
+            EmploymentType = !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
+            ? [employmentType.ToKebabCase()]
+            : [],
             SalaryMin = offer.MinSalary,
             SalaryMax = offer.MaxSalary,
             SalaryUnit = offer.SalaryPeriod switch

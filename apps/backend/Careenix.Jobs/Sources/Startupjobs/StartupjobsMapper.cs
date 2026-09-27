@@ -3,12 +3,23 @@ using Microsoft.Extensions.Logging;
 using Careenix.Jobs.Html;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Enums;
 using System.Text.RegularExpressions;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Startupjobs;
 
 public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapper> logger)
 {
+  private static readonly Dictionary<string, VacancyEmploymentType> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
+  {
+    ["full-time"] = VacancyEmploymentType.FullTime,
+    ["part-time"] = VacancyEmploymentType.PartTime,
+    ["contract"] = VacancyEmploymentType.Contract,
+    ["internship"] = VacancyEmploymentType.Internship,
+    ["freelance"] = VacancyEmploymentType.Freelance,
+    ["temporary"] = VacancyEmploymentType.Temporary
+  };
 
   private static readonly Regex UnitPattern = new(@"\bper\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
   // \b - start of the word , s+ - spaces, (\w+) - group after per, RegexOptions.Compiled - for better speed
@@ -59,15 +70,16 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       DescriptionText = parsed.PlainText,
       City = string.IsNullOrWhiteSpace(location?.City) ? [] : [location.City],
       CountryCode = string.IsNullOrWhiteSpace(location?.CountryCode) ? [] : [location.CountryCode],
-      LocationRaw = location is null ? null : $"{location.City}, {location.Country}",
+      LocationRaw = location is null ? null : string.IsNullOrWhiteSpace(location.City)
+          ? $"{location.Country}" : $"{location.City}, {location.Country}",
       Company = offer.Company?.Name,
       CompanyLogoUrl = offer.Company?.LogoUrl,
       CompanyWebsiteUrl = offer.Company?.WebsiteUrl,
       DedupHash = DedupHasher.Build(offer.Company?.Slug, offer.Title, location?.City),
       Category = offer.Roles?.Select(r => r.Title.ToLowerInvariant()).ToArray<string>() ?? [],
-      EmploymentType = string.IsNullOrWhiteSpace(offer.EmploymentType)
-        ? []
-        : [offer.EmploymentType],
+      EmploymentType = !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
+        ? [employmentType.ToKebabCase()]
+        : [],
       SalaryMin = salaryMin,
       SalaryMax = salaryMax,
       SalaryUnit = unit,

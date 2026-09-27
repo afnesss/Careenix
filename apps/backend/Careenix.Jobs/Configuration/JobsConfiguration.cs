@@ -13,6 +13,7 @@ using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
 using Careenix.Jobs.Sources.Himalayas;
 using Careenix.Jobs.Sources.Mpsv;
+using OpenAI.Chat;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -79,7 +80,16 @@ public static class JobsConfiguration
     .Validate(
       options => !string.IsNullOrWhiteSpace(options.Model),
       "OpenAi:Model is required.")
+    .Validate(
+      options => !string.IsNullOrWhiteSpace(options.ApiKey),
+      "OpenAi:ApiKey is required.")
     .ValidateOnStart();
+
+    services.AddSingleton(serviceProvider =>
+    {
+      var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
+      return new ChatClient(options.Model, options.ApiKey);
+    });
 
     services.AddHttpClient<StartupjobsClient>((serviceProvider, client) =>
     {

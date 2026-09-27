@@ -54,6 +54,8 @@ public class Vacancy : EntityBase, IAuditable
 
     public ICollection<LanguageRequirement> Language { get; set; } = [];
 
+    public string? Education { get; set; }
+
     public DateTime? PostedAt { get; set; }
 
     public bool IsActive { get; set; }

@@ -16,9 +16,17 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
     ["full-time"] = VacancyEmploymentType.FullTime,
     ["part-time"] = VacancyEmploymentType.PartTime,
     ["contract"] = VacancyEmploymentType.Contract,
+    ["contractor"] = VacancyEmploymentType.Contract,
     ["internship"] = VacancyEmploymentType.Internship,
     ["freelance"] = VacancyEmploymentType.Freelance,
     ["temporary"] = VacancyEmploymentType.Temporary
+  };
+
+  private static readonly Dictionary<string, VacancyRemoteType> RemoteTypeMap = new(StringComparer.OrdinalIgnoreCase)
+  {
+    ["on-site"] = VacancyRemoteType.OnSite,
+    ["hybrid"] = VacancyRemoteType.Hybrid,
+    ["remote"] = VacancyRemoteType.Remote
   };
 
   private static readonly Regex UnitPattern = new(@"\bper\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -84,7 +92,9 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       SalaryMax = salaryMax,
       SalaryUnit = unit,
       Currency = currency,
-      RemoteType = string.IsNullOrWhiteSpace(offer.WorkplaceType) ? [] : [offer.WorkplaceType],
+      RemoteType = !string.IsNullOrWhiteSpace(offer.WorkplaceType) && RemoteTypeMap.TryGetValue(offer.WorkplaceType, out var remoteType)
+        ? [remoteType.ToKebabCase()]
+        : [],
       PostedAt = offer.PublishedAt.UtcDateTime,
       IsActive = true
     };

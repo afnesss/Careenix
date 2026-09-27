@@ -11,7 +11,8 @@ public class MpsvCodelistProvider(HttpClient http)
         "cz-isco",
         "dovednosti",
         "vzdelani-detailni-kategorie",
-        "vhodnosti-pro-typ-zamestnance"
+        "vhodnosti-pro-typ-zamestnance",
+        "vzdelani-kkov"
     ];
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

@@ -197,6 +197,9 @@ namespace Careenix.Data.Migrations
                     b.Property<DateTime?>("DetailFetchedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Education")
+                        .HasColumnType("text");
+
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()
                         .HasColumnType("text[]");

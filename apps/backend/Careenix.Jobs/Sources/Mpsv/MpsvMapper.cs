@@ -19,6 +19,25 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
         ["PracovnepravniVztah/sluzebni"] = VacancyEmploymentType.CivilService
     };
 
+    private static readonly Dictionary<string, VacancyEducation> EducationMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["VzdelaniDetailniKategorie/bezVzdel"] = VacancyEducation.None,
+        ["VzdelaniDetailniKategorie/neuplZakl"] = VacancyEducation.Basic,
+        ["VzdelaniDetailniKategorie/zaklPraktSkol"] = VacancyEducation.Basic,
+        ["VzdelaniDetailniKategorie/nizsiStred"] = VacancyEducation.Basic,
+        ["VzdelaniDetailniKategorie/nizsiStredOdbor"] = VacancyEducation.Secondary,
+        ["VzdelaniDetailniKategorie/stredOdbor"] = VacancyEducation.Secondary,
+        ["VzdelaniDetailniKategorie/stredOdborVyuc"] = VacancyEducation.Secondary,
+        ["VzdelaniDetailniKategorie/usoSMatVyuc"] = VacancyEducation.SecondaryWithExam,
+        ["VzdelaniDetailniKategorie/usv"] = VacancyEducation.SecondaryWithExam,
+        ["VzdelaniDetailniKategorie/usoSMat"] = VacancyEducation.SecondaryWithExam,
+        ["VzdelaniDetailniKategorie/konz"] = VacancyEducation.HigherVocational,
+        ["VzdelaniDetailniKategorie/vyssOdbor"] = VacancyEducation.HigherVocational,
+        ["VzdelaniDetailniKategorie/bakal"] = VacancyEducation.Bachelor,
+        ["VzdelaniDetailniKategorie/vysoka"] = VacancyEducation.Master,
+        ["VzdelaniDetailniKategorie/doktor"] = VacancyEducation.Doctorate
+    };
+
     public Vacancy? Map(MpsvOffer offer)
     {
         if (string.IsNullOrWhiteSpace(offer.ReferencniCislo))
@@ -63,6 +82,9 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             Language = offer.PozadovanaJazykovaZnalost?
                 .Select(l => new LanguageRequirement { Language = l.Jazyk.Id, Level = l.UrovenZnalosti.Id })
                 .ToList() ?? [],
+            Education = offer.MinPozadovaneVzdelani is { } vzdelaniId && EducationMap.TryGetValue(vzdelaniId.Id, out var education)
+                ? education.ToKebabCase()
+                : null,
             SalaryMin = (int?)offer.MesicniMzdaOd,
             SalaryMax = (int?)offer.MesicniMzdaDo,
             Currency = "CZK",
@@ -112,6 +134,15 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
         if (vzdelani is not null)
         {
             blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Minimální požadované vzdělání: {vzdelani}" });
+        }
+
+        var obory = offer.PozadovaneVzdelani?
+            .Select(o => codelists.GetName("vzdelani-kkov", o.Id) ?? o.Id)
+            .ToArray() ?? [];
+
+        if (obory.Length > 0)
+        {
+            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Požadovaný obor vzdělání: {string.Join(", ", obory)}" });
         }
 
         var vhodnosti = offer.VhodnostiPracovnihoMista?

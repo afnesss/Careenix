@@ -57,9 +57,10 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             DedupHash = DedupHasher.Build(offer.CompanySlug, offer.Title, "Global"),
             Category = [.. offer.ParentCategories.Select(c => c.Replace('-', ' ')
                 .ToLowerInvariant()), .. offer.Categories.Select(c => c.Replace('-', ' ').ToLowerInvariant())],
-            EmploymentType = !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
+            EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title,
+            !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
             ? [employmentType.ToKebabCase()]
-            : [],
+            : []),
             SalaryMin = offer.MinSalary,
             SalaryMax = offer.MaxSalary,
             SalaryUnit = offer.SalaryPeriod switch
@@ -68,13 +69,13 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
                 { } period when period.EndsWith("ly") => period[..^2],
                 _ => null
             },
-            Seniority = [.. offer.Seniority
+            Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, [.. offer.Seniority
                 .Select(s => SeniorityMap.TryGetValue(s, out var level) ? level : (VacancySeniority?)null)
                 .Where(level => level is not null)
                 .Select(level => level!.Value.ToString().ToLowerInvariant())
-                .Distinct()],
+                .Distinct()]),
             Currency = offer.Currency,
-            RemoteType = ["remote"],
+            RemoteType = [VacancyRemoteType.Remote.ToKebabCase()],
             PostedAt = DateTimeOffset.FromUnixTimeSeconds(offer.PubDate).UtcDateTime,
             IsActive = true
         };

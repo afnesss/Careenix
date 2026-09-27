@@ -44,14 +44,16 @@ public class CoolJobsMapper
             return [];
         }
 
-        return percent switch
+        VacancyRemoteType[] types = percent switch
         {
-            <= 5 => ["on-site"],
-            <= 40 => ["on-site", "hybrid"],
-            <= 60 => ["hybrid"],
-            <= 95 => ["remote", "hybrid"],
-            _ => ["remote"]
+            <= 5 => [VacancyRemoteType.OnSite],
+            <= 40 => [VacancyRemoteType.OnSite, VacancyRemoteType.Hybrid],
+            <= 60 => [VacancyRemoteType.Hybrid],
+            <= 95 => [VacancyRemoteType.Remote, VacancyRemoteType.Hybrid],
+            _ => [VacancyRemoteType.Remote]
         };
+
+        return [.. types.Select(t => t.ToKebabCase())];
     }
 
     public Vacancy Map(CoolJobsOffer offer, bool? isActive = null)
@@ -75,9 +77,12 @@ public class CoolJobsMapper
             //country code, city will be saved from ai, because here are no pattern in locations
             LocationRaw = offer.Location,
 
-            EmploymentType = ParseEmploymentType(offer.EmploymentType) is { } employmentType
+            EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title ?? string.Empty,
+                ParseEmploymentType(offer.EmploymentType) is { } employmentType
                 ? [employmentType.ToKebabCase()]
-                : [],
+                : []),
+
+            Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title ?? string.Empty, []),
 
             RemoteType = ParseRemoteType(offer.HomeOfficeProcents),
 

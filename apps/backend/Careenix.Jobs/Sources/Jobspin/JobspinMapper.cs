@@ -61,7 +61,10 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       CountryCode = country is null ? [] : [country],
       LocationRaw = offer.Location,
       Company = offer.Company,
+      CompanyLogoUrl = offer.CompanyLogoUrl,
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
+      EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title, []),
+      Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, []),
       PostedAt = offer.PubDate.UtcDateTime,
       IsActive = true
     };

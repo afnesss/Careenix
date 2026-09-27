@@ -23,7 +23,8 @@ public class JobspinReader
         item.Element(job_listing + "company")?.Value,
         item.Element(job_listing + "location")?.Value,
         item.Element(content + "encoded")?.Value,
-        DateTimeOffset.Parse(item.Element("pubDate")!.Value, CultureInfo.InvariantCulture)
+        DateTimeOffset.Parse(item.Element("pubDate")!.Value, CultureInfo.InvariantCulture),
+        item.Element("enclosure")?.Attribute("url")?.Value
       )).ToList();
   }
 }

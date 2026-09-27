@@ -8,5 +8,6 @@ public record JobspinOffer
     string? Company,
     string? Location,
     string? ContentHtml,
-    DateTimeOffset PubDate
+    DateTimeOffset PubDate,
+    string? CompanyLogoUrl
 );

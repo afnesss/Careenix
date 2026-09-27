@@ -85,9 +85,11 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       CompanyWebsiteUrl = offer.Company?.WebsiteUrl,
       DedupHash = DedupHasher.Build(offer.Company?.Slug, offer.Title, location?.City),
       Category = offer.Roles?.Select(r => r.Title.ToLowerInvariant()).ToArray<string>() ?? [],
-      EmploymentType = !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
+      EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title,
+        !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
         ? [employmentType.ToKebabCase()]
-        : [],
+        : []),
+      Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, []),
       SalaryMin = salaryMin,
       SalaryMax = salaryMax,
       SalaryUnit = unit,

@@ -1,11 +1,12 @@
 using System.Text.RegularExpressions;
+using Careenix.Jobs.Enums;
 
 namespace Careenix.Jobs.Common;
 
 internal static class CurrencyParser
 {
     private static readonly Regex CurrencyPattern = new(@"€|\$|£|zł|Kč|CHF|EUR|USD|GBP|PLN|CZK", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    public static string? Parse(string? salary)
+    public static VacancyCurrency? Parse(string? salary)
     {
         if (string.IsNullOrWhiteSpace(salary))
         {
@@ -20,12 +21,12 @@ internal static class CurrencyParser
 
         return match.Value.ToLowerInvariant() switch
         {
-            "€" or "eur" => "EUR",
-            "$" or "usd" => "USD",
-            "£" or "gbp" => "GBP",
-            "zł" or "pln" => "PLN",
-            "kč" or "czk" => "CZK",
-            "chf" => "CHF",
+            "€" or "eur" => VacancyCurrency.EUR,
+            "$" or "usd" => VacancyCurrency.USD,
+            "£" or "gbp" => VacancyCurrency.GBP,
+            "zł" or "pln" => VacancyCurrency.PLN,
+            "kč" or "czk" => VacancyCurrency.CZK,
+            "chf" => VacancyCurrency.CHF,
             _ => null
         };
     }

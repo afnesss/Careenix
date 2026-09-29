@@ -83,13 +83,13 @@ public class CoolJobsMapper(LanguageDetector languageDetector)
                 ? [employmentType.ToKebabCase()]
                 : []),
 
-            OriginalLanguage = languageDetector.Detect(offer.Title ?? string.Empty),
+            OriginalLanguage = languageDetector.DetectOrEmpty(offer.Title),
             Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title ?? string.Empty, []),
             RemoteType = ParseRemoteType(offer.HomeOfficeProcents),
 
             SalaryMin = salaryMin,
             SalaryMax = salaryMax,
-            Currency = currency,
+            Currency = currency?.ToString(),
             SalaryUnit = "month",
             IsActive = isActive ?? true
         };

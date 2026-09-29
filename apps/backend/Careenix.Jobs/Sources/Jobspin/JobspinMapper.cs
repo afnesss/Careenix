@@ -66,7 +66,7 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
       EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title, []),
       Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, []),
-      OriginalLanguage = languageDetector.Detect(parsed.PlainText),
+      OriginalLanguage = languageDetector.DetectOrEmpty(parsed.PlainText),
       PostedAt = offer.PubDate.UtcDateTime,
       IsActive = true
     };

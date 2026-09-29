@@ -88,7 +88,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             OriginalLanguage = "cs",
             SalaryMin = (int?)offer.MesicniMzdaOd,
             SalaryMax = (int?)offer.MesicniMzdaDo,
-            Currency = "CZK",
+            Currency = VacancyCurrency.CZK.ToString(),
             SalaryUnit = offer.TypMzdy?.Id switch
             {
                 "TypMzdy/mesic" => "month",

@@ -94,8 +94,8 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       SalaryMin = salaryMin,
       SalaryMax = salaryMax,
       SalaryUnit = unit,
-      Currency = currency,
-      OriginalLanguage = languageDetector.Detect(parsed.PlainText),
+      Currency = currency?.ToString(),
+      OriginalLanguage = languageDetector.DetectOrEmpty(parsed.PlainText),
       RemoteType = !string.IsNullOrWhiteSpace(offer.WorkplaceType) && RemoteTypeMap.TryGetValue(offer.WorkplaceType, out var remoteType)
         ? [remoteType.ToKebabCase()]
         : [],

@@ -76,7 +76,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
                 .Select(level => level!.Value.ToString().ToLowerInvariant())
                 .Distinct()]),
             Currency = offer.Currency,
-            OriginalLanguage = languageDetector.Detect(parsed.PlainText),
+            OriginalLanguage = languageDetector.DetectOrEmpty(parsed.PlainText),
             RemoteType = [VacancyRemoteType.Remote.ToKebabCase()],
             PostedAt = DateTimeOffset.FromUnixTimeSeconds(offer.PubDate).UtcDateTime,
             IsActive = true

@@ -85,6 +85,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             Education = offer.MinPozadovaneVzdelani is { } vzdelaniId && EducationMap.TryGetValue(vzdelaniId.Id, out var education)
                 ? education.ToKebabCase()
                 : null,
+            OriginalLanguage = "cs",
             SalaryMin = (int?)offer.MesicniMzdaOd,
             SalaryMax = (int?)offer.MesicniMzdaDo,
             Currency = "CZK",

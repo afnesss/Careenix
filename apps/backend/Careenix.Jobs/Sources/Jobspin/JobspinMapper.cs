@@ -2,11 +2,12 @@ using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
+using LanguageDetection;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.Jobspin;
 
-public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logger)
+public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logger, LanguageDetector languageDetector)
 {
   private const string CityPrefix = "City of ";
 
@@ -65,6 +66,7 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       DedupHash = DedupHasher.Build(offer.Company, offer.Title, city),
       EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title, []),
       Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, []),
+      OriginalLanguage = languageDetector.Detect(parsed.PlainText),
       PostedAt = offer.PubDate.UtcDateTime,
       IsActive = true
     };

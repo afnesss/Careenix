@@ -6,10 +6,11 @@ using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
 using System.Text.RegularExpressions;
 using Careenix.Jobs.Extensions;
+using LanguageDetection;
 
 namespace Careenix.Jobs.Sources.Startupjobs;
 
-public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapper> logger)
+public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapper> logger, LanguageDetector languageDetector)
 {
   private static readonly Dictionary<string, VacancyEmploymentType> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
   {
@@ -94,6 +95,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       SalaryMax = salaryMax,
       SalaryUnit = unit,
       Currency = currency,
+      OriginalLanguage = languageDetector.Detect(parsed.PlainText),
       RemoteType = !string.IsNullOrWhiteSpace(offer.WorkplaceType) && RemoteTypeMap.TryGetValue(offer.WorkplaceType, out var remoteType)
         ? [remoteType.ToKebabCase()]
         : [],

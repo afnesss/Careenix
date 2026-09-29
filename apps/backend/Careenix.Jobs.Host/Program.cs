@@ -1,9 +1,9 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
-using Careenix.Jobs.Common;
 using Careenix.Jobs.Configuration;
 using Careenix.Jobs.Host.Jobs;
 using Careenix.Jobs.Html;
+using Careenix.Jobs.Sources;
 using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
 using Hangfire;

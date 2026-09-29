@@ -3,10 +3,11 @@ using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
 using Careenix.Jobs.Extensions;
+using LanguageDetection;
 
 namespace Careenix.Jobs.Sources.CoolJobs;
 
-public class CoolJobsMapper
+public class CoolJobsMapper(LanguageDetector languageDetector)
 {
     private static VacancyEmploymentType? ParseEmploymentType(string? rawEmploymentType)
     {
@@ -82,8 +83,8 @@ public class CoolJobsMapper
                 ? [employmentType.ToKebabCase()]
                 : []),
 
+            OriginalLanguage = languageDetector.Detect(offer.Title ?? string.Empty),
             Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title ?? string.Empty, []),
-
             RemoteType = ParseRemoteType(offer.HomeOfficeProcents),
 
             SalaryMin = salaryMin,

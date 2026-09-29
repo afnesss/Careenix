@@ -1,6 +1,5 @@
 
 using Careenix.Data.Constants;
-using Careenix.Jobs.Common;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Options;
 using Careenix.Jobs.Sources.CoolJobs;
@@ -14,6 +13,8 @@ using System.Net.Http.Headers;
 using Careenix.Jobs.Sources.Himalayas;
 using Careenix.Jobs.Sources.Mpsv;
 using OpenAI.Chat;
+using Careenix.Jobs.Sources;
+using LanguageDetection;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -35,6 +36,13 @@ public static class JobsConfiguration
     services.AddSingleton<CoolJobsDescriptionParser>();
 
     services.AddSingleton<CoolJobsReader>();
+
+    services.AddSingleton(_ =>
+    {
+      var detector = new LanguageDetector();
+      detector.AddAllLanguages();
+      return detector;
+    });
 
     services.AddScoped<IVacancyScraper, JobspinScraper>();
     services.AddScoped<IVacancyScraper, StartupjobsScraper>();

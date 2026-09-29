@@ -6,10 +6,11 @@ using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
 using System.Text.RegularExpressions;
 using Careenix.Jobs.Extensions;
+using LanguageDetection;
 
 namespace Careenix.Jobs.Sources.Himalayas;
 
-public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> logger)
+public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> logger, LanguageDetector languageDetector)
 {
     private static readonly Dictionary<string, VacancySeniority> SeniorityMap = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -75,6 +76,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
                 .Select(level => level!.Value.ToString().ToLowerInvariant())
                 .Distinct()]),
             Currency = offer.Currency,
+            OriginalLanguage = languageDetector.Detect(parsed.PlainText),
             RemoteType = [VacancyRemoteType.Remote.ToKebabCase()],
             PostedAt = DateTimeOffset.FromUnixTimeSeconds(offer.PubDate).UtcDateTime,
             IsActive = true

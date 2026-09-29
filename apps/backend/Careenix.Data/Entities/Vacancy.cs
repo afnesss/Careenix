@@ -56,6 +56,8 @@ public class Vacancy : EntityBase, IAuditable
 
     public string? Education { get; set; }
 
+    public string OriginalLanguage { get; set; } = default!;
+
     public DateTime? PostedAt { get; set; }
 
     public bool IsActive { get; set; }

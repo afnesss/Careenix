@@ -1,4 +1,4 @@
-using Careenix.Jobs.Common;
+using Careenix.Jobs.Sources;
 
 namespace Careenix.Jobs.Host.Jobs;
 

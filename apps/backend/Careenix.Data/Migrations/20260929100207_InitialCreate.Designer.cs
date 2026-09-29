@@ -13,8 +13,8 @@ using NpgsqlTypes;
 namespace Careenix.Data.Migrations
 {
     [DbContext(typeof(CareenixDbContext))]
-    [Migration("20260920120000_AddMpsvSourceAndLanguageJsonb")]
-    partial class AddMpsvSourceAndLanguageJsonb
+    [Migration("20260929100207_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -199,6 +199,9 @@ namespace Careenix.Data.Migrations
 
                     b.Property<DateTime?>("DetailFetchedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Education")
+                        .HasColumnType("text");
 
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()

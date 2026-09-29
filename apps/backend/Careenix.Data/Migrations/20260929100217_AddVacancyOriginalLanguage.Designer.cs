@@ -13,8 +13,8 @@ using NpgsqlTypes;
 namespace Careenix.Data.Migrations
 {
     [DbContext(typeof(CareenixDbContext))]
-    [Migration("20260908143428_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260929100217_AddVacancyOriginalLanguage")]
+    partial class AddVacancyOriginalLanguage
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -200,6 +200,9 @@ namespace Careenix.Data.Migrations
                     b.Property<DateTime?>("DetailFetchedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Education")
+                        .HasColumnType("text");
+
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -223,12 +226,16 @@ namespace Careenix.Data.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<string>("Language")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("LocationRaw")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<string>("OriginalLanguage")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -272,10 +279,8 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("NOW()");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -394,6 +399,26 @@ namespace Careenix.Data.Migrations
                             Key = "cooljobs",
                             LogoUrl = "/sources/cooljobs.svg",
                             Name = "CoolJobs",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BaseUrl = "https://himalayas.app",
+                            IsEnabled = true,
+                            Key = "himalayas",
+                            LogoUrl = "/sources/himalayas.svg",
+                            Name = "Himalayas",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            BaseUrl = "https://data.mpsv.cz",
+                            IsEnabled = true,
+                            Key = "mpsv",
+                            LogoUrl = "/sources/mpsv.png",
+                            Name = "MPSV",
                             Type = 0
                         });
                 });

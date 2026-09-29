@@ -17,19 +17,9 @@ namespace Careenix.Data.Migrations
         {
             migrationBuilder.Sql("CREATE EXTENSION IF NOT EXISTS unaccent;");
             migrationBuilder.Sql("CREATE TEXT SEARCH CONFIGURATION cs_unaccent (COPY = simple);");
-
-            migrationBuilder.Sql(@"
-                CREATE TEXT SEARCH DICTIONARY english_stopwords (
-                    TEMPLATE = pg_catalog.simple,
-                    STOPWORDS = english
-                );
-            ");
-
-            migrationBuilder.Sql(@"
-                ALTER TEXT SEARCH CONFIGURATION cs_unaccent
-                    ALTER MAPPING FOR word, hword, hword_part
-                    WITH unaccent, english_stopwords, simple;
-            ");
+            migrationBuilder.Sql(@"ALTER TEXT SEARCH CONFIGURATION cs_unaccent
+                ALTER MAPPING FOR hword, hword_part, word WITH unaccent, simple;");
+            migrationBuilder.Sql("ALTER TEXT SEARCH CONFIGURATION cs_unaccent DROP MAPPING FOR int, uint;");
 
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
@@ -252,12 +242,13 @@ namespace Careenix.Data.Migrations
                     SalaryMax = table.Column<int>(type: "integer", nullable: true),
                     Currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: true),
                     SalaryUnit = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
-                    Language = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: true),
+                    Language = table.Column<string>(type: "jsonb", nullable: false),
+                    Education = table.Column<string>(type: "text", nullable: true),
                     PostedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
                     DetailFetchedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     EnrichedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()"),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     SearchVector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: false)
                         .Annotation("Npgsql:TsVectorConfig", "cs_unaccent")
                         .Annotation("Npgsql:TsVectorProperties", new[] { "Title", "DescriptionText" }),
@@ -282,7 +273,9 @@ namespace Careenix.Data.Migrations
                     { 1, "https://www.startupjobs.cz", true, "startupjobscz", null, null, null, null, "/sources/startupjobscz.png", "StartupJobs.cz" },
                     { 2, "https://www.jobspin.cz", true, "jobspin", null, null, null, null, "/sources/jobspin.png", "Jobspin.cz" },
                     { 3, "https://startup.jobs", true, "startup-jobs", null, null, null, null, "/sources/startup-jobs.svg", "Startup.Jobs" },
-                    { 4, "https://www.cooljobs.eu/cz/", true, "cooljobs", null, null, null, null, "/sources/cooljobs.svg", "CoolJobs" }
+                    { 4, "https://www.cooljobs.eu/cz/", true, "cooljobs", null, null, null, null, "/sources/cooljobs.svg", "CoolJobs" },
+                    { 5, "https://himalayas.app", true, "himalayas", null, null, null, null, "/sources/himalayas.svg", "Himalayas" },
+                    { 6, "https://data.mpsv.cz", true, "mpsv", null, null, null, null, "/sources/mpsv.png", "MPSV" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -407,7 +400,6 @@ namespace Careenix.Data.Migrations
                 name: "VacancySources");
 
             migrationBuilder.Sql("DROP TEXT SEARCH CONFIGURATION IF EXISTS cs_unaccent;");
-            migrationBuilder.Sql("DROP TEXT SEARCH DICTIONARY IF EXISTS english_stopwords;");
         }
     }
 }

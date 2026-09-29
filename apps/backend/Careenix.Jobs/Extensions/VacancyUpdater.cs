@@ -28,9 +28,17 @@ public static class VacancyUpdater
 
   public static void UpdateFrom(this Vacancy existing, Vacancy incoming)
   {
-    existing.Title = incoming.Title;
+    if (existing.Title != incoming.Title
+        || (!string.IsNullOrWhiteSpace(incoming.DescriptionText) && existing.DescriptionText != incoming.DescriptionText)
+        || (!string.IsNullOrWhiteSpace(incoming.LocationRaw) && existing.LocationRaw != incoming.LocationRaw))
+    {
+      existing.Title = incoming.Title;
+      existing.DescriptionText = KeepExistingWhenBlank(incoming.DescriptionText, existing.DescriptionText) ?? existing.DescriptionText;
+      existing.LocationRaw = KeepExistingWhenBlank(incoming.LocationRaw, existing.LocationRaw);
+      existing.EnrichedAt = null;
+    }
+
     existing.ExternalUrl = incoming.ExternalUrl;
-    existing.DescriptionText = KeepExistingWhenBlank(incoming.DescriptionText, existing.DescriptionText) ?? existing.DescriptionText;
 
     if (incoming.DescriptionBlocks.Count > 0)
     {
@@ -40,7 +48,6 @@ public static class VacancyUpdater
     existing.Company = KeepExistingWhenBlank(incoming.Company, existing.Company);
     existing.CompanyLogoUrl = KeepExistingWhenBlank(incoming.CompanyLogoUrl, existing.CompanyLogoUrl);
     existing.CompanyWebsiteUrl = KeepExistingWhenBlank(incoming.CompanyWebsiteUrl, existing.CompanyWebsiteUrl);
-    existing.LocationRaw = KeepExistingWhenBlank(incoming.LocationRaw, existing.LocationRaw);
 
     if (incoming.City.Length > 0)
     {

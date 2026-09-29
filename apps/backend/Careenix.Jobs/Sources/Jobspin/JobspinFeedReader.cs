@@ -19,7 +19,7 @@ public class JobspinReader
       .Select(item => new JobspinOffer(
         item.Element("guid")!.Value,
         item.Element("title")!.Value,
-        item.Element("guid")!.Value,
+        item.Element("link")!.Value,
         item.Element(job_listing + "company")?.Value,
         item.Element(job_listing + "location")?.Value,
         item.Element(content + "encoded")?.Value,

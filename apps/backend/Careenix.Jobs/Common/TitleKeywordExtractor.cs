@@ -9,9 +9,13 @@ public static class TitleKeywordExtractor
     public static readonly Dictionary<string, VacancySeniority> Seniority = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Trainee"] = VacancySeniority.Trainee,
+        ["Graduate"] = VacancySeniority.NoExperience,
+        ["Fresher"] = VacancySeniority.NoExperience,
+        ["Entry-level"] = VacancySeniority.Junior,
         ["Junior"] = VacancySeniority.Junior,
         ["Medior"] = VacancySeniority.Middle,
         ["Middle"] = VacancySeniority.Middle,
+        ["Mid"] = VacancySeniority.Middle,
         ["Senior"] = VacancySeniority.Senior,
         ["Head of"] = VacancySeniority.Head
     };
@@ -28,21 +32,21 @@ public static class TitleKeywordExtractor
         ["Voluntary"] = VacancyEmploymentType.Volunteer
     };
 
-    private static TEnum? Extract<TEnum>(Dictionary<string, TEnum> dict, string title) where TEnum : struct, Enum
+    private static List<TEnum>? Extract<TEnum>(Dictionary<string, TEnum> dict, string title) where TEnum : struct, Enum
     {
         var matches = dict
         .Where(pair => Regex.IsMatch(title, $@"\b{Regex.Escape(pair.Key)}\b", RegexOptions.IgnoreCase))
         .Select(pair => pair.Value)
         .Distinct().ToList();
 
-        return matches.Count == 1 ? matches[0] : null;
+        return matches;
     }
-    public static VacancyEmploymentType? ExtractEmploymentType(string title)
+    public static List<VacancyEmploymentType>? ExtractEmploymentType(string title)
     {
         return Extract(EmploymentType, title);
     }
 
-    public static VacancySeniority? ExtractSeniority(string title)
+    public static List<VacancySeniority>? ExtractSeniority(string title)
     {
         return Extract(Seniority, title);
     }
@@ -50,14 +54,17 @@ public static class TitleKeywordExtractor
     public static string[] ApplyEmploymentType(string title, string[] existing) => Merge(existing, ExtractEmploymentType(title));
     public static string[] ApplySeniority(string title, string[] existing) => Merge(existing, ExtractSeniority(title));
 
-    private static string[] Merge<TEnum>(string[] existing, TEnum? extracted) where TEnum : struct, Enum
+    private static string[] Merge<TEnum>(string[] existing, List<TEnum>? extracted) where TEnum : struct, Enum
     {
-        if (extracted is not { } value)
+        if (extracted is null)
         {
             return existing;
         }
 
-        var kebab = value.ToKebabCase();
-        return existing.Contains(kebab, StringComparer.OrdinalIgnoreCase) ? existing : [.. existing, kebab];
+        var newValues = extracted
+            .Select(value => value.ToKebabCase())
+            .Where(kebab => !existing.Contains(kebab, StringComparer.OrdinalIgnoreCase));
+
+        return [.. existing, .. newValues];
     }
 }

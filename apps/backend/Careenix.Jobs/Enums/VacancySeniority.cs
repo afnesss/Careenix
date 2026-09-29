@@ -7,6 +7,8 @@ public enum VacancySeniority
     Junior,
     Middle,
     Senior,
+    Staff,
+    Principal,
     Lead,
     Head
 }

@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using Careenix.Data.Entities;
 
-namespace Careenix.Jobs.Enrichment;
+namespace Careenix.Jobs.Enrichment.FieldModules;
 
 public class SeniorityFieldModule : IEnrichmentFieldModule
 {

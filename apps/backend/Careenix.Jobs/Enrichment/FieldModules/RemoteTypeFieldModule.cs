@@ -1,0 +1,25 @@
+using System.Text.Json.Nodes;
+using Careenix.Data.Entities;
+
+namespace Careenix.Jobs.Enrichment.FieldModules;
+
+public class RemoteTypeFieldModule : IEnrichmentFieldModule
+{
+    public string Name => "remote_type";
+    public string PromptFragment => """
+      Determine the work arrangement type(s) for this position — on-site, hybrid, or remote. Base this on explicit
+      statements in the description (e.g. "fully remote", "hybrid, 2 days in the office", "on-site only"). If more
+      than one arrangement genuinely applies, return all that apply. If there isn't enough information to determine
+      this, return an empty list.
+      """;
+    public JsonNode SchemaFragment => JsonNode.Parse("""
+    {
+        "type": "array", "items": { "type": "string" },
+        "enum": ["on-site", "hybrid", "remote"]
+    }
+    """)!;
+    public bool isApplicable(Vacancy vacancy) =>
+        vacancy.RemoteType.Length == 0 && !string.IsNullOrWhiteSpace(vacancy.DescriptionText);
+    public void Apply(Vacancy vacancy, JsonObject response) => vacancy.RemoteType = response["remote_type"]?.GetValue<string[]>() ?? [];
+    public string? GetContext(Vacancy vacancy) => null;
+}

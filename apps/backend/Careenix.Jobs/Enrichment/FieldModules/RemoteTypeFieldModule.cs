@@ -14,8 +14,8 @@ public class RemoteTypeFieldModule : IEnrichmentFieldModule
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {
-        "type": "array", "items": { "type": "string" },
-        "enum": ["on-site", "hybrid", "remote"]
+        "type": "array",
+        "items": { "type": "string", "enum": ["on-site", "hybrid", "remote"] }
     }
     """)!;
     public bool isApplicable(Vacancy vacancy) =>

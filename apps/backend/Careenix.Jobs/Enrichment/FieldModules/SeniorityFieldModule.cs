@@ -15,8 +15,11 @@ public class SeniorityFieldModule : IEnrichmentFieldModule
     """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {
-        "type": "array", "items": { "type": "string" },
-        "enum": ["no-experience", "trainee", "junior", "middle", "senior", "staff", "principal", "lead", "head"]
+        "type": "array",
+        "items": {
+            "type": "string",
+            "enum": ["no-experience", "trainee", "junior", "middle", "senior", "staff", "principal", "lead", "head"]
+        }
     }
     """)!;
     public bool isApplicable(Vacancy vacancy) => vacancy.Seniority.Length == 0 || !string.IsNullOrWhiteSpace(vacancy.DescriptionText);

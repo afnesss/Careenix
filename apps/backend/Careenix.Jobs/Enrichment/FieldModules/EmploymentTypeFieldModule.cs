@@ -14,8 +14,8 @@ public class EmploymentTypeFieldModule : IEnrichmentFieldModule
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {
-        "type": "array", "items": { "type": "string" },
-        "enum": ["full-time", "part-time", "contract", "internship", "freelance", "temporary", "volunteer"]
+        "type": "array",
+        "items": { "type": "string", "enum": ["full-time", "part-time", "contract", "internship", "freelance", "temporary", "volunteer"] }
     }
     """)!;
     public bool isApplicable(Vacancy vacancy) =>

@@ -15,6 +15,8 @@ using Careenix.Jobs.Sources.Mpsv;
 using OpenAI.Chat;
 using Careenix.Jobs.Sources;
 using LanguageDetection;
+using Careenix.Jobs.Enrichment.Services;
+using Careenix.Jobs.Enrichment.Services.Implementations;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -49,6 +51,8 @@ public static class JobsConfiguration
     services.AddScoped<IVacancyScraper, CoolJobsScraper>();
     services.AddScoped<IVacancyScraper, HimalayasScraper>();
     services.AddScoped<IVacancyScraper, MpsvScraper>();
+
+    services.AddScoped<IVacancyEnrichService, VacancyEnrichService>();
 
     services.AddHttpClient<JobspinClient>(client =>
     {

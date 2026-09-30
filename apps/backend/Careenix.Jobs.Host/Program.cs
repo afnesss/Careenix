@@ -1,6 +1,7 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Jobs.Configuration;
+using Careenix.Jobs.Enrichment.Services;
 using Careenix.Jobs.Host.Jobs;
 using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources;
@@ -94,6 +95,33 @@ if (app.Environment.IsDevelopment())
             cancellationToken: ct);
 
         return $"Text: [{completion.Value.Content[0].Text}] | Refusal: [{completion.Value.Content[0].Refusal}] | FinishReason:{completion.Value.FinishReason} | ContentParts: {completion.Value.Content.Count}";
+    });
+
+    app.MapPost("/api/admin/ai-test-enrichment", async (
+    ChatClient client,
+    IVacancyEnrichService enrichService,
+    CareenixDbContext db,
+    CancellationToken ct) =>
+    {
+        string[] keys = ["jobspin", "mpsv", "cooljobs", "himalayas", "startup-jobs"];
+
+        var response = "";
+
+        foreach (var key in keys)
+        {
+            var vacancy = await db.Vacancies.FirstAsync(v => v.SourceKey == key && v.DescriptionText.Length > 100, ct);
+
+            await enrichService.EnrichAsync(vacancy, ct);
+
+            response += $"\n{key}: education={vacancy.Education}, " +
+                $"seniority=[{string.Join(",", vacancy.Seniority)}], " +
+                $"remote=[{string.Join(",", vacancy.RemoteType)}], " +
+                $"employment=[{string.Join(",", vacancy.EmploymentType)}], " +
+                $"salary={vacancy.SalaryMin}-{vacancy.SalaryMax} {vacancy.Currency}/{vacancy.SalaryUnit}, " +
+                $"language=[{string.Join(",", vacancy.Language.Select(l => $"{l.Language}:{l.Level}"))}]";
+        }
+
+        return response;
     });
 }
 

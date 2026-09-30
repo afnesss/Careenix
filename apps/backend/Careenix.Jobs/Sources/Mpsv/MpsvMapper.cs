@@ -67,7 +67,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
                 offer.Zamestnavatel?.Ico ?? offer.Zamestnavatel?.Nazev,
                 offer.PozadovanaProfese?.Cs,
                 cityId),
-            City = cityId is { } city ? [codelists.GetName("obce", city)] : [],
+            City = cityId is { } city ? [codelists.GetName("obce", city) ?? city] : [],
             LocationRaw = offer.MistoVykonuPrace?.AdresaText,
             CountryCode = ["CZ"],
             Category = offer.ProfeseCzIsco is null

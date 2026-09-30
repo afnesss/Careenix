@@ -39,6 +39,36 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
         @"<p>\s*Originally posted on\s*<a[^>]*>.*?</a>\s*</p>",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private string[] MapEmploymentType(string? employmentType)
+    {
+        if (string.IsNullOrWhiteSpace(employmentType))
+        {
+            return [];
+        }
+        if (EmploymentTypeMap.TryGetValue(employmentType, out var mapped))
+        {
+            return [mapped.ToKebabCase()];
+        }
+        logger.LogWarning("Unrecognized Himalayas employment type: {EmploymentType}", employmentType);
+        return [];
+    }
+    private string[] MapSeniority(string[] seniority)
+    {
+        var result = new List<string>();
+        foreach (var s in seniority)
+        {
+            if (SeniorityMap.TryGetValue(s, out var level))
+            {
+                result.Add(level.ToString().ToLowerInvariant());
+            }
+            else
+            {
+                logger.LogWarning("Unrecognized Himalayas seniority: {Seniority}", s);
+            }
+        }
+        return [.. result.Distinct()];
+    }
+
     public Vacancy Map(HimalayasOffer offer)
     {
         var description = offer.Description is null ? null : OriginallyPostedOnPattern.Replace(offer.Description, string.Empty);
@@ -58,10 +88,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             DedupHash = DedupHasher.Build(offer.CompanySlug, offer.Title, "Global"),
             Category = [.. offer.ParentCategories.Select(c => c.Replace('-', ' ')
                 .ToLowerInvariant()), .. offer.Categories.Select(c => c.Replace('-', ' ').ToLowerInvariant())],
-            EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title,
-            !string.IsNullOrWhiteSpace(offer.EmploymentType) && EmploymentTypeMap.TryGetValue(offer.EmploymentType, out var employmentType)
-            ? [employmentType.ToKebabCase()]
-            : []),
+            EmploymentType = TitleKeywordExtractor.ApplyEmploymentType(offer.Title, MapEmploymentType(offer.EmploymentType)),
             SalaryMin = offer.MinSalary,
             SalaryMax = offer.MaxSalary,
             SalaryUnit = offer.SalaryPeriod switch
@@ -70,11 +97,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
                 { } period when period.EndsWith("ly") => period[..^2],
                 _ => null
             },
-            Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, [.. offer.Seniority
-                .Select(s => SeniorityMap.TryGetValue(s, out var level) ? level : (VacancySeniority?)null)
-                .Where(level => level is not null)
-                .Select(level => level!.Value.ToString().ToLowerInvariant())
-                .Distinct()]),
+            Seniority = TitleKeywordExtractor.ApplySeniority(offer.Title, MapSeniority(offer.Seniority)),
             Currency = offer.Currency,
             OriginalLanguage = languageDetector.DetectOrEmpty(parsed.PlainText),
             RemoteType = [VacancyRemoteType.Remote.ToKebabCase()],

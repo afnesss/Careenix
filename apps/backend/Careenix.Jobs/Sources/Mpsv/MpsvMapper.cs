@@ -10,49 +10,35 @@ namespace Careenix.Jobs.Sources.Mpsv;
 
 public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
 {
-    private static readonly Dictionary<string, VacancyEmploymentType> EmploymentTypeMap = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["PracovnepravniVztah/plny"] = VacancyEmploymentType.FullTime,
-        ["PracovnepravniVztah/zkraceny"] = VacancyEmploymentType.PartTime,
-        ["PracovnepravniVztah/dpp"] = VacancyEmploymentType.PartTimeDpp,
-        ["PracovnepravniVztah/dpc"] = VacancyEmploymentType.PartTimeDpc,
-        ["PracovnepravniVztah/sluzebni"] = VacancyEmploymentType.CivilService
-    };
-
-    private static readonly Dictionary<string, VacancyEducation> EducationMap = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["VzdelaniDetailniKategorie/bezVzdel"] = VacancyEducation.None,
-        ["VzdelaniDetailniKategorie/neuplZakl"] = VacancyEducation.Basic,
-        ["VzdelaniDetailniKategorie/zaklPraktSkol"] = VacancyEducation.Basic,
-        ["VzdelaniDetailniKategorie/nizsiStred"] = VacancyEducation.Basic,
-        ["VzdelaniDetailniKategorie/nizsiStredOdbor"] = VacancyEducation.Secondary,
-        ["VzdelaniDetailniKategorie/stredOdbor"] = VacancyEducation.Secondary,
-        ["VzdelaniDetailniKategorie/stredOdborVyuc"] = VacancyEducation.Secondary,
-        ["VzdelaniDetailniKategorie/usoSMatVyuc"] = VacancyEducation.SecondaryWithExam,
-        ["VzdelaniDetailniKategorie/usv"] = VacancyEducation.SecondaryWithExam,
-        ["VzdelaniDetailniKategorie/usoSMat"] = VacancyEducation.SecondaryWithExam,
-        ["VzdelaniDetailniKategorie/konz"] = VacancyEducation.HigherVocational,
-        ["VzdelaniDetailniKategorie/vyssOdbor"] = VacancyEducation.HigherVocational,
-        ["VzdelaniDetailniKategorie/bakal"] = VacancyEducation.Bachelor,
-        ["VzdelaniDetailniKategorie/vysoka"] = VacancyEducation.Master,
-        ["VzdelaniDetailniKategorie/doktor"] = VacancyEducation.Doctorate
-    };
-
     public Vacancy? Map(MpsvOffer offer)
     {
-        if (string.IsNullOrWhiteSpace(offer.ReferencniCislo))
+        if (string.IsNullOrWhiteSpace(offer.ReferencniCislo)
+        || lastRunAt is not null && offer.DatumZmeny <= lastRunAt)
         {
             return null;
         }
-
-        if (lastRunAt is not null && offer.DatumZmeny <= lastRunAt)
+        string[] industryGroup = [];
+        if (offer.ProfeseCzIsco is { Id: { } iscoId }
+            && iscoId.Split('/') is [_, var code]
+            && code.Length >= 3)
         {
-            return null;
+            if (!IscoCategories.NameByCode.TryGetValue(code[..3], out var group))
+            {
+                return null;
+            }
+
+            industryGroup = [group];
         }
 
         var descriptionBlocks = BuildDescriptionBlocks(offer, codelists);
         var descriptionText = string.Join('\n', descriptionBlocks.SelectMany(b => b.Items ?? [b.Text!]));
         var cityId = offer.MistoVykonuPrace?.Obec?.Id ?? offer.MistoVykonuPrace?.Pracoviste?.FirstOrDefault()?.Adresa?.Obec?.Id;
+
+        var technologies = offer.PozadovanaDovednost is [{ Dovednost.Id: "Dovednost/A" }] //"Jine"
+            ? []
+            : offer.PozadovanaDovednost?
+                .Select(s => codelists.GetName("dovednosti", s.Dovednost.Id) ?? s.Dovednost.Id)
+                .ToArray() ?? [];
 
         return new Vacancy
         {
@@ -73,16 +59,17 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             Category = offer.ProfeseCzIsco is null
                 ? []
                 : [codelists.GetName("cz-isco", offer.ProfeseCzIsco.Id) ?? offer.ProfeseCzIsco.Id],
+            IndustryGroup = industryGroup,
             EmploymentType = offer.PracovnePravniVztahy?
-                .Select(r => EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type.ToKebabCase() : r.Id)
+                .Select(r => MpsvDictionaries.EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type.ToKebabCase() : r.Id)
                 .ToArray() ?? [],
-            Technologies = offer.PozadovanaDovednost?
-                .Select(s => codelists.GetName("dovednosti", s.Dovednost.Id) ?? s.Dovednost.Id)
-                .ToArray() ?? [],
+            Technologies = technologies,
             Language = offer.PozadovanaJazykovaZnalost?
-                .Select(l => new LanguageRequirement { Language = l.Jazyk.Id, Level = l.UrovenZnalosti.Id })
+                .Select(l => MpsvDictionaries.LanguageMap.TryGetValue(l.Jazyk.Id, out var lang) ? lang : null)
+                .Where(lang => lang is not null)
+                .Select(lang => new LanguageRequirement { Language = lang!, Level = null })
                 .ToList() ?? [],
-            Education = offer.MinPozadovaneVzdelani is { } vzdelaniId && EducationMap.TryGetValue(vzdelaniId.Id, out var education)
+            Education = offer.MinPozadovaneVzdelani is { } vzdelaniId && MpsvDictionaries.EducationMap.TryGetValue(vzdelaniId.Id, out var education)
                 ? education.ToKebabCase()
                 : null,
             OriginalLanguage = "cs",

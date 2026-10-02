@@ -217,6 +217,10 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.PrimitiveCollection<string[]>("IndustryGroup")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -255,8 +259,7 @@ namespace Careenix.Data.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("tsvector")
-                        .HasAnnotation("Npgsql:TsVectorConfig", "cs_unaccent")
-                        .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Title", "DescriptionText" });
+                        .HasComputedColumnSql("to_tsvector('cs_unaccent', \"Title\" || ' ' || \"DescriptionText\" || ' ' || immutable_array_to_string(\"Category\", ' '))", true);
 
                     b.PrimitiveCollection<string[]>("Seniority")
                         .IsRequired()

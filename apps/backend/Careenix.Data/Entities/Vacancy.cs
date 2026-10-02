@@ -30,6 +30,8 @@ public class Vacancy : EntityBase, IAuditable
 
     public string[] Category { get; set; } = [];
 
+    public string[] IndustryGroup { get; set; } = [];
+
     public string[] CountryCode { get; set; } = [];
 
     public string[] City { get; set; } = [];

@@ -22,23 +22,17 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             && iscoId.Split('/') is [_, var code]
             && code.Length >= 3)
         {
-            if (!IscoCategories.NameByCode.TryGetValue(code[..3], out var group))
+            if (!IscoCategories.NameByCode.ContainsKey(code[..3]))
             {
                 return null;
             }
 
-            industryGroup = [group];
+            industryGroup = [code[..3]];
         }
 
         var descriptionBlocks = BuildDescriptionBlocks(offer, codelists);
         var descriptionText = string.Join('\n', descriptionBlocks.SelectMany(b => b.Items ?? [b.Text!]));
         var cityId = offer.MistoVykonuPrace?.Obec?.Id ?? offer.MistoVykonuPrace?.Pracoviste?.FirstOrDefault()?.Adresa?.Obec?.Id;
-
-        var technologies = offer.PozadovanaDovednost is [{ Dovednost.Id: "Dovednost/A" }] //"Jine"
-            ? []
-            : offer.PozadovanaDovednost?
-                .Select(s => codelists.GetName("dovednosti", s.Dovednost.Id) ?? s.Dovednost.Id)
-                .ToArray() ?? [];
 
         return new Vacancy
         {
@@ -63,7 +57,6 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             EmploymentType = offer.PracovnePravniVztahy?
                 .Select(r => MpsvDictionaries.EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type.ToKebabCase() : r.Id)
                 .ToArray() ?? [],
-            Technologies = technologies,
             Language = offer.PozadovanaJazykovaZnalost?
                 .Select(l => MpsvDictionaries.LanguageMap.TryGetValue(l.Jazyk.Id, out var lang) ? lang : null)
                 .Where(lang => lang is not null)
@@ -131,6 +124,16 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
         if (obory.Length > 0)
         {
             blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Požadovaný obor vzdělání: {string.Join(", ", obory)}" });
+        }
+
+        var dovednosti = offer.PozadovanaDovednost?
+            .Where(d => d.Dovednost.Id is not ("Dovednost/A" or "Dovednost/B"))
+            .Select(d => codelists.GetName("dovednosti", d.Dovednost.Id) ?? d.Dovednost.Id)
+            .ToArray() ?? [];
+
+        if (dovednosti.Length > 0)
+        {
+            blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Požadované dovednosti: {string.Join(", ", dovednosti)}" });
         }
 
         var vhodnosti = offer.VhodnostiPracovnihoMista?

@@ -1,6 +1,6 @@
-namespace Careenix.Jobs.Common;
+namespace Careenix.Data.Constants;
 
-internal static class IscoCategories
+public static class IscoCategories
 {
     public static readonly Dictionary<string, string> NameByCode = new()
     {
@@ -88,4 +88,7 @@ internal static class IscoCategories
         ["it-hardware"] = "Hardware Engineer",
         ["it-project-management"] = "Project / Product / Portfolio Manager",
     };
+    public static readonly string[] Names = [.. NameByCode.Values];
+    public static readonly Dictionary<string, string> CodeByName =
+        NameByCode.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.OrdinalIgnoreCase);
 }

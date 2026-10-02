@@ -22,6 +22,8 @@ public static class EnrichmentConfiguration
         services.AddScoped<IEnrichmentFieldModule, RemoteTypeFieldModule>();
         services.AddScoped<IEnrichmentFieldModule, EmploymentTypeFieldModule>();
         services.AddScoped<IEnrichmentFieldModule, LanguageFieldModule>();
+        services.AddScoped<IEnrichmentFieldModule, IndustryFieldModule>();
+        services.AddScoped<IEnrichmentFieldModule, TechnologiesFieldModule>();
 
         services.AddSingleton(serviceProvider =>
         {

@@ -49,9 +49,12 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
 
         builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 
-        builder.HasGeneratedTsVectorColumn(vacancy => vacancy.SearchVector, "cs_unaccent",
-        vacancy => new { vacancy.Title, vacancy.DescriptionText })
-            .HasIndex(vacancy => vacancy.SearchVector)
+        builder.Property(vacancy => vacancy.SearchVector)
+            .HasComputedColumnSql(
+                """to_tsvector('cs_unaccent', "Title" || ' ' || "DescriptionText" || ' ' || immutable_array_to_string("Category", ' '))""",
+                stored: true);
+
+        builder.HasIndex(vacancy => vacancy.SearchVector)
             .HasMethod("GIN");
     }
 

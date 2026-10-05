@@ -66,8 +66,8 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
                 ? education.ToKebabCase()
                 : null,
             OriginalLanguage = "cs",
-            SalaryMin = (int?)offer.MesicniMzdaOd,
-            SalaryMax = (int?)offer.MesicniMzdaDo,
+            SalaryMin = offer.MesicniMzdaOd,
+            SalaryMax = offer.MesicniMzdaDo,
             Currency = VacancyCurrency.CZK.ToString(),
             SalaryUnit = offer.TypMzdy?.Id switch
             {

@@ -46,9 +46,9 @@ public class Vacancy : EntityBase, IAuditable
 
     public string[] Technologies { get; set; } = [];
 
-    public int? SalaryMin { get; set; }
+    public decimal? SalaryMin { get; set; }
 
-    public int? SalaryMax { get; set; }
+    public decimal? SalaryMax { get; set; }
 
     public string? Currency { get; set; }
 

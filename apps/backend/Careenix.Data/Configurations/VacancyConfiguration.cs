@@ -24,6 +24,8 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.Property(vacancy => vacancy.LocationRaw).HasMaxLength(300);
         builder.Property(vacancy => vacancy.Currency).HasMaxLength(3);
         builder.Property(vacancy => vacancy.SalaryUnit).HasMaxLength(10);
+        builder.Property(vacancy => vacancy.SalaryMin).HasPrecision(12, 2);
+        builder.Property(vacancy => vacancy.SalaryMax).HasPrecision(12, 2);
 
         builder.HasOne(vacancy => vacancy.Source)
             .WithMany(source => source.Vacancies)

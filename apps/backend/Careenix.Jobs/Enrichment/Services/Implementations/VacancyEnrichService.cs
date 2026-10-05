@@ -35,7 +35,8 @@ public class VacancyEnrichService(IEnumerable<IEnrichmentFieldModule> modules, C
     {
         if (vacancy.EnrichedAt is not null) return;
 
-        IEnumerable<IEnrichmentFieldModule> selectedModules = modules.Where(module => module.isApplicable(vacancy));
+        List<IEnrichmentFieldModule> selectedModules = modules.Where(module => module.isApplicable(vacancy)).ToList();
+        if (selectedModules.Count == 0) return;
         var schemaJson = BinaryData.FromString(BuildSchema(selectedModules).ToString());
 
         var options = new ChatCompletionOptions
@@ -72,12 +73,49 @@ public class VacancyEnrichService(IEnumerable<IEnrichmentFieldModule> modules, C
         options,
         ct);
 
-        var response = JsonNode.Parse(completion.Value.Content[0].Text)!.AsObject();
+        var content = completion.Value.Content.FirstOrDefault();
+
+        if (completion.Value.FinishReason != ChatFinishReason.Stop
+            || !string.IsNullOrEmpty(content?.Refusal)
+            || string.IsNullOrWhiteSpace(content?.Text))
+        {
+            logger.LogError("Enrichment returned no usable content for {SourceKey}/{ExternalId}. FinishReason: {Reason}, Refusal: {Refusal}",
+                vacancy.SourceKey, vacancy.ExternalId, completion.Value.FinishReason, content?.Refusal);
+
+            vacancy.EnrichedAt = DateTime.UtcNow;
+            return;
+        }
+
+        JsonObject response;
+
+        try
+        {
+            response = JsonNode.Parse(content.Text)!.AsObject();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unparsable enrichment response for {SourceKey}/{ExternalId}: {Raw}",
+                vacancy.SourceKey, vacancy.ExternalId, content.Text);
+
+            vacancy.EnrichedAt = DateTime.UtcNow;
+            return;
+        }
 
         foreach (var m in selectedModules)
         {
-            m.Apply(vacancy, response);
+            try
+            {
+                m.Apply(vacancy, response);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Module {Module} failed for {SourceKey}/{ExternalId}. Fragment: {Fragment}",
+                    m.Name, vacancy.SourceKey, vacancy.ExternalId, response[m.Name]?.ToJsonString());
+            }
+
         }
+        vacancy.EnrichedAt = DateTime.UtcNow;
+
         logger.LogInformation("AI raw response for {SourceKey}/{ExternalId}: {Response}", vacancy.SourceKey, vacancy.ExternalId, response.ToJsonString());
 
     }

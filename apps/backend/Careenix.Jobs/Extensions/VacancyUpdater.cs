@@ -69,6 +69,8 @@ public static class VacancyUpdater
       existing.Language = incoming.Language;
     }
 
+    existing.Education = KeepExistingWhenBlank(incoming.Education, existing.Education);
+
     if (incoming.Category.Length > 0)
     {
       existing.Category = incoming.Category;
@@ -87,11 +89,6 @@ public static class VacancyUpdater
     if (incoming.RemoteType.Length > 0)
     {
       existing.RemoteType = incoming.RemoteType;
-    }
-
-    if (incoming.Technologies.Length > 0)
-    {
-      existing.Technologies = incoming.Technologies;
     }
 
     existing.PostedAt = incoming.PostedAt ?? existing.PostedAt;

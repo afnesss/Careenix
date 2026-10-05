@@ -9,10 +9,12 @@ public class IndustryFieldModule : IEnrichmentFieldModule
 {
     public string Name => "industry";
     public string PromptFragment => """
-      Determine the industry or industries this position belongs to (e.g. "software development", "healthcare",
-      "finance", "retail", "manufacturing"). Base this on the title, description, and company context. Return
-      concise, lowercase labels. If more than one genuinely applies, return all that apply. If there isn't enough
-      information to determine this, return an empty list.
+      Classify this position into one or more of the occupation groups allowed by the schema, choosing only from
+      those exact values. Pick the most specific group that genuinely fits: when a specialised IT group applies
+      (e.g. "Frontend Developer", "DevOps / Site Reliability Engineer", "QA / Test Engineer"), prefer it over the
+      broad "Software Developers" or "Database & Network Specialists". Return more than one group only when the
+      position genuinely spans them — do not list near-synonyms as a hedge. If the text does not allow a confident
+      classification, return an empty list rather than guessing.
       """;
     public JsonNode SchemaFragment => JsonNode.Parse($$"""
     {
@@ -23,7 +25,9 @@ public class IndustryFieldModule : IEnrichmentFieldModule
         }
     }
     """)!;
-    public bool isApplicable(Vacancy vacancy) => !string.IsNullOrWhiteSpace(vacancy.DescriptionText) || vacancy.Category.Length != 0;
+    public bool isApplicable(Vacancy vacancy) =>
+        (!string.IsNullOrWhiteSpace(vacancy.DescriptionText) || vacancy.Category.Length != 0)
+        && vacancy.IndustryGroup.Length == 0;
     public void Apply(Vacancy vacancy, JsonObject response)
     {
         if (response["industry"] is not JsonArray industries) return;

@@ -23,8 +23,8 @@ public class LanguageFieldModule : IEnrichmentFieldModule
         "items": {
             "type": "object",
             "properties": {
-                "language": { "type": "string", "pattern": "^[a-z]{2}$" },
-                "level": { "type": ["string", "null"], "enum": ["a1", "a2", "b1", "b2", "c1", "c2", "native"] }
+                "language": { "type": "string"},
+                "level": { "type": ["string", "null"], "enum": ["a1", "a2", "b1", "b2", "c1", "c2", "native", null] }
             },
             "required": ["language", "level"],
             "additionalProperties": false

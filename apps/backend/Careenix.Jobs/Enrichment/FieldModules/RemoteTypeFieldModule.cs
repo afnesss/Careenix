@@ -20,6 +20,13 @@ public class RemoteTypeFieldModule : IEnrichmentFieldModule
     """)!;
     public bool isApplicable(Vacancy vacancy) =>
         vacancy.RemoteType.Length == 0 && !string.IsNullOrWhiteSpace(vacancy.DescriptionText);
-    public void Apply(Vacancy vacancy, JsonObject response) => vacancy.RemoteType = response["remote_type"]?.GetValue<string[]>() ?? [];
+    public void Apply(Vacancy vacancy, JsonObject response)
+    {
+        if (response["remote_type"] is not JsonArray types) return;
+
+        vacancy.RemoteType = [.. types
+            .Select(node => node?.GetValue<string>())
+            .Where(type => type is not null)!];
+    }
     public string? GetContext(Vacancy vacancy) => null;
 }

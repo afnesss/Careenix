@@ -21,8 +21,8 @@ public class SalaryFieldModule : IEnrichmentFieldModule
         "properties": {
             "salary_min": { "type": ["integer", "null"] },
             "salary_max": { "type": ["integer", "null"] },
-            "currency": { "type": ["string", "null"], "enum": ["EUR", "USD", "GBP", "PLN", "CZK", "CHF"] },
-            "unit": { "type": ["string", "null"], "enum": ["year", "month", "week", "day", "hour", "fortnight"] }
+            "currency": { "type": ["string", "null"], "enum": ["EUR", "USD", "GBP", "PLN", "CZK", "CHF", null] },
+            "unit": { "type": ["string", "null"], "enum": ["year", "month", "week", "day", "hour", "fortnight", null] }
         },
         "required": ["salary_min", "salary_max", "currency", "unit"],
         "additionalProperties": false

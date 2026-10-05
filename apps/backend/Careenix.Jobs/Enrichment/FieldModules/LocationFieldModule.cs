@@ -7,9 +7,13 @@ public class LocationFieldModule : IEnrichmentFieldModule
 {
     public string Name => "location";
     public string PromptFragment => """
-      Determine the city or cities and the ISO country code(s) where this position is located, if provided. If the
-      position is available in multiple cities or countries, list all of them. If cities/countries are already listed
-      as known in the context above, only report additional ones not already listed — do not repeat them.
+        Determine the city or cities and the country code(s) where this position is located. Use
+        ISO 3166-1 alpha-2 country codes (two-letter, uppercase, e.g. "CZ", "AT", "SK"). If the
+        position is available in multiple cities or countries, list all of them.
+        Values under "Raw location text" are unparsed source text — extract cities and country
+        codes from it, and from the description. Derive the country code from the city when the
+        text does not state the country (e.g. "Vienna" → "AT", "Košice" → "SK", "Brno" → "CZ").
+        Do not repeat any value listed under "Already known" — report only ones missing from it.
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {
@@ -41,7 +45,7 @@ public class LocationFieldModule : IEnrichmentFieldModule
 
         if (!string.IsNullOrWhiteSpace(vacancy.LocationRaw))
         {
-            parts.Add(vacancy.LocationRaw);
+            parts.Add($"Raw location text: {vacancy.LocationRaw}");
         }
         if (vacancy.City.Length > 0 || vacancy.CountryCode.Length > 0)
         {

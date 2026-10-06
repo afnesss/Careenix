@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Careenix.Data.ValueObjects;
 
@@ -18,7 +19,16 @@ public class DescriptionParser(HtmlParser parser)
 
     List<DescriptionBlock> blocks = [];
 
-    foreach (var node in document.Body!.Children)
+    RecursiveNodeParser(document.Body!.Children, blocks);
+
+    var plainText = string.Join('\n', blocks.SelectMany(b => b.Items ?? [b.Text!]));
+
+    return new ParsedDescription(blocks, plainText);
+  }
+
+  private void RecursiveNodeParser(IEnumerable<IElement> nodes, List<DescriptionBlock> blocks)
+  {
+    foreach (var node in nodes)
     {
       var text = node.TextContent.Replace('\u00A0', ' ').Trim();
       if (text.Length == 0)
@@ -51,10 +61,12 @@ public class DescriptionParser(HtmlParser parser)
           blocks.Add(new DescriptionBlock { Type = "list", Items = items });
 
           break;
+        default:
+          if (node.Children.Length > 0)
+            RecursiveNodeParser(node.Children, blocks);
+          break;
       }
     }
-    var plainText = string.Join('\n', blocks.SelectMany(b => b.Items ?? [b.Text!]));
 
-    return new ParsedDescription(blocks, plainText);
   }
 }

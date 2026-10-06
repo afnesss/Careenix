@@ -87,6 +87,9 @@ public static class IscoCategories
         ["it-embedded"] = "Embedded / Firmware Developer",
         ["it-hardware"] = "Hardware Engineer",
         ["it-project-management"] = "Project / Product / Portfolio Manager",
+
+        ["quality-process-improvement"] = "Quality & Process Improvement",
+        ["environmental-sustainability"] = "Environmental & Sustainability",
     };
     public static readonly string[] Names = [.. NameByCode.Values];
     public static readonly Dictionary<string, string> CodeByName =

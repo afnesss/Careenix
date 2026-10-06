@@ -18,6 +18,8 @@ public static class VacancyUpdater
       }
 
       incoming.PostedAt ??= DateTime.UtcNow;
+      var isDuplicate = await db.Vacancies.AnyAsync(v => v.DedupHash == incoming.DedupHash, ct);
+      if (isDuplicate) return null;
       db.Vacancies.Add(incoming);
       return true;
     }

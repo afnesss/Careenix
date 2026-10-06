@@ -74,7 +74,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       SourceKey = VacancySources.StartupJobs.Key,
       ExternalId = offer.Id.ToString(),
       ExternalUrl = offer.Url,
-      Title = offer.Title,
+      Title = GenderMarkerRemover.Remove(offer.Title),
       DescriptionBlocks = parsed.Blocks,
       DescriptionText = parsed.PlainText,
       City = string.IsNullOrWhiteSpace(location?.City) ? [] : [location.City],

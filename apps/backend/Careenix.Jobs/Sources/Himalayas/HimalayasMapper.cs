@@ -80,7 +80,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             SourceKey = VacancySources.Himalayas.Key,
             ExternalId = offer.Guid,
             ExternalUrl = offer.Guid, // guid and applicatio link were the same
-            Title = offer.Title,
+            Title = GenderMarkerRemover.Remove(offer.Title),
             DescriptionBlocks = parsed.Blocks,
             DescriptionText = parsed.PlainText,
             Company = offer.CompanyName,

@@ -55,7 +55,7 @@ public class JobspinMapper(DescriptionParser parser, ILogger<JobspinMapper> logg
       SourceKey = VacancySources.Jobspin.Key,
       ExternalId = offer.Guid,
       ExternalUrl = offer.Link,
-      Title = offer.Title,
+      Title = GenderMarkerRemover.Remove(offer.Title),
       DescriptionBlocks = parsed.Blocks,
       DescriptionText = parsed.PlainText,
       City = city is null ? [] : [city],

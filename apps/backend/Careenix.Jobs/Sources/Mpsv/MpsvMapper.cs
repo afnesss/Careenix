@@ -39,7 +39,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             SourceKey = VacancySources.Mpsv.Key,
             ExternalId = offer.ReferencniCislo,
             ExternalUrl = BuildExternalUrl(offer),
-            Title = offer.PozadovanaProfese?.Cs ?? string.Empty,
+            Title = GenderMarkerRemover.Remove(offer.PozadovanaProfese?.Cs),
             DescriptionBlocks = descriptionBlocks,
             DescriptionText = descriptionText,
             Company = offer.Zamestnavatel?.Nazev,

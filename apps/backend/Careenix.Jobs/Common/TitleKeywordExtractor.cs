@@ -17,6 +17,7 @@ public static class TitleKeywordExtractor
         ["Middle"] = VacancySeniority.Middle,
         ["Mid"] = VacancySeniority.Middle,
         ["Senior"] = VacancySeniority.Senior,
+        ["Team Lead"] = VacancySeniority.Lead,
         ["Head of"] = VacancySeniority.Head
     };
 
@@ -50,7 +51,6 @@ public static class TitleKeywordExtractor
     {
         return Extract(Seniority, title);
     }
-
     public static string[] ApplyEmploymentType(string title, string[] existing) => Merge(existing, ExtractEmploymentType(title));
     public static string[] ApplySeniority(string title, string[] existing) => Merge(existing, ExtractSeniority(title));
 

@@ -67,7 +67,7 @@ public class CoolJobsMapper(LanguageDetector languageDetector)
             SourceKey = VacancySources.CoolJobs.Key,
             ExternalId = offer.Id ?? string.Empty,
             ExternalUrl = offer.ExternalUrl ?? string.Empty,
-            Title = offer.Title ?? string.Empty,
+            Title = GenderMarkerRemover.Remove(offer.Title),
 
             DedupHash = DedupHasher.Build(null, offer.Title, offer.Location),
 

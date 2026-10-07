@@ -18,6 +18,7 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.Property(vacancy => vacancy.DedupHash).HasMaxLength(64);
         builder.Property(vacancy => vacancy.Title).HasMaxLength(300);
         builder.Property(vacancy => vacancy.Company).HasMaxLength(200);
+        builder.Property(vacancy => vacancy.CompanyExternalId).HasMaxLength(200);
         builder.Property(vacancy => vacancy.CompanyWebsiteUrl).HasMaxLength(500);
         builder.Property(vacancy => vacancy.CompanyLogoUrl).HasMaxLength(500);
         builder.Property(vacancy => vacancy.Category).HasMaxLength(100);

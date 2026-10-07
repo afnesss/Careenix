@@ -1,6 +1,7 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Extensions;
 using Microsoft.Extensions.Logging;
 using System.Runtime.CompilerServices;
 
@@ -27,9 +28,10 @@ public class StartupjobsScraper(
 
     try
     {
+      var runStartedAt = DateTime.UtcNow;
       string[] codes = ["cz", "sk", "de", "pl", "at"];
 
-      return await CountryLoopScraper.RunAsync(
+      var result = await CountryLoopScraper.RunAsync(
           codes,
           GetFeedPages,
           _mapper.Map,
@@ -38,6 +40,10 @@ public class StartupjobsScraper(
           SourceKey,
           "startup.jobs",
           ct);
+
+      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, DateTime.UtcNow.AddDays(-13), ct);
+
+      return result;
     }
     finally
     {

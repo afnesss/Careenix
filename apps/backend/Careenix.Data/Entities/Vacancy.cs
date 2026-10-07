@@ -20,6 +20,8 @@ public class Vacancy : EntityBase, IAuditable
 
     public string? Company { get; set; }
 
+    public string? CompanyExternalId { get; set; }
+
     public string? CompanyWebsiteUrl { get; set; }
 
     public string? CompanyLogoUrl { get; set; }

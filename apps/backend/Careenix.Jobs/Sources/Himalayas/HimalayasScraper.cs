@@ -1,6 +1,7 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.Himalayas;
@@ -27,8 +28,9 @@ public class HimalayasScraper(
     try
     {
       string[] countries = ["Czechia"];
+      var runStartedAt = DateTime.UtcNow;
 
-      return await CountryLoopScraper.RunAsync(
+      var result = await CountryLoopScraper.RunAsync(
           countries,
           (country, token) => _client.GetFeedAsync(token, country),
           _mapper.Map,
@@ -37,6 +39,10 @@ public class HimalayasScraper(
           SourceKey,
           "Himalayas",
           ct);
+
+      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, ct);
+
+      return result;
     }
     finally
     {

@@ -82,6 +82,7 @@ public class StartupjobsMapper(DescriptionParser parser, ILogger<StartupjobsMapp
       LocationRaw = location is null ? null : string.IsNullOrWhiteSpace(location.City)
           ? $"{location.Country}" : $"{location.City}, {location.Country}",
       Company = offer.Company?.Name,
+      CompanyExternalId = offer.Company?.Slug,
       CompanyLogoUrl = offer.Company?.LogoUrl,
       CompanyWebsiteUrl = offer.Company?.WebsiteUrl,
       DedupHash = DedupHasher.Build(offer.Company?.Slug, offer.Title, location?.City),

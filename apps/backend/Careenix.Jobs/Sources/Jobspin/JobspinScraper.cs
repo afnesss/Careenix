@@ -27,6 +27,7 @@ public class JobspinScraper(
     }
 
     int seen = 0, added = 0, updated = 0;
+    var runStartedAt = DateTime.UtcNow;
 
     try
     {
@@ -49,6 +50,8 @@ public class JobspinScraper(
       }
 
       await _db.SaveChangesAsync(ct);
+
+      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, ct);
 
       await _db.UpdateStatsAsync(SourceKey, seen, error: null, ct);
 

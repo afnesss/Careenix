@@ -43,6 +43,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
             DescriptionBlocks = descriptionBlocks,
             DescriptionText = descriptionText,
             Company = offer.Zamestnavatel?.Nazev,
+            CompanyExternalId = offer.Zamestnavatel?.Ico,
             DedupHash = DedupHasher.Build(
                 offer.Zamestnavatel?.Ico ?? offer.Zamestnavatel?.Nazev,
                 offer.PozadovanaProfese?.Cs,

@@ -99,5 +99,23 @@ public static class VacancyUpdater
     existing.UpdatedAt = DateTime.UtcNow;
   }
 
-  private static string? KeepExistingWhenBlank(string? incoming, string? existing) => string.IsNullOrWhiteSpace(incoming) ? existing : incoming;
+  private static string? KeepExistingWhenBlank(string? incoming, string? existing) =>
+    string.IsNullOrWhiteSpace(incoming) ? existing : incoming;
+
+  public static Task<int> DeactivateUnseenAsync(
+      this CareenixDbContext db,
+      string sourceKey,
+      DateTime runStartedAt,
+      DateTime? postedAfter,
+      CancellationToken ct)
+  {
+    var query = db.Vacancies.Where(v => v.SourceKey == sourceKey && v.IsActive && (v.UpdatedAt ?? v.CreatedAt) < runStartedAt);
+
+    //for startup-jobs, it has new vacancies for 14 last days, if the vacancy is new (less then 14 days old) and wasnt found - deactivate
+    if (postedAfter is { } cutoff)
+    {
+      query = query.Where(v => v.PostedAt > cutoff);
+    }
+    return query.ExecuteUpdateAsync(setters => setters.SetProperty(v => v.IsActive, false), ct);
+  }
 }

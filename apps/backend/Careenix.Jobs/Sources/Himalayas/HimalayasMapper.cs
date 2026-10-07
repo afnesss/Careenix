@@ -84,6 +84,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             DescriptionBlocks = parsed.Blocks,
             DescriptionText = parsed.PlainText,
             Company = offer.CompanyName,
+            CompanyExternalId = offer.CompanySlug,
             CompanyLogoUrl = offer.CompanyLogo,
             DedupHash = DedupHasher.Build(offer.CompanySlug, offer.Title, "Global"),
             Category = [.. offer.ParentCategories.Select(c => c.Replace('-', ' ')

@@ -160,6 +160,10 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("CompanyExternalId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("CompanyLogoUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -245,11 +249,13 @@ namespace Careenix.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<int?>("SalaryMax")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("SalaryMax")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
-                    b.Property<int?>("SalaryMin")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("SalaryMin")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<string>("SalaryUnit")
                         .HasMaxLength(10)

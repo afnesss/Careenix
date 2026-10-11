@@ -40,6 +40,7 @@ string[] sources =
       VacancySources.StartupJobs.Key,
       VacancySources.CoolJobs.Key,
       VacancySources.Himalayas.Key,
+      VacancySources.StartupJobsCz.Key,
 };
 
 foreach (var source in sources)

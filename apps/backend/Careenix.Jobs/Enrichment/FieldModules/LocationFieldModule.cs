@@ -13,7 +13,11 @@ public class LocationFieldModule : IEnrichmentFieldModule
         Values under "Raw location text" are unparsed source text — extract cities and country
         codes from it, and from the description. Derive the country code from the city when the
         text does not state the country (e.g. "Vienna" → "AT", "Košice" → "SK", "Brno" → "CZ").
+        Write city names in English when an established English name exists (e.g. "Praha" →
+        "Prague", "Wien" → "Vienna", "Warszawa" → "Warsaw"); otherwise keep the local name.
         Do not repeat any value listed under "Already known" — report only ones missing from it.
+        A city already listed there under its local name counts as known — do not add its
+        English form.
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {
@@ -29,6 +33,7 @@ public class LocationFieldModule : IEnrichmentFieldModule
     public bool isApplicable(Vacancy vacancy) =>
     (!string.IsNullOrWhiteSpace(vacancy.LocationRaw) || !string.IsNullOrWhiteSpace(vacancy.DescriptionText))
       && (vacancy.City.Length == 0 || vacancy.CountryCode.Length == 0);
+
     public void Apply(Vacancy vacancy, JsonObject response)
     {
         if (response["location"] is not JsonObject location) return;

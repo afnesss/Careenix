@@ -4,6 +4,14 @@ public static class VacancySources
 {
     public const int SaveBatchSize = 50;
 
+    public static class StartupJobsCz
+    {
+        public const string Key = "startupjobscz";
+        public const string Name = "StartupJobs.cz";
+        public const string BaseUrl = "https://www.startupjobs.cz";
+        public const string FeedPath = "https://upwolf.com/feed/051f1c89ca85484420e0ba97f24ee4b5.json";
+        public const string LogoUrl = "/sources/startupjobscz.png";
+    }
     public static class Jobspin
     {
         public const string Key = "jobspin";

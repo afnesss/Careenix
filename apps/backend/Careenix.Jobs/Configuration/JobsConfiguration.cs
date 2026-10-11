@@ -3,6 +3,7 @@ using Careenix.Jobs.Html;
 using Careenix.Jobs.Sources.CoolJobs;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Sources.Startupjobs;
+using Careenix.Jobs.Sources.StartupJobsCz;
 using AngleSharp.Html.Parser;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,7 @@ public static class JobsConfiguration
     services.AddSingleton<StartupjobsMapper>();
     services.AddSingleton<CoolJobsMapper>();
     services.AddSingleton<HimalayasMapper>();
+    services.AddSingleton<StartupJobsCzMapper>();
 
     services.AddSingleton<DescriptionParser>();
     services.AddSingleton<HtmlParser>();// just for testing cooljobs reader

@@ -7,6 +7,7 @@ using Careenix.Jobs.Sources.Himalayas;
 using Careenix.Jobs.Sources.Jobspin;
 using Careenix.Jobs.Sources.Mpsv;
 using Careenix.Jobs.Sources.Startupjobs;
+using Careenix.Jobs.Sources.StartupJobsCz;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -48,6 +49,8 @@ public static class SourceClientsConfiguration
         });
 
         services.AddSourceClient<CoolJobsClient>(VacancySources.CoolJobs.BaseUrl, null);
+
+        services.AddSourceClient<StartupJobsCzClient>(VacancySources.StartupJobsCz.BaseUrl, (_, client) => client.Timeout = TimeSpan.FromSeconds(30));
 
         return services;
     }

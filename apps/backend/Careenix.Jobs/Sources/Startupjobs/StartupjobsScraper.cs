@@ -32,7 +32,7 @@ public class StartupjobsScraper(
     {
       var runStartedAt = DateTime.UtcNow;
 
-      var result = await CountryLoopScraper.RunAsync(
+      var result = await FeedScraper.RunAsync(
           VacancySources.StartupJobs.AllowedCountries.ToArray(),
           GetFeedPages,
           _mapper.Map,

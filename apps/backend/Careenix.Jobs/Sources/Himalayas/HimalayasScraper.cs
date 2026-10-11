@@ -30,7 +30,7 @@ public class HimalayasScraper(
       string[] countries = ["Czechia"];
       var runStartedAt = DateTime.UtcNow;
 
-      var result = await CountryLoopScraper.RunAsync(
+      var result = await FeedScraper.RunAsync(
           countries,
           (country, token) => _client.GetFeedAsync(token, country),
           _mapper.Map,

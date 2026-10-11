@@ -36,9 +36,8 @@ public class MpsvScraper(
 
       var mapper = new MpsvMapper(_codelists, lastRunAt);
 
-      return await CountryLoopScraper.RunAsync(
-          ["cz"],
-          (code, token) => _client.GetFeedAsync(token),
+      return await FeedScraper.RunAsync(
+          token => _client.GetFeedAsync(token),
           mapper.Map,
           _db,
           _logger,

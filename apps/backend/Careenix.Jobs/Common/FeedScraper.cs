@@ -6,8 +6,20 @@ using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Common;
 
-public static class CountryLoopScraper
+public static class FeedScraper
 {
+  private const string AllLabel = "all";
+
+  public static Task<ScrapeResult> RunAsync<TOffer>(
+      Func<CancellationToken, IAsyncEnumerable<TOffer[]>> getFeed,
+      Func<TOffer, Vacancy?> map,
+      CareenixDbContext db,
+      ILogger logger,
+      string sourceKey,
+      string sourceName,
+      CancellationToken ct) =>
+    RunAsync([AllLabel], (_, token) => getFeed(token), map, db, logger, sourceKey, sourceName, ct);
+
   public static async Task<ScrapeResult> RunAsync<TOffer>(
       string[] codes,
       Func<string, CancellationToken, IAsyncEnumerable<TOffer[]>> getFeed,

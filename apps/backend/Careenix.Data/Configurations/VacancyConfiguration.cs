@@ -22,7 +22,7 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.Property(vacancy => vacancy.CompanyWebsiteUrl).HasMaxLength(500);
         builder.Property(vacancy => vacancy.CompanyLogoUrl).HasMaxLength(500);
         builder.Property(vacancy => vacancy.Category).HasMaxLength(100);
-        builder.Property(vacancy => vacancy.LocationRaw).HasMaxLength(300);
+        builder.Property(vacancy => vacancy.LocationRaw).HasMaxLength(1000);
         builder.Property(vacancy => vacancy.Currency).HasMaxLength(3);
         builder.Property(vacancy => vacancy.SalaryUnit).HasMaxLength(10);
         builder.Property(vacancy => vacancy.SalaryMin).HasPrecision(12, 2);

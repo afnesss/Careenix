@@ -6,8 +6,12 @@ namespace Careenix.Jobs.Extensions;
 
 public static class VacancyUpdater
 {
+  private const int LocationRawMaxLength = 1000;
+
   public static async Task<bool?> UpsertAsync(this CareenixDbContext db, Vacancy incoming, CancellationToken ct)
   {
+    incoming.LocationRaw = Truncate(incoming.LocationRaw, LocationRawMaxLength);
+
     Vacancy? existing = await db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
 
     if (existing is null)
@@ -101,6 +105,9 @@ public static class VacancyUpdater
 
   private static string? KeepExistingWhenBlank(string? incoming, string? existing) =>
     string.IsNullOrWhiteSpace(incoming) ? existing : incoming;
+
+  private static string? Truncate(string? value, int maxLength) =>
+    value is null || value.Length <= maxLength ? value : value[..maxLength];
 
   public static Task<int> DeactivateUnseenAsync(
       this CareenixDbContext db,

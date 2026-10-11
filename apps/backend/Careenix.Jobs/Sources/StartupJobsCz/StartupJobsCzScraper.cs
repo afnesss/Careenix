@@ -3,7 +3,6 @@ using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Extensions;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.StartupJobsCz;
@@ -31,14 +30,9 @@ public class StartupJobsCzScraper(
         {
             var runStartedAt = DateTime.UtcNow;
 
-            var lastRunAt = await _db.VacancySources
-                .Where(s => s.Key == SourceKey)
-                .Select(s => s.LastRunAt)
-                .FirstOrDefaultAsync(ct);
-
             var result = await FeedScraper.RunAsync(
                 GetFeedPages,
-                offer => _mapper.Map(offer, lastRunAt),
+                _mapper.Map,
                 _db,
                 _logger,
                 SourceKey,

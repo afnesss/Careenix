@@ -235,8 +235,8 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("jsonb");
 
                     b.Property<string>("LocationRaw")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<string>("OriginalLanguage")
                         .IsRequired()

@@ -9,6 +9,7 @@ namespace Careenix.Jobs.Sources.Mpsv;
 public class MpsvScraper(
     MpsvClient _client,
     MpsvCodelistProvider _codelists,
+    MpsvMapper _mapper,
     CareenixDbContext _db,
     ILogger<MpsvScraper> _logger
 ) : IVacancyScraper
@@ -34,11 +35,9 @@ public class MpsvScraper(
 
       await _codelists.PreloadAsync(ct);
 
-      var mapper = new MpsvMapper(_codelists, lastRunAt);
-
       return await FeedScraper.RunAsync(
           token => _client.GetFeedAsync(token),
-          mapper.Map,
+          offer => _mapper.Map(offer, lastRunAt),
           _db,
           _logger,
           SourceKey,

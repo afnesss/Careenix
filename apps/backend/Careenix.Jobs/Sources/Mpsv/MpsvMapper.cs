@@ -8,9 +8,9 @@ using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Mpsv;
 
-public class MpsvMapper(MpsvCodelistProvider codelists, DateTime? lastRunAt)
+public class MpsvMapper(MpsvCodelistProvider codelists)
 {
-    public Vacancy? Map(MpsvOffer offer)
+    public Vacancy? Map(MpsvOffer offer, DateTime? lastRunAt)
     {
         if (string.IsNullOrWhiteSpace(offer.ReferencniCislo)
         || lastRunAt is not null && offer.DatumZmeny <= lastRunAt)

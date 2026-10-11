@@ -8,6 +8,7 @@ using AngleSharp.Html.Parser;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Careenix.Jobs.Sources.Himalayas;
+using Careenix.Jobs.Sources.Mpsv;
 using LanguageDetection;
 
 namespace Careenix.Jobs.Configuration;
@@ -23,6 +24,7 @@ public static class JobsConfiguration
     services.AddSingleton<CoolJobsMapper>();
     services.AddSingleton<HimalayasMapper>();
     services.AddSingleton<StartupJobsCzMapper>();
+    services.AddSingleton<MpsvMapper>();
 
     services.AddSingleton<DescriptionParser>();
     services.AddSingleton<HtmlParser>();// just for testing cooljobs reader

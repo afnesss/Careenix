@@ -43,8 +43,13 @@ public class StartupJobsCzMapper(DescriptionParser parser, ILogger<StartupJobsCz
         return parts.Length == 1 ? (country, null) : (country, CleanCity(parts[^2]));
     }
 
-    public Vacancy Map(StartupJobsCzOffer offer)
+    public Vacancy? Map(StartupJobsCzOffer offer, DateTime? lastRunAt)
     {
+        if (lastRunAt is not null && offer.UpdatedAt <= lastRunAt)
+        {
+            return null;
+        }
+
         var parsed = parser.Parse(offer.DescriptionHtml);
 
         List<string> cities = [];

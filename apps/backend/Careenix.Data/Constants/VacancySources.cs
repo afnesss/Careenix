@@ -18,8 +18,13 @@ public static class VacancySources
         public const string Key = "startup-jobs";
         public const string Name = "Startup.Jobs";
         public const string BaseUrl = "https://startup.jobs";
-        public const string ApiUrl = "https://api.startup.jobs/v1/jobs";
+        public const string ApiBaseUrl = "https://api.startup.jobs";
+        public const string ApiUrl = ApiBaseUrl + "/v1/jobs";
+        public static string CompanyJobsUrl(string slug) =>
+            $"{ApiBaseUrl}/v1/companies/{Uri.EscapeDataString(slug)}/jobs";
         public const string LogoUrl = "/sources/startup-jobs.svg";
+        public static readonly HashSet<string> AllowedCountries =
+            new(["cz", "sk", "de", "pl", "at"], StringComparer.OrdinalIgnoreCase); //it has OrdinalIgnoreCase and is fater in getting a code
     }
 
     public static class CoolJobs

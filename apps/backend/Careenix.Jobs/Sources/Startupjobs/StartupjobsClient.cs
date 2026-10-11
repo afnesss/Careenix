@@ -13,7 +13,10 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
   {
     PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
   };
-  public async Task<StartupjobsOffer[]> GetFeedAsync(CancellationToken ct, string? CountryCode)
+  public Task<StartupjobsOffer[]> GetCompanyJobsAsync(string slug, CancellationToken ct) =>
+    GetFeedAsync(VacancySources.StartupJobs.CompanyJobsUrl(slug), null, ct);
+
+  public async Task<StartupjobsOffer[]> GetFeedAsync(string apiUrl, string? countryCode, CancellationToken ct)
   {
     var offers = new List<StartupjobsOffer>();
     bool hasMore = true;
@@ -21,12 +24,11 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
 
     while (hasMore)
     {
-      var apiUrl = VacancySources.StartupJobs.ApiUrl;
 
-      if (CountryCode is not null && CountryCode.Length == 2)
+      if (countryCode is not null && countryCode.Length == 2)
       {
         apiUrl = apiUrl.Contains("?") ? apiUrl + "&" : apiUrl + "?";
-        apiUrl += $"country={CountryCode}";
+        apiUrl += $"country={countryCode}";
       }
       if (nextCursor.HasValue)
       {
@@ -42,7 +44,7 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
 
       logger.LogInformation(
           "{Country}: page {Count} offers, total={Total}, hasMore={HasMore}, cursor={Cursor}",
-          CountryCode ?? "all", response.Data.Length, response.TotalCount,
+          countryCode ?? "all", response.Data.Length, response.TotalCount,
           response.HasMore, response.NextCursor);
 
       hasMore = response.HasMore && response.NextCursor.HasValue;
@@ -53,7 +55,7 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
     }
 
     logger.LogInformation("{Country}: finished, {Total} offers collected",
-        CountryCode ?? "all", offers.Count);
+        countryCode ?? "all", offers.Count);
 
     return offers.ToArray();
   }

@@ -16,6 +16,8 @@ public class StartupjobsScraper(
 {
   private static readonly SemaphoreSlim Gate = new(1, 1);
 
+  public const int FeedWindowDays = 13;
+
   public string SourceKey => VacancySources.StartupJobs.Key;
 
   public async Task<ScrapeResult> RunAsync(CancellationToken ct)
@@ -29,10 +31,9 @@ public class StartupjobsScraper(
     try
     {
       var runStartedAt = DateTime.UtcNow;
-      string[] codes = ["cz", "sk", "de", "pl", "at"];
 
       var result = await CountryLoopScraper.RunAsync(
-          codes,
+          VacancySources.StartupJobs.AllowedCountries.ToArray(),
           GetFeedPages,
           _mapper.Map,
           _db,
@@ -41,7 +42,7 @@ public class StartupjobsScraper(
           "startup.jobs",
           ct);
 
-      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, DateTime.UtcNow.AddDays(-13), ct);
+      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, DateTime.UtcNow.AddDays(-FeedWindowDays), ct);
 
       return result;
     }
@@ -53,6 +54,6 @@ public class StartupjobsScraper(
 
   private async IAsyncEnumerable<StartupjobsOffer[]> GetFeedPages(string code, [EnumeratorCancellation] CancellationToken ct)
   {
-    yield return await _client.GetFeedAsync(ct, code);
+    yield return await _client.GetFeedAsync(VacancySources.StartupJobs.ApiUrl, code, ct);
   }
 }

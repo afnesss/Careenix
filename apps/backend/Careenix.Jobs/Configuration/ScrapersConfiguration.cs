@@ -19,6 +19,8 @@ public static class ScrapersConfiguration
         services.AddScoped<IVacancyScraper, HimalayasScraper>();
         services.AddScoped<IVacancyScraper, MpsvScraper>();
 
+        services.AddScoped<StartupjobsVerifyRunner>();
+
         return services;
     }
 }

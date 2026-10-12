@@ -1,0 +1,22 @@
+using Careenix.Data.Entities.Base;
+
+namespace Careenix.Data.Entities;
+
+public class UserPreferences : EntityBase, IAuditable
+{
+    public string UserId { get; set; } = default!;
+    public virtual AppUser User { get; set; } = default!;
+
+    public string[] CountryCode { get; set; } = [];
+    public string[] City { get; set; } = [];
+    public string[] Seniority { get; set; } = [];
+    public string[] EmploymentType { get; set; } = [];
+    public string[] RemoteType { get; set; } = [];
+    public string[] Technologies { get; set; } = [];
+    public string[] IndustryGroup { get; set; } = [];
+    public decimal? SalaryMin { get; set; }
+
+    public string[] ExcludedSources { get; set; } = [];
+
+    public DateTime? UpdatedAt { get; set; }
+}

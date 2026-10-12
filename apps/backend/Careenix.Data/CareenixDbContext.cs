@@ -14,6 +14,7 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   public DbSet<RefreshToken> RefreshTokens { get; set; }
   public DbSet<VacancySource> VacancySources { get; set; }
   public DbSet<Vacancy> Vacancies { get; set; }
+  public DbSet<UserPreferences> UserPreferences { get; set; }
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);

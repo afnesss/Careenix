@@ -15,7 +15,7 @@ public static class VacancySources
     public static class Jobspin
     {
         public const string Key = "jobspin";
-        public const string Name = "Jobspin.cz";
+        public const string Name = "Jobspin";
         public const string BaseUrl = "https://www.jobspin.cz";
         public const string FeedPath = "/?feed=job_feed&posts_per_page=1000";
         public const string LogoUrl = "/sources/jobspin.png";

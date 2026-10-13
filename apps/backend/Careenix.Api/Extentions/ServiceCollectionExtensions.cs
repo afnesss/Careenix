@@ -2,6 +2,7 @@ using System.Text;
 using Careenix.Api.Constants;
 using Careenix.Business.Options;
 using Careenix.Business.Services;
+using Careenix.Business.Services.Implementations;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
@@ -122,6 +123,13 @@ public static class ServiceCollectionExtensions
     services.AddScoped<IAccountAccessService, AccountAccessService>();
     services.AddScoped<IAuthService, AuthService>();
     services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+
+    return services;
+  }
+
+  public static IServiceCollection AddCareenixPreferencesServices(this IServiceCollection services)
+  {
+    services.AddScoped<IUserPreferencesService, UserPreferencesService>();
 
     return services;
   }

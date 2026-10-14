@@ -10,8 +10,10 @@ public class EmploymentTypeFieldModule : IEnrichmentFieldModule
       Determine the employment type(s) for this position — full-time, part-time, contract, internship, freelance,
       temporary, or volunteer. Base this on statements in the title or description — the exact word (e.g. "full-time")
       doesn't have to be present; infer it from other clues too, such as a stated weekly hour count (e.g. "20 hours
-      per week" implies part-time). If more than one type genuinely applies, return all that apply. If there isn't
-      enough information to determine this, return an empty list.
+      per week" implies part-time). If more than one type genuinely applies, return all that apply.
+
+      A standard permanent full-time position is the norm and is usually left unstated, so if nothing in the text
+      points to a reduced, temporary, or agreement-based arrangement, return "full-time".
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {

@@ -160,6 +160,14 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.PrimitiveCollection<string[]>("DesiredRoles")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -446,7 +454,7 @@ namespace Careenix.Data.Migrations
                             IsEnabled = true,
                             Key = "jobspin",
                             LogoUrl = "/sources/jobspin.png",
-                            Name = "Jobspin.cz",
+                            Name = "Jobspin",
                             Type = 0
                         },
                         new
@@ -475,7 +483,7 @@ namespace Careenix.Data.Migrations
                             BaseUrl = "https://himalayas.app",
                             IsEnabled = true,
                             Key = "himalayas",
-                            LogoUrl = "/sources/himalayas.svg",
+                            LogoUrl = "/sources/himalayas.png",
                             Name = "Himalayas",
                             Type = 0
                         },

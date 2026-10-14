@@ -7,6 +7,8 @@ public class UserPreferences : EntityBase, IAuditable
     public string UserId { get; set; } = default!;
     public virtual AppUser User { get; set; } = default!;
 
+    public string[] DesiredRoles { get; set; } = [];
+
     public string[] CountryCode { get; set; } = [];
     public string[] City { get; set; } = [];
     public string[] Seniority { get; set; } = [];
@@ -15,6 +17,7 @@ public class UserPreferences : EntityBase, IAuditable
     public string[] Technologies { get; set; } = [];
     public string[] IndustryGroup { get; set; } = [];
     public decimal? SalaryMin { get; set; }
+    public string? Currency { get; set; }
 
     public string[] ExcludedSources { get; set; } = [];
 

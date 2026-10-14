@@ -4,6 +4,7 @@ namespace Careenix.Business.Models;
 
 public sealed class Preferences
 {
+    public string[] DesiredRoles { get; init; } = [];
     public string[] CountryCode { get; init; } = [];
     public string[] City { get; init; } = [];
     public string[] Seniority { get; init; } = [];
@@ -13,5 +14,8 @@ public sealed class Preferences
     public string[] IndustryGroup { get; init; } = [];
     [Range(0, double.MaxValue)]
     public decimal? SalaryMin { get; init; }
+
+    [MaxLength(3)]
+    public string? Currency { get; init; }
     public string[] ExcludedSources { get; init; } = [];
 }

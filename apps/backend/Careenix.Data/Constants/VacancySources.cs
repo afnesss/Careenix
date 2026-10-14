@@ -50,7 +50,7 @@ public static class VacancySources
         public const string Name = "Himalayas";
         public const string BaseUrl = "https://himalayas.app";
         public const string ApiUrl = "/jobs/api/search";
-        public const string LogoUrl = "/sources/himalayas.svg";
+        public const string LogoUrl = "/sources/himalayas.png";
     }
 
     public static class Mpsv

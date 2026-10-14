@@ -35,6 +35,7 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
 
     private static Preferences ToModel(UserPreferences entity) => new()
     {
+        DesiredRoles = entity.DesiredRoles,
         CountryCode = entity.CountryCode,
         City = entity.City,
         Seniority = entity.Seniority,
@@ -43,11 +44,13 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
         Technologies = entity.Technologies,
         IndustryGroup = entity.IndustryGroup,
         SalaryMin = entity.SalaryMin,
+        Currency = entity.Currency,
         ExcludedSources = entity.ExcludedSources
     };
 
     private static void ApplyTo(UserPreferences entity, Preferences model)
     {
+        entity.DesiredRoles = model.DesiredRoles;
         entity.CountryCode = model.CountryCode;
         entity.City = model.City;
         entity.Seniority = model.Seniority;
@@ -56,6 +59,7 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
         entity.Technologies = model.Technologies;
         entity.IndustryGroup = model.IndustryGroup;
         entity.SalaryMin = model.SalaryMin;
+        entity.Currency = model.Currency;
         entity.ExcludedSources = model.ExcludedSources;
     }
 }

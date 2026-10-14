@@ -41,7 +41,7 @@ public static class VacancySources
         public const string Name = "CoolJobs";
         public const string BaseUrl = "https://www.cooljobs.eu/cz/";
         public const string ApiUrl = "hledat-pozici/1096.html";
-        public const string LogoUrl = "/sources/cooljobs.svg";
+        public const string LogoUrl = "/sources/cooljobs.png";
     }
 
     public static class Himalayas

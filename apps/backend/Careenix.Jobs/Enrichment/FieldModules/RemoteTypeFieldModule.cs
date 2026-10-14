@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using Careenix.Data.Entities;
+using Careenix.Jobs.Enums;
+using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Enrichment.FieldModules;
 
@@ -25,9 +27,13 @@ public class RemoteTypeFieldModule : IEnrichmentFieldModule
     {
         if (response["remote_type"] is not JsonArray types) return;
 
-        vacancy.RemoteType = [.. types
+        string[] remoteTypes = [.. types
             .Select(node => node?.GetValue<string>())
             .Where(type => type is not null)!];
+
+        vacancy.RemoteType = remoteTypes.Length > 0
+            ? remoteTypes
+            : [VacancyRemoteType.OnSite.ToKebabCase()];
     }
     public string? GetContext(Vacancy vacancy) => null;
 }

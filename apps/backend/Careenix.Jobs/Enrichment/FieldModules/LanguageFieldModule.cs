@@ -8,14 +8,23 @@ public class LanguageFieldModule : IEnrichmentFieldModule
 {
     public string Name => "language";
     public string PromptFragment => """
-      Determine the language(s) required for this position. For each, report the language as its ISO 639-1
-      two-letter code (e.g. "en", "cs", "de"), and its required proficiency level using the CEFR scale (a1-c2), or
-      "native" if a native/mother-tongue speaker is required. Only use "c2" or "native" when the text explicitly
-      states it — do not infer them from general praise like "fluent", "excellent", or "advanced". 
-      For such vague descriptions without an exact level, choose the closest
-      of b2 or c1 based on how demanding the context is (e.g. daily client-facing communication leans c1, general
-      working proficiency leans b2). If the level truly cannot be determined even approximately, leave it null for
-      that language.
+        Determine the language(s) required for this position. For each, report the ISO 639-1 code (e.g. "en", "cs",
+        "de") and the required CEFR level (a1-c2), or "native" for a native/mother-tongue requirement.
+
+        Report a level only when the posting gives real evidence for it. If you are not confident which level is
+        meant, return null. Null is the correct answer here, not a failure. Never guess a level from the absence
+        of information, and never infer it from the language the posting itself is written in.
+
+        When the text does give evidence:
+        - basic, passive, reading docs only -> a2
+        - intermediate, conversational -> b1
+        - communicative, good, working knowledge, fluent, excellent, everyday team/client communication -> b2
+        - c1 only if explicitly "advanced/C1" AND the role centres on the language (writing, translation,
+            negotiations, sales, support in that language)
+        - c2/native only if explicitly stated
+
+        A language listed with no qualifier gets level null. Still report the language itself — null means
+        "required, level unknown", not "not required".
       """;
     public JsonNode SchemaFragment => JsonNode.Parse("""
     {

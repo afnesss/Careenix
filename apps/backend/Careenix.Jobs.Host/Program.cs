@@ -14,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddSingleton<EnrichmentFieldCatalog>();
+
 builder.Services.AddHangfire(configuration => configuration
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
     .UseSimpleAssemblyNameTypeSerializer()
@@ -33,6 +35,15 @@ if (app.Environment.IsDevelopment())
 
 using var scope = app.Services.CreateScope();
 var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+
+var db = scope.ServiceProvider.GetRequiredService<CareenixDbContext>();
+var catalog = scope.ServiceProvider.GetRequiredService<EnrichmentFieldCatalog>();
+
+catalog.Load(await db.EnrichmentFields.AsNoTracking().ToListAsync());
+
+foreach (var module in scope.ServiceProvider.GetServices<IEnrichmentFieldModule>())
+    catalog.Get(module.Name); // if some field module is not registered it will throw an error now
+
 string[] sources =
 {
       VacancySources.Mpsv.Key,

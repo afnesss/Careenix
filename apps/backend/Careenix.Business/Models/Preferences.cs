@@ -12,10 +12,13 @@ public sealed class Preferences
     public string[] RemoteType { get; init; } = [];
     public string[] Technologies { get; init; } = [];
     public string[] IndustryGroup { get; init; } = [];
+
     [Range(0, double.MaxValue)]
     public decimal? SalaryMin { get; init; }
 
     [MaxLength(3)]
+    [AllowedValues("CZK", "USD", "EUR")]
     public string? Currency { get; init; }
+
     public string[] ExcludedSources { get; init; } = [];
 }

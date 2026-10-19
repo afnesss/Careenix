@@ -34,12 +34,14 @@ public class CoolJobsDescriptionParser(ILogger<CoolJobsDescriptionParser> logger
             foreach (var strong in p.QuerySelectorAll("strong").ToArray())
                 strong.Replace(document.CreateTextNode($"\u0002{strong.TextContent}\u0003"));
 
-            lines = p.TextContent
+            foreach (var line in p.TextContent
                 .Replace('\u00A0', ' ')
                 .Split('\n')
                 .Select(l => l.Trim())
-                .Where(l => l.Length > 0)
-                .ToList();
+                .Where(l => l.Length > 0))
+            {
+                lines.Add(line);
+            }
         }
 
         ICollection<DescriptionBlock> blocks = [];
@@ -80,6 +82,7 @@ public class CoolJobsDescriptionParser(ILogger<CoolJobsDescriptionParser> logger
                 blocks.Add(new DescriptionBlock { Type = "paragraph", Text = text });
             }
         }
+        SaveListItems();
         var plainText = string.Join('\n', blocks.SelectMany(b => b.Items ?? [b.Text!]));
 
         return new ParsedDescription(blocks, plainText);

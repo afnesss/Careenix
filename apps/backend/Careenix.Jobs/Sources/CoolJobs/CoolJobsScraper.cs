@@ -5,6 +5,7 @@ using Careenix.Data.Entities;
 using Careenix.Data.ValueObjects;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Extensions;
+using LanguageDetection;
 using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Sources.CoolJobs;
@@ -14,6 +15,7 @@ public class CoolJobsScraper(
     CoolJobsReader _reader,
     CoolJobsMapper _mapper,
     CareenixDbContext _db,
+    LanguageDetector languageDetector,
     ILogger<CoolJobsScraper> _logger) : IVacancyScraper
 {
     public string SourceKey => VacancySources.CoolJobs.Key;
@@ -111,6 +113,7 @@ public class CoolJobsScraper(
 
             incoming.DescriptionBlocks = descriptionBlocks;
             incoming.DescriptionText = Description.PlainText;
+            incoming.OriginalLanguage = languageDetector.DetectOrEmpty(Description.PlainText);
 
             bool? wasAdded = await _db.UpsertAsync(incoming, ct);
             if (wasAdded == true) added++;

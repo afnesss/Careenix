@@ -130,6 +130,7 @@ public static class ServiceCollectionExtensions
   public static IServiceCollection AddCareenixPreferencesServices(this IServiceCollection services)
   {
     services.AddScoped<IUserPreferencesService, UserPreferencesService>();
+    services.AddScoped<IVacancyService, VacancyService>();
 
     return services;
   }

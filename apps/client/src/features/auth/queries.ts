@@ -57,10 +57,13 @@ export const useResendConfirmation = () =>
     },
   })
 
-export const useConfirmEmail = () =>
-  useMutation({
-    mutationFn: authApi.confirmEmail,
-    onError: () => { },
+export const useConfirmEmail = (userId: string | null, code: string | null) =>
+  useQuery({
+    queryKey: ['confirm-email', userId, code],
+    queryFn: () => authApi.confirmEmail({ userId: userId!, code: code! }),
+    enabled: Boolean(userId && code),
+    retry: false,
+    staleTime: Infinity,
   })
 
 export const useForgotPassword = () =>

@@ -31,12 +31,20 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
             query = query.Where(v => v.RemoteType.Length == 0 || v.RemoteType.Contains("remote"));
         }
 
-        if (preferences.IndustryGroup.Length > 0)
+        bool hasRelevancePreferences =
+            preferences.DesiredRoles.Length > 0 ||
+            preferences.IndustryGroup.Length > 0 ||
+            preferences.Technologies.Length > 0; //if user has set something from this fields
+
+        string roleQuery = string.Join(" or ", preferences.DesiredRoles.Select(r => $"\"{r}\""));
+
+        if (hasRelevancePreferences)
         {
             query = query.Where(v =>
-                v.IndustryGroup.Length == 0 ||
+                (roleQuery != "" && v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", roleQuery))) ||
+                preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%")) ||
                 v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ||
-                preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%")));
+                v.Technologies.Any(t => preferences.Technologies.Contains(t)));
         }
 
         decimal countryWeight = MatchWeights.PerItem(matchWeights.Country, preferences.CountryCode);
@@ -71,7 +79,7 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
                     (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
                     (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
                         ? desiredRoleWeight
-                        : 0m) +
+                        : v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", roleQuery)) ? desiredRoleWeight * 0.6m : 0m) +
                     (v.SalaryMin != null &&
                         (v.Currency == "CZK" ? v.SalaryMin.Value * czkToEurCoeficient
                             : v.Currency == "USD" ? v.SalaryMin.Value * usdToEurCoeficient
@@ -127,7 +135,7 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
         [
             // .. Matched(vacancy.CountryCode, preferences.CountryCode, "country"),  
             .. Matched(vacancy.City, preferences.City, "city"),
-            // .. Matched(vacancy.IndustryGroup, preferences.IndustryGroup, "industry"),
+            .. Matched(vacancy.IndustryGroup, preferences.IndustryGroup, "industry"),
             .. Matched(vacancy.Seniority, preferences.Seniority, "seniority"),
             .. Matched(vacancy.EmploymentType, preferences.EmploymentType, "employment-type"),
             .. Matched(vacancy.RemoteType, preferences.RemoteType, "remote-type"),

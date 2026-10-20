@@ -14,11 +14,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return Unauthorized();
-        }
-        var preferences = await preferencesService.GetAsync(userId);
+        var preferences = await preferencesService.GetAsync(userId!);
 
         return Ok(preferences);
     }
@@ -28,11 +24,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return Unauthorized();
-        }
-        await preferencesService.UpsertAsync(userId, request);
+        await preferencesService.UpsertAsync(userId!, request);
 
         return NoContent();
     }

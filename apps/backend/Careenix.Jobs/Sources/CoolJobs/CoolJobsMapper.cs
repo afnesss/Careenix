@@ -44,16 +44,14 @@ public class CoolJobsMapper()
             return [];
         }
 
-        VacancyRemoteType[] types = percent switch
+        var type = percent switch
         {
-            <= 5 => [VacancyRemoteType.OnSite],
-            <= 40 => [VacancyRemoteType.OnSite, VacancyRemoteType.Hybrid],
-            <= 60 => [VacancyRemoteType.Hybrid],
-            <= 95 => [VacancyRemoteType.Remote, VacancyRemoteType.Hybrid],
-            _ => [VacancyRemoteType.Remote]
+            <= 20 => VacancyRemoteType.OnSite,
+            < 95 => VacancyRemoteType.Hybrid,
+            _ => VacancyRemoteType.Remote
         };
 
-        return [.. types.Select(t => t.ToKebabCase())];
+        return [type.ToKebabCase()];
     }
 
     public Vacancy Map(CoolJobsOffer offer, bool? isActive = null)

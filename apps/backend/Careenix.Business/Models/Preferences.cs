@@ -12,6 +12,8 @@ public sealed class Preferences
     public string[] RemoteType { get; init; } = [];
     public string[] Technologies { get; init; } = [];
     public string[] IndustryGroup { get; init; } = [];
+    public string[] Language { get; init; } = [];
+    public string? Education { get; init; }
 
     [Range(0, double.MaxValue)]
     public decimal? SalaryMin { get; init; }

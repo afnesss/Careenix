@@ -38,6 +38,14 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
 
         string roleQuery = string.Join(" or ", preferences.DesiredRoles.Select(r => $"\"{r}\""));
 
+        var (exactSeniority, nearSeniority) = SeniorityLevels.Expand(preferences.Seniority);
+        string[] allowedSeniority = [.. exactSeniority, .. nearSeniority];
+
+        if (exactSeniority.Length > 0)
+        {
+            query = query.Where(v => v.Seniority.Length == 0 || v.Seniority.Any(s => allowedSeniority.Contains(s)));
+        }
+
         if (hasRelevancePreferences)
         {
             query = query.Where(v =>
@@ -47,13 +55,14 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
         }
 
-        decimal countryWeight = MatchWeights.PerItem(matchWeights.Country, preferences.CountryCode);
-        decimal cityWeight = MatchWeights.PerItem(matchWeights.City, preferences.City);
-        decimal industryWeight = MatchWeights.PerItem(matchWeights.Industry, preferences.IndustryGroup);
-        decimal seniorityWeight = MatchWeights.PerItem(matchWeights.Seniority, preferences.Seniority);
-        decimal employmentWeight = MatchWeights.PerItem(matchWeights.EmploymentType, preferences.EmploymentType);
-        decimal remoteWeight = MatchWeights.PerItem(matchWeights.RemoteType, preferences.RemoteType);
-        decimal technologiesWeight = MatchWeights.PerItem(matchWeights.Technologies, preferences.Technologies);
+        decimal countryWeight = preferences.CountryCode.Length == 0 ? 0m : matchWeights.Country; //kdyz aspon jedno tak muzeme dat max bodu
+        decimal cityWeight = preferences.City.Length == 0 ? 0m : matchWeights.City;
+        decimal industryWeight = preferences.IndustryGroup.Length == 0 ? 0m : matchWeights.Industry;
+        decimal seniorityWeight = exactSeniority.Length == 0 ? 0m : matchWeights.Seniority;
+        decimal employmentWeight = preferences.EmploymentType.Length == 0 ? 0m : matchWeights.EmploymentType;
+        decimal remoteWeight = preferences.RemoteType.Length == 0 ? 0m : matchWeights.RemoteType;
+
+        decimal technologiesWeight = MatchWeights.PerItem(matchWeights.Technologies, preferences.Technologies); //kdyz je jeden match a ostatni ne tak je to horsi nez 2 matche
 
         decimal desiredRoleWeight = preferences.DesiredRoles.Length == 0 ? 0m : matchWeights.DesiredRole;
         decimal salaryWeight = preferences.SalaryMin is null ? 0m : matchWeights.Salary;
@@ -70,12 +79,13 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
                 SourceName = v.Source.Name,
                 SourceLogoUrl = v.Source.LogoUrl,
                 Score =
-                    (v.CountryCode.Count(c => preferences.CountryCode.Contains(c)) * countryWeight) +
-                    (v.City.Count(c => preferences.City.Contains(c)) * cityWeight) +
-                    (v.IndustryGroup.Count(i => preferences.IndustryGroup.Contains(i)) * industryWeight) +
-                    (v.Seniority.Count(s => preferences.Seniority.Contains(s)) * seniorityWeight) +
-                    (v.EmploymentType.Count(e => preferences.EmploymentType.Contains(e)) * employmentWeight) +
-                    (v.RemoteType.Count(r => preferences.RemoteType.Contains(r)) * remoteWeight) +
+                    (v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ? countryWeight : 0m) +
+                    (v.City.Any(c => preferences.City.Contains(c)) ? cityWeight : 0m) +
+                    (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? industryWeight : 0m) +
+                    (v.Seniority.Any(s => exactSeniority.Contains(s)) ? seniorityWeight
+                        : v.Seniority.Any(s => nearSeniority.Contains(s)) ? seniorityWeight * 0.5m : 0m) +
+                    (v.EmploymentType.Any(e => preferences.EmploymentType.Contains(e)) ? employmentWeight : 0m) +
+                    (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? remoteWeight : 0m) +
                     (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
                     (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
                         ? desiredRoleWeight

@@ -5,7 +5,11 @@ using OpenAI.Chat;
 
 namespace Careenix.Jobs.Enrichment.Services.Implementations;
 
-public class VacancyEnrichService(IEnumerable<IEnrichmentFieldModule> modules, ChatClient client, ILogger<VacancyEnrichService> logger) : IVacancyEnrichService
+public class VacancyEnrichService(
+    IEnumerable<IEnrichmentFieldModule> modules,
+    EnrichmentFieldCatalog catalog,
+    ChatClient client,
+    ILogger<VacancyEnrichService> logger) : IVacancyEnrichService
 {
     private const string SystemPrompt = """
         You are a data extraction assistant for job vacancies. Extract the following fields from the job vacancy below. 
@@ -19,7 +23,7 @@ public class VacancyEnrichService(IEnumerable<IEnrichmentFieldModule> modules, C
 
         foreach (var module in modules)
         {
-            properties[module.Name] = module.SchemaFragment;
+            properties[module.Name] = JsonNode.Parse(catalog.Get(module.Name).SchemaFragment);
             required.Add(module.Name);
         }
 
@@ -51,9 +55,10 @@ public class VacancyEnrichService(IEnumerable<IEnrichmentFieldModule> modules, C
         var fields = string.Join('\n', selectedModules.Select((m, i) =>
         {
             var context = m.GetContext(vacancy);
+            var promptFragment = catalog.Get(m.Name).PromptFragment;
             return context is null
-                ? $"{i + 1}. {m.Name}: {m.PromptFragment}"
-                : $"{i + 1}. {m.Name}: {m.PromptFragment} Additional context: {context}";
+                ? $"{i + 1}. {m.Name}: {promptFragment}"
+                : $"{i + 1}. {m.Name}: {promptFragment} Additional context: {context}";
         }));
 
         var prompt = $"""

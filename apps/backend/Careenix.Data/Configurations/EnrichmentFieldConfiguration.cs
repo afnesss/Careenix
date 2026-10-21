@@ -73,23 +73,22 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 4,
             Name = "language",
             PromptFragment = """
-            Determine the language(s) required for this position. For each, report the ISO 639-1 code (e.g. "en", "cs",
-            "de") and the required CEFR level (a1-c2), or "native" for a native/mother-tongue requirement.
+            Determine the language(s) a candidate must know for this position. For each, report the ISO 639-1 code in
+            lowercase (e.g. "en", "cs", "de") and the required CEFR level (a1-c2), or "native" for a native/mother-tongue
+            requirement.
 
-            Report a level only when the posting gives real evidence for it. If you are not confident which level is
-            meant, return null. Null is the correct answer here, not a failure. Never guess a level from the absence
-            of information, and never infer it from the language the posting itself is written in.
+            Report only languages that are required. Skip a language mentioned only as an advantage, a plus, preferred or
+            nice to have.
 
-            When the text does give evidence:
-            - basic, passive, reading docs only -> a2
-            - intermediate, conversational -> b1
-            - communicative, good, working knowledge, fluent, excellent, everyday team/client communication -> b2
-            - c1 only if explicitly "advanced/C1" AND the role centres on the language (writing, translation,
-                negotiations, sales, support in that language)
-            - c2/native only if explicitly stated
+            If the posting states no language requirement, return an empty array.
 
-            A language listed with no qualifier gets level null. Still report the language itself — null means
-            "required, level unknown", not "not required".
+            Report a level only when the posting states it explicitly as a CEFR level (A1, A2, B1, B2, C1, C2), or
+            explicitly asks for a native speaker or mother tongue ("native"). In every other case return null, including
+            descriptive words such as "basic", "good", "fluent", "communicative" or "advanced". Do not translate such
+            words into a CEFR level, do not guess, and never infer a level from the language the posting itself is
+            written in. Null is the correct answer here, not a failure.
+
+            Null means "required, level unknown", not "not required". Still report the language itself.
             """,
             SchemaFragment = """
             {

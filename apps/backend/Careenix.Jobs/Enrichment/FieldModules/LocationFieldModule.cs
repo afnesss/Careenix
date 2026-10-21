@@ -6,30 +6,6 @@ namespace Careenix.Jobs.Enrichment.FieldModules;
 public class LocationFieldModule : IEnrichmentFieldModule
 {
     public string Name => "location";
-    public string PromptFragment => """
-        Determine the city or cities and the country code(s) where this position is located. Use
-        ISO 3166-1 alpha-2 country codes (two-letter, uppercase, e.g. "CZ", "AT", "SK"). If the
-        position is available in multiple cities or countries, list all of them.
-        Values under "Raw location text" are unparsed source text — extract cities and country
-        codes from it, and from the description. Derive the country code from the city when the
-        text does not state the country (e.g. "Vienna" → "AT", "Košice" → "SK", "Brno" → "CZ").
-        Write city names in English when an established English name exists (e.g. "Praha" →
-        "Prague", "Wien" → "Vienna", "Warszawa" → "Warsaw"); otherwise keep the local name.
-        Do not repeat any value listed under "Already known" — report only ones missing from it.
-        A city already listed there under its local name counts as known — do not add its
-        English form.
-      """;
-    public JsonNode SchemaFragment => JsonNode.Parse("""
-    {
-        "type": "object",
-        "properties": {
-            "city": { "type": "array", "items": { "type": "string" } },
-            "country_code": { "type": "array", "items": { "type": "string" } }
-        },
-        "required": ["city", "country_code"],
-        "additionalProperties": false
-    }
-    """)!;
     public bool isApplicable(Vacancy vacancy) =>
     (!string.IsNullOrWhiteSpace(vacancy.LocationRaw) || !string.IsNullOrWhiteSpace(vacancy.DescriptionText))
       && (vacancy.City.Length == 0 || vacancy.CountryCode.Length == 0);

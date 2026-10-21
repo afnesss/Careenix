@@ -48,5 +48,5 @@ public sealed record MatchWeights(
     public static bool IsRemoteOnly(string[] remoteType) => remoteType is ["remote"];
 
     public static decimal PerItem(int weight, string[] preferred) =>
-        preferred.Length == 0 ? 0m : (decimal)weight / preferred.Length;
+        preferred.Length == 0 ? 0m : Math.Round((decimal)weight / preferred.Length, 4);
 }

@@ -16,6 +16,8 @@ public class UserPreferences : EntityBase, IAuditable
     public string[] RemoteType { get; set; } = [];
     public string[] Technologies { get; set; } = [];
     public string[] IndustryGroup { get; set; } = [];
+    public string[] Language { get; set; } = [];
+    public string? Education { get; set; }
     public decimal? SalaryMin { get; set; }
     public string? Currency { get; set; }
 

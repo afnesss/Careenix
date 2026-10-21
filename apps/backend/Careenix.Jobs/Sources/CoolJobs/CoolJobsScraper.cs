@@ -23,6 +23,8 @@ public class CoolJobsScraper(
     public async Task<ScrapeResult> RunAsync(CancellationToken ct)
     {
 
+        var runStartedAt = DateTime.UtcNow;
+
         var options = new BoundedChannelOptions(capacity: 100)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -36,6 +38,9 @@ public class CoolJobsScraper(
 
         await producer;
         var result = await consumer;
+
+        int deactivated = await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, ct);
+        _logger.LogInformation("CoolJobs: deactivated {Count} vacancies not seen in this run", deactivated);
 
         return result;
 

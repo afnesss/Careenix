@@ -56,7 +56,7 @@ public class Vacancy : EntityBase, IAuditable
 
     public string? SalaryUnit { get; set; }
 
-    public ICollection<LanguageRequirement> Language { get; set; } = [];
+    public string[] Language { get; set; } = [];
 
     public string? Education { get; set; }
 

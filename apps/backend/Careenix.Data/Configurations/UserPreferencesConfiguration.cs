@@ -19,5 +19,7 @@ public class UserPreferencesConfiguration : IEntityTypeConfiguration<UserPrefere
         builder.Property(vacancy => vacancy.SalaryMin).HasPrecision(12, 2); // 12 numbers all, 2 after ","
 
         builder.Property(p => p.Currency).HasMaxLength(3);
+
+        builder.Property(p => p.Education).HasMaxLength(50);
     }
 }

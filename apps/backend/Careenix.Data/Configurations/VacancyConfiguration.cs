@@ -48,7 +48,6 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.HasIndex(vacancy => vacancy.Category).HasMethod("GIN");
 
         ConfigureJsonbCollection(builder.Property(vacancy => vacancy.DescriptionBlocks));
-        ConfigureJsonbCollection(builder.Property(vacancy => vacancy.Language));
 
         builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 

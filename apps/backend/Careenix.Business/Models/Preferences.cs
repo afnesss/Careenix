@@ -13,13 +13,16 @@ public sealed class Preferences
     public string[] Technologies { get; init; } = [];
     public string[] IndustryGroup { get; init; } = [];
     public string[] Language { get; init; } = [];
+
+    [AllowedValues("none", "basic", "secondary", "secondary-with-exam",
+               "higher-vocational", "bachelor", "master", "doctorate")]
     public string? Education { get; init; }
 
     [Range(0, double.MaxValue)]
     public decimal? SalaryMin { get; init; }
 
     [MaxLength(3)]
-    [AllowedValues("CZK", "USD", "EUR")]
+    [AllowedValues("CZK", "USD", "EUR", null)]
     public string? Currency { get; init; }
 
     public string[] ExcludedSources { get; init; } = [];

@@ -60,9 +60,8 @@ public class MpsvMapper(MpsvCodelistProvider codelists)
                 .ToArray() ?? [],
             Language = offer.PozadovanaJazykovaZnalost?
                 .Select(l => MpsvDictionaries.LanguageMap.TryGetValue(l.Jazyk.Id, out var lang) ? lang : null)
-                .Where(lang => lang is not null)
-                .Select(lang => new LanguageRequirement { Language = lang!, Level = null })
-                .ToList() ?? [],
+                .OfType<string>()
+                .ToArray() ?? [],
             Education = offer.MinPozadovaneVzdelani is { } vzdelaniId && MpsvDictionaries.EducationMap.TryGetValue(vzdelaniId.Id, out var education)
                 ? education.ToKebabCase()
                 : null,

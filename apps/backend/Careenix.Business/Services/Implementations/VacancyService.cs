@@ -24,7 +24,10 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
 
         if (!remoteOnly)
         {
-            query = query.Where(v => v.CountryCode.Length == 0 || v.CountryCode.Any(c => preferences.CountryCode.Contains(c)));
+            if (preferences.CountryCode.Length > 0)
+            {
+                query = query.Where(v => v.CountryCode.Length == 0 || v.CountryCode.Any(c => preferences.CountryCode.Contains(c)));
+            }
         }
         else
         {
@@ -43,7 +46,10 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
 
         if (exactSeniority.Length > 0)
         {
-            query = query.Where(v => v.Seniority.Length == 0 || v.Seniority.Any(s => allowedSeniority.Contains(s)));
+            query = query.Where(v =>
+                v.Seniority.Length == 0 ||
+                v.Seniority.Any(s => exactSeniority.Contains(s)) ||
+                v.Seniority.All(s => allowedSeniority.Contains(s)));
         }
 
         if (hasRelevancePreferences)
@@ -70,7 +76,10 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
             ? 0m
             : NormalizeSalary(preferences.SalaryMin.Value, preferences.Currency ?? "EUR");
 
-        decimal maxScore = HasAnyPreference(preferences) ? matchWeights.Total : 0m;
+        decimal maxScore =
+            countryWeight + cityWeight + industryWeight + seniorityWeight + employmentWeight + remoteWeight +
+            (preferences.Technologies.Length == 0 ? 0m : matchWeights.Technologies) +
+            desiredRoleWeight + salaryWeight;
 
         var scored = await query
             .Select(v => new
@@ -123,17 +132,6 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
             x.Vacancy.PostedAt,
             BuildMatch(x.Vacancy, x.Score, maxScore, preferences)))];
     }
-
-    private static bool HasAnyPreference(Preferences preferences) =>
-        preferences.DesiredRoles.Length > 0 ||
-        preferences.CountryCode.Length > 0 ||
-        preferences.City.Length > 0 ||
-        preferences.Seniority.Length > 0 ||
-        preferences.EmploymentType.Length > 0 ||
-        preferences.RemoteType.Length > 0 ||
-        preferences.Technologies.Length > 0 ||
-        preferences.IndustryGroup.Length > 0 ||
-        preferences.SalaryMin is not null;
 
     private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, decimal maxScore, Preferences preferences)
     {

@@ -16,8 +16,7 @@ public class CoolJobsDescriptionParser(ILogger<CoolJobsDescriptionParser> logger
             return new ParsedDescription([], string.Empty);
         }
 
-        var paragraphs = bodyHtml.Children
-            .Where(c => c.TagName == "P")
+        var paragraphs = bodyHtml.QuerySelectorAll("p")
             .Where(p =>
             {
                 var text = p.TextContent.Trim();

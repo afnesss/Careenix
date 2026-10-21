@@ -43,6 +43,8 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
         RemoteType = entity.RemoteType,
         Technologies = entity.Technologies,
         IndustryGroup = entity.IndustryGroup,
+        Language = entity.Language,
+        Education = entity.Education,
         SalaryMin = entity.SalaryMin,
         Currency = entity.Currency,
         ExcludedSources = entity.ExcludedSources
@@ -58,6 +60,8 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
         entity.RemoteType = model.RemoteType;
         entity.Technologies = model.Technologies;
         entity.IndustryGroup = model.IndustryGroup;
+        entity.Language = model.Language;
+        entity.Education = model.Education;
         entity.SalaryMin = model.SalaryMin;
         entity.Currency = model.Currency;
         entity.ExcludedSources = model.ExcludedSources;

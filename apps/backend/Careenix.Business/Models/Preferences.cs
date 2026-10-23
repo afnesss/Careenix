@@ -15,7 +15,7 @@ public sealed class Preferences
     public string[] Language { get; init; } = [];
 
     [AllowedValues("none", "basic", "secondary", "secondary-with-exam",
-               "higher-vocational", "bachelor", "master", "doctorate")]
+               "higher-vocational", "bachelor", "master", "doctorate", null)]
     public string? Education { get; init; }
 
     [Range(0, double.MaxValue)]

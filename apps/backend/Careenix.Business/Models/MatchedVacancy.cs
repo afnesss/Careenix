@@ -10,6 +10,8 @@ public record MatchedVacancy(
     string[] EmploymentType,
     string[] Seniority,
     string[] Technologies,
+    string[] Language,
+    string? Education,
     DateTime? PostedAt,
     MatchInfo? Match);
 

@@ -40,7 +40,11 @@ public class VacancyEnrichService(
         if (vacancy.EnrichedAt is not null) return;
 
         List<IEnrichmentFieldModule> selectedModules = modules.Where(module => module.isApplicable(vacancy)).ToList();
-        if (selectedModules.Count == 0) return;
+        if (selectedModules.Count == 0)
+        {
+            vacancy.EnrichedAt = DateTime.UtcNow;
+            return;
+        }
         var schemaJson = BinaryData.FromString(BuildSchema(selectedModules).ToString());
 
         var options = new ChatCompletionOptions

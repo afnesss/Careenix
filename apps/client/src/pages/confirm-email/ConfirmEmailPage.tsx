@@ -1,5 +1,4 @@
 import { CheckCircle2, CircleAlert, Link2Off, Loader2 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { useConfirmEmail } from '@/features/auth/queries'
@@ -8,21 +7,13 @@ import { StatusCard } from '@/shared/ui/status-card'
 import { Header } from '@/widgets/Header'
 
 const ConfirmEmailPage = () => {
-  const { mutate, isSuccess, isError } = useConfirmEmail()
   const [searchParams] = useSearchParams()
 
   const userId = searchParams.get('userId')
   const code = searchParams.get('code')
   const isInvalidLink = !userId || !code
 
-  const hasConfirmed = useRef(false)
-
-  useEffect(() => {
-    if (hasConfirmed.current || !userId || !code) return
-
-    hasConfirmed.current = true
-    mutate({ userId, code })
-  }, [userId, code, mutate])
+  const { isSuccess, isError } = useConfirmEmail(userId, code)
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text-body">

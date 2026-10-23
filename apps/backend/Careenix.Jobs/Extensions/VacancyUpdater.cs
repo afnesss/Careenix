@@ -70,7 +70,7 @@ public static class VacancyUpdater
     existing.Currency = KeepExistingWhenBlank(incoming.Currency, existing.Currency);
     existing.SalaryUnit = KeepExistingWhenBlank(incoming.SalaryUnit, existing.SalaryUnit);
 
-    if (incoming.Language.Count > 0)
+    if (incoming.Language.Length > 0)
     {
       existing.Language = incoming.Language;
     }

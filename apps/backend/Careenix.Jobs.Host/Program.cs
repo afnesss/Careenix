@@ -22,7 +22,7 @@ builder.Services.AddHangfire(configuration => configuration
     .UseRecommendedSerializerSettings()
     .UsePostgreSqlStorage(builder.Configuration.GetConnectionString("Default")));
 
-builder.Services.AddHangfireServer();
+builder.Services.AddHangfireServer(options => options.ServerName = "careenix-hangfire");
 
 builder.Services.AddCareenixJobs(builder.Configuration);
 
@@ -62,7 +62,7 @@ foreach (var source in sources)
     Cron.Daily());
 }
 
-recurringJobManager.AddOrUpdate<EnrichRunner>("enrich", runner => runner.RunAsync(CancellationToken.None), Cron.Hourly());
+recurringJobManager.AddOrUpdate<EnrichRunner>("enrich", runner => runner.RunAsync(CancellationToken.None), Cron.MinuteInterval(15));
 
 app.MapGet("/", () => "Hello World!");
 app.UseHangfireDashboard();

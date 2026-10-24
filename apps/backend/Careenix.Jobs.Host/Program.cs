@@ -22,7 +22,8 @@ builder.Services.AddHangfire(configuration => configuration
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
     .UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(builder.Configuration.GetConnectionString("Default")));
+    .UsePostgreSqlStorage(builder.Configuration.GetConnectionString("Default"),
+    new PostgreSqlStorageOptions { DistributedLockTimeout = TimeSpan.FromMinutes(20) }));
 
 builder.Services.AddHangfireServer(options => options.ServerName = "careenix-hangfire");
 

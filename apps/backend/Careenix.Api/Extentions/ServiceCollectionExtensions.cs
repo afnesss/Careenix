@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using OpenAI.Embeddings;
 
 namespace Careenix.Api.Extentions;
 
@@ -113,6 +114,22 @@ public static class ServiceCollectionExtensions
 
     services.AddHttpClient<IEmailSenderService, EmailSenderService>();
     services.AddScoped<IEmailHelperService, EmailHelperService>();
+
+    return services;
+  }
+
+  public static IServiceCollection AddCareenixOpenAi(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddOptions<OpenAiOptions>()
+        .Bind(configuration.GetSection(OpenAiOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+
+    services.AddSingleton(serviceProvider =>
+    {
+      var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
+      return new EmbeddingClient(options.EmbeddingModel, options.ApiKey);
+    });
 
     return services;
   }

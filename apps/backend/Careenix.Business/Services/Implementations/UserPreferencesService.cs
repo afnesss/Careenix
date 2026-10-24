@@ -1,12 +1,21 @@
 using Careenix.Business.Models;
 using Careenix.Data;
+using Careenix.Data.Embeddings;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using OpenAI.Embeddings;
+using Pgvector;
 
 namespace Careenix.Business.Services.Implementations;
 
-public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesService
+public class UserPreferencesService(
+    EmbeddingClient embeddingClient,
+    CareenixDbContext db,
+    ILogger<UserPreferencesService> logger) : IUserPreferencesService
 {
+    private static readonly EmbeddingGenerationOptions Options = new() { Dimensions = EmbeddingText.Dimensions };
+
     public async Task<Preferences> GetAsync(string userId)
     {
         var preferences = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == userId);
@@ -28,7 +37,30 @@ public class UserPreferencesService(CareenixDbContext db) : IUserPreferencesServ
             existing = new UserPreferences { UserId = userId };
             db.UserPreferences.Add(existing);
         }
+        string oldText = EmbeddingText.ForPreferences(existing);
         ApplyTo(existing, preferences);
+        string newText = EmbeddingText.ForPreferences(existing);
+
+        if ((existing.Embedding == null && newText != "") || newText != oldText)
+        {
+            if (newText == "")
+            {
+                existing.Embedding = null;
+            }
+            else
+            {
+                try
+                {
+                    OpenAIEmbedding embedding = await embeddingClient.GenerateEmbeddingAsync(newText, Options);
+                    existing.Embedding = new Vector(embedding.ToFloats());
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Embedding failed for user {UserId}", userId);
+                    existing.Embedding = null;
+                }
+            }
+        }
 
         await db.SaveChangesAsync();
     }

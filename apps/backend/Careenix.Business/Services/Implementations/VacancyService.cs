@@ -3,23 +3,27 @@ using Careenix.Business.Models;
 using Careenix.Data;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Pgvector;
+using Pgvector.EntityFrameworkCore;
 
 namespace Careenix.Business.Services.Implementations;
 
-public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService preferencesService) : IVacancyService
+public class VacancyService(CareenixDbContext db, IUserPreferencesService preferencesService) : IVacancyService
 {
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
     private const int resultLimit = 20;
+    private const double minSimilarity = 0.45;
 
     public async Task<MatchedVacancy[]> GetBestVacanciesAsync(string? userId)
     {
         Preferences preferences = await preferencesService.GetAsync(userId);
+        Vector? userEmbedding = await db.UserPreferences.Where(p => p.UserId == userId).Select(p => p.Embedding).FirstOrDefaultAsync();
 
         bool remoteOnly = MatchWeights.IsRemoteOnly(preferences.RemoteType);
         MatchWeights matchWeights = remoteOnly ? MatchWeights.RemoteOnly : MatchWeights.OtherRemoteType;
 
-        IQueryable<Vacancy> query = dbContext.Vacancies
+        IQueryable<Vacancy> query = db.Vacancies
             .Where(v => v.IsActive && !preferences.ExcludedSources.Contains(v.SourceKey));
 
         if (!remoteOnly)
@@ -39,7 +43,8 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
             preferences.IndustryGroup.Length > 0 ||
             preferences.Technologies.Length > 0; //if user has set something from this fields
 
-        string roleQuery = string.Join(" or ", preferences.DesiredRoles.Select(r => $"\"{r}\""));
+        string[] roleQueries = [.. preferences.DesiredRoles.Select(r => $"\"{r}\"")];
+        int minRoleMatches = Math.Min(2, roleQueries.Length);
 
         var (exactSeniority, nearSeniority) = SeniorityLevels.Expand(preferences.Seniority);
         string[] allowedSeniority = [.. exactSeniority, .. nearSeniority];
@@ -56,10 +61,15 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
                 v.Seniority.All(s => allowedSeniority.Contains(s)));
         }
 
+        if (userEmbedding is not null)
+        {
+            query = query.Where(v => v.Embedding == null || v.Embedding.CosineDistance(userEmbedding) <= 1 - minSimilarity);
+        }
+
         if (hasRelevancePreferences)
         {
             query = query.Where(v =>
-                (roleQuery != "" && v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", roleQuery))) ||
+                (minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches) ||
                 preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%")) ||
                 v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ||
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
@@ -97,7 +107,7 @@ public class VacancyService(CareenixDbContext dbContext, IUserPreferencesService
                     (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
                     (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
                         ? weights.DesiredRole
-                        : v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", roleQuery)) ? weights.DesiredRole * 0.6m : 0m) +
+                        : minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches ? weights.DesiredRole * 0.6m : 0m) +
                     (v.SalaryMin != null &&
                         (v.Currency == "CZK" ? v.SalaryMin.Value * czkToEurCoeficient
                             : v.Currency == "USD" ? v.SalaryMin.Value * usdToEurCoeficient

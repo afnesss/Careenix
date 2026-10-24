@@ -37,6 +37,7 @@ builder.Services.AddCareenixIdentity();
 builder.Services.AddCareenixJwtAuthentication(builder.Configuration);
 builder.Services.AddCareenixGoogleAuthentication(builder.Configuration);
 builder.Services.AddCareenixBrevo(builder.Configuration);
+builder.Services.AddCareenixOpenAi(builder.Configuration);
 builder.Services.AddCareenixAuthServices();
 builder.Services.AddCareenixPreferencesServices();
 builder.Services.AddControllers();

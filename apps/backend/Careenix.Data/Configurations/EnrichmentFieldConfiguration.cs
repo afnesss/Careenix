@@ -31,13 +31,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 2,
             Name = "employment_type",
             PromptFragment = """
-            Determine the employment type(s) for this position — full-time, part-time, contract, internship, freelance,
-            temporary, or volunteer. Base this on statements in the title or description — the exact word (e.g. "full-time")
-            doesn't have to be present; infer it from other clues too, such as a stated weekly hour count (e.g. "20 hours
-            per week" implies part-time). If more than one type genuinely applies, return all that apply.
-
-            A standard permanent full-time position is the norm and is usually left unstated, so if nothing in the text
-            points to a reduced, temporary, or agreement-based arrangement, return "full-time".
+            Employment type(s). Infer from clues too (e.g. "20 hours per week" → part-time). Return several only if they genuinely apply. Default to "full-time" if nothing suggests a reduced, temporary or contract arrangement.
             """,
             SchemaFragment = """
             {
@@ -51,12 +45,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 3,
             Name = "industry",
             PromptFragment = """
-            Classify this position into one or more of the occupation groups allowed by the schema, choosing only from
-            those exact values. Pick the most specific group that genuinely fits: when a specialised IT group applies
-            (e.g. "Frontend Developer", "DevOps / Site Reliability Engineer", "QA / Test Engineer"), prefer it over the
-            broad "Software Developers" or "Database & Network Specialists". Return more than one group only when the
-            position genuinely spans them — do not list near-synonyms as a hedge. If the text does not allow a confident
-            classification, return an empty list rather than guessing.
+            Occupation group(s). Prefer the most specific group (e.g. "Frontend Developer" over "Software Developers"). Return several only if the role genuinely spans them, not as near-synonyms. Empty if unclear.
             """,
             SchemaFragment = $$"""
             {
@@ -73,22 +62,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 4,
             Name = "language",
             PromptFragment = """
-            Determine the language(s) a candidate must know for this position. For each, report the ISO 639-1 code in
-            lowercase (e.g. "en", "cs", "de") and the required CEFR level (a1-c2), or "native" for a native/mother-tongue
-            requirement.
-
-            Report only languages that are required. Skip a language mentioned only as an advantage, a plus, preferred or
-            nice to have.
-
-            If the posting states no language requirement, return an empty array.
-
-            Report a level only when the posting states it explicitly as a CEFR level (A1, A2, B1, B2, C1, C2), or
-            explicitly asks for a native speaker or mother tongue ("native"). In every other case return null, including
-            descriptive words such as "basic", "good", "fluent", "communicative" or "advanced". Do not translate such
-            words into a CEFR level, do not guess, and never infer a level from the language the posting itself is
-            written in. Null is the correct answer here, not a failure.
-
-            Null means "required, level unknown", not "not required". Still report the language itself.
+            Languages the candidate must know: lowercase ISO 639-1 code and CEFR level (a1-c2) or "native". Skip languages that are only a plus or preferred. Use a stated CEFR level; otherwise map the wording: basic → a2, communicative → b1, or working or fluent → b2, advanced → c1, native or mother tongue → native. If no level is described, level is null but still report the language. Never infer a language or level from the language the posting is written in.
             """,
             SchemaFragment = """
             {
@@ -110,17 +84,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 5,
             Name = "location",
             PromptFragment = """
-            Determine the city or cities and the country code(s) where this position is located. Use
-            ISO 3166-1 alpha-2 country codes (two-letter, uppercase, e.g. "CZ", "AT", "SK"). If the
-            position is available in multiple cities or countries, list all of them.
-            Values under "Raw location text" are unparsed source text — extract cities and country
-            codes from it, and from the description. Derive the country code from the city when the
-            text does not state the country (e.g. "Vienna" → "AT", "Košice" → "SK", "Brno" → "CZ").
-            Write city names in English when an established English name exists (e.g. "Praha" →
-            "Prague", "Wien" → "Vienna", "Warszawa" → "Warsaw"); otherwise keep the local name.
-            Do not repeat any value listed under "Already known" — report only ones missing from it.
-            A city already listed there under its local name counts as known — do not add its
-            English form.
+            Cities and uppercase ISO 3166-1 alpha-2 country codes, from "Raw location text" and the description. Derive the country from the city if not stated (Brno → CZ). Use the English city name if one is established (Praha → Prague), otherwise the local name. A city already known under its local name counts as known.
             """,
             SchemaFragment = """
             {
@@ -139,11 +103,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 6,
             Name = "remote_type",
             PromptFragment = """
-            Determine the work arrangement type(s) for this position — on-site, hybrid, or remote. Base this on explicit
-            statements in the description (e.g. "fully remote", "hybrid, 2 days in the office", "on-site only", "HO" —
-            short for "Home Office", common in CZ/DE/AT postings, meaning remote). If more
-            than one arrangement genuinely applies, return all that apply. If there isn't enough information to determine
-            this, return an empty list.
+            Work arrangement(s). "HO" (home office) means remote. Return several only if they genuinely apply. Empty if not stated.
             """,
             SchemaFragment = """
             {
@@ -157,14 +117,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 7,
             Name = "salary",
             PromptFragment = """
-            Extract the minimum and maximum salary amounts, the currency (as a 3-letter ISO 4217 code, e.g. "CZK", "EUR"), and
-            the pay period unit. Normalize the currency and unit regardless of the language they are written in (e.g. Czech
-            "měsíčně" or Slovak "mesačne" both mean "month"). If only a single salary figure is given, treat it as the minimum
-            and leave the maximum as null. Always return the actual plain number the text refers to, never a shorthand or
-            abbreviated form — if the text expresses the amount in words or with an abbreviation (e.g. "one and a half
-            thousand", "1.5k"), convert it to the number it represents (e.g. 1500), not the abbreviated figure itself
-            (e.g. not 1.5). If no salary information is present, return null for all four fields. If a field is listed
-            as already known in the context above, you do not need to determine it — any value you return for it is ignored.
+            Salary min/max, ISO 4217 currency and pay period. A single figure is the min, max null. Return the full number, expanding shorthand ("1.5k" → 1500). All null if no salary. Already known fields are ignored.
             """,
             SchemaFragment = """
             {
@@ -185,11 +138,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 8,
             Name = "seniority",
             PromptFragment = """
-            Determine the seniority level(s) for this position.
-            Base this on explicit keywords in the title or description, on the years of experience required,
-            or on the overall context of responsibilities and requirements when no explicit level is stated.
-            If it isn't clear which single level applies, return multiple adjacent levels rather than guessing one.
-            If there isn't enough information to even approximate a level, return an empty list.
+            Seniority level(s) from keywords or years of experience; if no level is stated, estimate it from responsibilities and requirements. If unsure, return at most 2 adjacent levels. Empty only if there is no clue at all.
             """,
             SchemaFragment = """
             {
@@ -206,13 +155,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 9,
             Name = "technologies",
             PromptFragment = """
-            List the named technologies, tools, software, frameworks, programming languages and platforms this position
-            requires (e.g. "react", "postgresql", "kubernetes", "sap", "excel", "autocad", "photoshop"). Include only
-            concrete named products — never generic skills, personal qualities or qualifications such as "communication",
-            "teamwork", "computer literacy" or "driving licence". Use the common canonical name in lowercase, without
-            versions or suffixes: "react" not "React.js" or "React 18", "postgresql" not "Postgres", "c#" not "CSharp".
-            List only what the text actually mentions — never infer what a position of this kind usually needs. Return an
-            empty list if none are mentioned.
+            Named technologies, tools, software, frameworks, programming languages and platforms the position requires (e.g. react, sap mm, excel). Only concrete products, no generic skills or qualifications. Canonical lowercase name without versions ("react" not "React.js", "postgresql" not "Postgres"); keep vendor prefixes ("sap mm", not "mm"). Only what the text mentions.
             """,
             SchemaFragment = """
             {

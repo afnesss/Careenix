@@ -1,3 +1,4 @@
+using Careenix.Data.Embeddings;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -22,6 +23,6 @@ public class UserPreferencesConfiguration : IEntityTypeConfiguration<UserPrefere
 
         builder.Property(p => p.Education).HasMaxLength(50);
 
-        builder.Property(x => x.Embedding).HasColumnType("vector(512)");
+        builder.Property(x => x.Embedding).HasColumnType($"vector({EmbeddingText.Dimensions})");
     }
 }

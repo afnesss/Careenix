@@ -6,6 +6,7 @@ using Careenix.Jobs.Enrichment.FieldModules;
 using Careenix.Jobs.Enrichment.Services.Implementations;
 using Microsoft.Extensions.Options;
 using OpenAI.Chat;
+using OpenAI.Embeddings;
 
 namespace Careenix.Jobs.Configuration;
 
@@ -29,6 +30,12 @@ public static class EnrichmentConfiguration
         {
             var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
             return new ChatClient(options.Model, options.ApiKey);
+        });
+
+        services.AddSingleton(serviceProvider =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
+            return new EmbeddingClient(options.EmbeddingModel, options.ApiKey);
         });
 
 

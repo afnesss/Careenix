@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Careenix.Data.Embeddings;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -59,7 +60,7 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.HasIndex(vacancy => vacancy.SearchVector)
             .HasMethod("GIN");
 
-        builder.Property(x => x.Embedding).HasColumnType("vector(512)");
+        builder.Property(x => x.Embedding).HasColumnType($"vector({EmbeddingText.Dimensions})");
     }
 
     private static void ConfigureJsonbCollection<T>(PropertyBuilder<ICollection<T>> property)

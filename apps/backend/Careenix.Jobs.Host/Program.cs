@@ -65,6 +65,7 @@ foreach (var source in sources)
 }
 
 recurringJobManager.AddOrUpdate<EnrichRunner>("enrich", runner => runner.RunAsync(CancellationToken.None), Cron.MinuteInterval(15));
+recurringJobManager.AddOrUpdate<EmbeddingRunner>("embedding", runner => runner.RunAsync(CancellationToken.None), Cron.MinuteInterval(15));
 
 app.MapGet("/", () => "Hello World!");
 app.UseHangfireDashboard();

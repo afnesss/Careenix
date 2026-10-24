@@ -72,10 +72,6 @@ public class VacancyEnrichService(
         Description: {vacancy.DescriptionText}
         """;
 
-        logger.LogInformation("Requesting fields: [{Fields}], schema: {Schema}",
-        string.Join(", ", selectedModules.Select(m => m.Name)),
-        schemaJson.ToString());
-
         var completion = await client.CompleteChatAsync(
         [new SystemChatMessage(SystemPrompt),
         new UserChatMessage(prompt)],

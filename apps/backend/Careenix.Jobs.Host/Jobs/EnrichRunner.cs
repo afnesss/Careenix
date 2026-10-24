@@ -1,3 +1,4 @@
+using System.ClientModel;
 using Careenix.Data;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Enrichment.Services;
@@ -40,6 +41,11 @@ public class EnrichRunner(IVacancyEnrichService enrichService, CareenixDbContext
                 catch (OperationCanceledException ex)
                 {
                     logger.LogWarning(ex, "Operation was canceled for {SourceKey}/{ExternalId}", vacancy.SourceKey, vacancy.ExternalId);
+                }
+                catch (ClientResultException ex) when (ex.Status == 429)
+                {
+                    logger.LogCritical(ex, "OpenAI rate limit or quota exceeded, stopping enrichment");
+                    timeLimit.Cancel();
                 }
                 catch (Exception ex)
                 {

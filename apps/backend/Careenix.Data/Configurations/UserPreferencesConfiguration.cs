@@ -21,5 +21,7 @@ public class UserPreferencesConfiguration : IEntityTypeConfiguration<UserPrefere
         builder.Property(p => p.Currency).HasMaxLength(3);
 
         builder.Property(p => p.Education).HasMaxLength(50);
+
+        builder.Property(x => x.Embedding).HasColumnType("vector(512)");
     }
 }

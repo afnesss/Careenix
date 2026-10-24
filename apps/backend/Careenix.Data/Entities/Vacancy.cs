@@ -1,6 +1,7 @@
 using Careenix.Data.Entities.Base;
 using Careenix.Data.ValueObjects;
 using NpgsqlTypes;
+using Pgvector;
 
 namespace Careenix.Data.Entities;
 
@@ -73,4 +74,6 @@ public class Vacancy : EntityBase, IAuditable
     public DateTime? UpdatedAt { get; set; }
 
     public NpgsqlTsVector SearchVector { get; set; } = default!;
+
+    public Vector? Embedding { get; set; }
 }

@@ -1,4 +1,5 @@
 using Careenix.Data.Entities.Base;
+using Pgvector;
 
 namespace Careenix.Data.Entities;
 
@@ -22,6 +23,8 @@ public class UserPreferences : EntityBase, IAuditable
     public string? Currency { get; set; }
 
     public string[] ExcludedSources { get; set; } = [];
+
+    public Vector? Embedding { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
 }

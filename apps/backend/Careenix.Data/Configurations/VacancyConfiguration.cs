@@ -58,6 +58,8 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
 
         builder.HasIndex(vacancy => vacancy.SearchVector)
             .HasMethod("GIN");
+
+        builder.Property(x => x.Embedding).HasColumnType("vector(512)");
     }
 
     private static void ConfigureJsonbCollection<T>(PropertyBuilder<ICollection<T>> property)

@@ -12,7 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    opt.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default"),
+        npsgl => npsgl.UseVector()));
 
 builder.Services.AddSingleton<EnrichmentFieldCatalog>();
 

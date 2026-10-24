@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
@@ -21,6 +22,7 @@ namespace Careenix.Data.Migrations
                 .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Careenix.Data.Entities.AppUser", b =>
@@ -265,6 +267,9 @@ namespace Careenix.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Vector>("Embedding")
+                        .HasColumnType("vector(512)");
+
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -374,6 +379,9 @@ namespace Careenix.Data.Migrations
 
                     b.Property<string>("Education")
                         .HasColumnType("text");
+
+                    b.Property<Vector>("Embedding")
+                        .HasColumnType("vector(512)");
 
                     b.PrimitiveCollection<string[]>("EmploymentType")
                         .IsRequired()

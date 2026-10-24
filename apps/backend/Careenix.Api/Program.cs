@@ -14,7 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<CareenixDbContext>(opt =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    opt.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default"),
+        npsgl => npsgl.UseVector()));
 
 var clientUrl = builder.Configuration[$"{ClientOptions.SectionName}:{nameof(ClientOptions.Url)}"]
     ?? throw new InvalidOperationException("Client:Url is not configured.");

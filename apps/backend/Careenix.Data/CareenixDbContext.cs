@@ -20,6 +20,7 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   protected override void OnModelCreating(ModelBuilder builder)
   {
     base.OnModelCreating(builder);
+    builder.HasPostgresExtension("vector");
 
     builder.ApplyConfigurationsFromAssembly(typeof(CareenixDbContext).Assembly);
 

@@ -112,7 +112,7 @@ public static class TestEndpoints
                         $"remote=[{string.Join(",", vacancy.RemoteType)}], " +
                         $"employment=[{string.Join(",", vacancy.EmploymentType)}], " +
                         $"salary={vacancy.SalaryMin}-{vacancy.SalaryMax} {vacancy.Currency}/{vacancy.SalaryUnit}, " +
-                        $"language=[{string.Join(",", vacancy.Language.Select(l => $"{l.Language}:{l.Level}"))}], " +
+                        $"language=[{string.Join(",", vacancy.Language)}], " +
                         $"technologies=[{string.Join(",", vacancy.Technologies)}], " +
                         $"industries=[{string.Join(",", vacancy.IndustryGroup)}], " +
                         $"city=[{string.Join(",", vacancy.City)}], " +

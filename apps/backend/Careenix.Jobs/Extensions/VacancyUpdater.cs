@@ -1,5 +1,6 @@
 using Careenix.Data;
 using Careenix.Data.Entities;
+using Careenix.Jobs.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace Careenix.Jobs.Extensions;
@@ -16,7 +17,7 @@ public static class VacancyUpdater
 
     if (existing is null)
     {
-      if (!incoming.IsActive)
+      if (!incoming.IsActive || ForeignScriptDetector.IsForeign(incoming.Title + " " + incoming.DescriptionText))
       {
         return null;
       }

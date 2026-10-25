@@ -8,6 +8,10 @@ namespace Careenix.Jobs.Sources.Startupjobs;
 public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logger)
 {
   private static readonly TimeSpan MinInterval = TimeSpan.FromSeconds(3.2);
+  private const int PageLimit = 50;//max page limit for startup jobs, default - 20
+
+  private static readonly SemaphoreSlim Throttle = new(1, 1); // first 1 - number of start keys, second 1 - max number of keys at a time
+  private static DateTime nextRequestAt = DateTime.MinValue;
 
   private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
   {
@@ -24,21 +28,24 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
 
     while (hasMore)
     {
+      List<string> query = [$"limit={PageLimit}"];
 
       if (countryCode is not null && countryCode.Length == 2)
       {
-        apiUrl = apiUrl.Contains("?") ? apiUrl + "&" : apiUrl + "?";
-        apiUrl += $"country={countryCode}";
+        query.Add($"country={countryCode}");
       }
       if (nextCursor.HasValue)
       {
-        apiUrl = apiUrl.Contains("?") ? apiUrl + "&" : apiUrl + "?";
-        apiUrl += $"starting_after={nextCursor.Value}";
+        query.Add($"starting_after={nextCursor.Value}");
       }
 
-      var response = await http.GetFromJsonAsync<StartupjobsResponse>(apiUrl, JsonOptions, ct)
+      string url = $"{apiUrl}?{string.Join('&', query)}";
+
+      await WaitForSlotAsync(ct);
+
+      var response = await http.GetFromJsonAsync<StartupjobsResponse>(url, JsonOptions, ct)
           ?? throw new InvalidOperationException(
-              $"Startup.jobs returned an empty body for {apiUrl}");
+              $"Startup.jobs returned an empty body for {url}");
 
       offers.AddRange(response.Data);
 
@@ -49,14 +56,29 @@ public class StartupjobsClient(HttpClient http, ILogger<StartupjobsClient> logge
 
       hasMore = response.HasMore && response.NextCursor.HasValue;
       nextCursor = response.NextCursor;
-
-      if (hasMore)
-        await Task.Delay(MinInterval, ct);
     }
 
     logger.LogInformation("{Country}: finished, {Total} offers collected",
         countryCode ?? "all", offers.Count);
 
     return offers.ToArray();
+  }
+
+  //if verify runner and normal runner run at the same time, keep mininterval between every request to respect rate limit
+  private static async Task WaitForSlotAsync(CancellationToken ct)
+  {
+    await Throttle.WaitAsync(ct);
+    try
+    {
+      TimeSpan wait = nextRequestAt - DateTime.UtcNow;
+      if (wait > TimeSpan.Zero)
+        await Task.Delay(wait, ct);
+
+      nextRequestAt = DateTime.UtcNow + MinInterval;
+    }
+    finally
+    {
+      Throttle.Release();
+    }
   }
 }

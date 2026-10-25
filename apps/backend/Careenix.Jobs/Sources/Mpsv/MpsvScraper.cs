@@ -37,7 +37,7 @@ public class MpsvScraper(
 
       return await FeedScraper.RunAsync(
           token => _client.GetFeedAsync(token),
-          offer => _mapper.Map(offer, lastRunAt),
+          offer => _mapper.Map(offer, lastRunAt, _codelists),
           _db,
           _logger,
           SourceKey,

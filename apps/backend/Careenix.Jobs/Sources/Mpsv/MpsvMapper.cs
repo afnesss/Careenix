@@ -8,9 +8,9 @@ using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.Mpsv;
 
-public class MpsvMapper(MpsvCodelistProvider codelists)
+public class MpsvMapper
 {
-    public Vacancy? Map(MpsvOffer offer, DateTime? lastRunAt)
+    public Vacancy? Map(MpsvOffer offer, DateTime? lastRunAt, MpsvCodelistProvider codelists)
     {
         if (string.IsNullOrWhiteSpace(offer.ReferencniCislo)
         || lastRunAt is not null && offer.DatumZmeny <= lastRunAt)
@@ -145,7 +145,7 @@ public class MpsvMapper(MpsvCodelistProvider codelists)
             blocks.Add(new DescriptionBlock { Type = "paragraph", Text = $"Vhodné pro: {string.Join(", ", vhodnosti)}" });
         }
 
-        var informace = ContactInfoRemover.Remove(offer.UpresnujiciInformace?.Cs);
+        var informace = offer.UpresnujiciInformace?.Cs;
 
         if (!string.IsNullOrWhiteSpace(informace))
         {

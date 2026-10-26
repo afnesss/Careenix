@@ -1,5 +1,6 @@
 using Careenix.Business.Models;
 using Careenix.Data;
+using Careenix.Data.Constants;
 using Careenix.Data.Embeddings;
 using Careenix.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -86,7 +87,7 @@ public class UserPreferencesService(
     {
         entity.DesiredRoles = model.DesiredRoles;
         entity.CountryCode = model.CountryCode;
-        entity.City = model.City;
+        entity.City = CityNames.ToCanonical(model.City);
         entity.Seniority = model.Seniority;
         entity.EmploymentType = model.EmploymentType;
         entity.RemoteType = model.RemoteType;

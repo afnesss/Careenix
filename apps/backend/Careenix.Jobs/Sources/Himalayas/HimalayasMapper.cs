@@ -17,6 +17,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
         ["Entry-level"] = VacancySeniority.Junior,
         ["Mid-level"] = VacancySeniority.Middle,
         ["Senior"] = VacancySeniority.Senior,
+        ["Manager"] = VacancySeniority.Lead,
         ["Director"] = VacancySeniority.Head,
         ["Executive"] = VacancySeniority.Head
     };
@@ -103,7 +104,7 @@ public class HimalayasMapper(DescriptionParser parser, ILogger<HimalayasMapper> 
             OriginalLanguage = languageDetector.DetectOrEmpty(parsed.PlainText),
             RemoteType = [VacancyRemoteType.Remote.ToKebabCase()],
             PostedAt = DateTimeOffset.FromUnixTimeSeconds(offer.PubDate).UtcDateTime,
-            IsActive = true
+            IsActive = offer.ExpiryDate is null || DateTimeOffset.FromUnixTimeSeconds(offer.ExpiryDate.Value).UtcDateTime > DateTime.UtcNow
         };
     }
 }

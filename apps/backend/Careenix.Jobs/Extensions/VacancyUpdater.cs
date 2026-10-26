@@ -1,4 +1,5 @@
 using Careenix.Data;
+using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ public static class VacancyUpdater
   public static async Task<bool?> UpsertAsync(this CareenixDbContext db, Vacancy incoming, CancellationToken ct)
   {
     incoming.LocationRaw = Truncate(incoming.LocationRaw, LocationRawMaxLength);
+    incoming.City = CityNames.ToCanonical(incoming.City);
 
     Vacancy? existing = await db.Vacancies.FirstOrDefaultAsync(v => v.ExternalId == incoming.ExternalId && v.SourceKey == incoming.SourceKey, ct);
 

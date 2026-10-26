@@ -14,7 +14,17 @@ public class VacanciesController(IVacancyService vacancyService) : ApiController
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        var response = await vacancyService.GetBestVacanciesAsync(userId);
+        var response = await vacancyService.GetBestVacancies(userId);
         return Ok(response);
     }
+
+    [HttpGet("cities")]
+    public async Task<ActionResult<MatchedVacancy>> GetCities(
+        [FromQuery] string? lang
+    )
+    {
+        var response = await vacancyService.GetCityOptions(lang);
+        return Ok(response);
+    }
+
 }

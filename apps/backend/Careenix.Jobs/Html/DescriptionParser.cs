@@ -21,6 +21,13 @@ public class DescriptionParser(HtmlParser parser)
 
     RecursiveNodeParser(document.Body!.Children, blocks);
 
+    var textContent = document.Body.TextContent.Replace('\u00A0', ' ').Trim();
+
+    if (blocks.Count == 0 && !string.IsNullOrWhiteSpace(textContent))
+    {
+      blocks.Add(new DescriptionBlock { Type = "paragraph", Text = textContent });
+    }
+
     var plainText = string.Join('\n', blocks.SelectMany(b => b.Items ?? [b.Text!]));
 
     return new ParsedDescription(blocks, plainText);

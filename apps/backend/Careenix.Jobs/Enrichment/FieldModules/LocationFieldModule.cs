@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 
 namespace Careenix.Jobs.Enrichment.FieldModules;
@@ -15,7 +16,7 @@ public class LocationFieldModule : IEnrichmentFieldModule
         if (response["location"] is not JsonObject location) return;
 
         var cities = location["city"]?.AsArray().Select(n => n?.GetValue<string>()).Where(c => c is not null) ?? [];
-        vacancy.City = [.. vacancy.City, .. cities.Where(c => !vacancy.City.Contains(c!, StringComparer.OrdinalIgnoreCase))!];
+        vacancy.City = CityNames.ToCanonical([.. vacancy.City, .. cities.OfType<string>()]);
 
         var countries = location["country_code"]?.AsArray().Select(n => n?.GetValue<string>()).Where(c => c is not null) ?? [];
         vacancy.CountryCode = [.. vacancy.CountryCode, .. countries.Where(c => !vacancy.CountryCode.Contains(c!, StringComparer.OrdinalIgnoreCase))!];

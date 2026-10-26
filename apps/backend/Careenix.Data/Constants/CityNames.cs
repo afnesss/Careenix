@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
 using Careenix.Data.Common;
 
 namespace Careenix.Data.Constants;
 
 public static class CityNames
 {
+    private static readonly Regex DistrictPattern = new(@"\s+\d+(-.*)?$", RegexOptions.Compiled);
+
     public static readonly Dictionary<string, CityName> ByCanonical = new()
     {
         ["Prague"] = new("Praha", ["Prag", "Praga", "Прага"]),
@@ -77,8 +80,9 @@ public static class CityNames
     public static string[] ToCanonical(string[] cities) =>
     [
         .. cities
-            .Where(c => !string.IsNullOrWhiteSpace(c))
-            .Select(c => ByAnyName.TryGetValue(TextNormalizer.Normalize(c), out var canonical) ? canonical : c.Trim())
+            .Select(c => DistrictPattern.Replace(c, string.Empty).Trim())
+            .Where(c => c.Length > 0)
+            .Select(c => ByAnyName.TryGetValue(TextNormalizer.Normalize(c), out var canonical) ? canonical : c)
             .Distinct()
     ];
 }

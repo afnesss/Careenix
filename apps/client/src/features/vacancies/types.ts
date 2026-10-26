@@ -1,0 +1,93 @@
+export type SalaryUnit = 'month' | 'hour' | 'year' | 'week' | 'fortnight' | 'day'
+
+export type RemoteType = 'on-site' | 'hybrid' | 'remote'
+
+export type EmploymentType =
+  | 'full-time'
+  | 'full-time-hpp'
+  | 'part-time'
+  | 'part-time-dpp'
+  | 'part-time-dpc'
+  | 'contract'
+  | 'internship'
+  | 'freelance'
+  | 'temporary'
+  | 'civil-service'
+  | 'volunteer'
+
+export type Seniority =
+  | 'no-experience'
+  | 'trainee'
+  | 'junior'
+  | 'middle'
+  | 'senior'
+  | 'staff'
+  | 'principal'
+  | 'lead'
+  | 'head'
+
+export type MatchCriterionType =
+  | 'city'
+  | 'industry'
+  | 'seniority'
+  | 'employment-type'
+  | 'remote-type'
+  | 'technology'
+  | 'language'
+  | 'education'
+  | 'desired-role'
+
+export type CompanyInfo = {
+  name: string | null
+  logoUrl: string | null
+}
+
+export type SourceInfo = {
+  name: string
+  logoUrl: string | null
+}
+
+export type LocationInfo = {
+  city: string[]
+  countryCode: string[]
+  remoteType: RemoteType[]
+}
+
+export type SalaryInfo = {
+  min: number | null
+  max: number | null
+  currency: string | null
+  unit: SalaryUnit | null
+}
+
+export type MatchedCriterion = {
+  type: MatchCriterionType
+  value: string | null
+}
+
+export type MatchInfo = {
+  percent: number
+  criteria: MatchedCriterion[]
+}
+
+export type MatchedVacancy = {
+  id: string
+  title: string
+  company: CompanyInfo
+  source: SourceInfo
+  location: LocationInfo
+  salary: SalaryInfo | null
+  employmentType: EmploymentType[]
+  seniority: Seniority[]
+  technologies: string[]
+  language: string[]
+  education: string | null
+  postedAt: string | null
+  match: MatchInfo | null
+}
+
+export type VacancyCardProps = {
+  vacancy: MatchedVacancy
+  salaryLabel?: string
+  seniorityLabel?: string
+}

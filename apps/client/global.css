@@ -29,6 +29,7 @@
 
   --c-success:      #1e7628;
   --c-warning:      #c86e0e;
+  --c-orange:       #d2541b;
   --c-error:        #C81E1E;}
 
 /* ---------- Design tokens (dark) ---------- */
@@ -58,6 +59,7 @@
 
   --c-success:      #00BC5F;
   --c-warning:      #FFB900;
+  --c-orange:       #FF8A4C;
   --c-error:        #FF6467;
 }
 
@@ -87,6 +89,7 @@
 
   --color-success:      var(--c-success);
   --color-warning:      var(--c-warning);
+  --color-orange:       var(--c-orange);
   --color-error:        var(--c-error);
 }
 

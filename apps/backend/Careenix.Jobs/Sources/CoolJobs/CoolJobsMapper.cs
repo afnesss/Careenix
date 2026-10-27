@@ -19,7 +19,7 @@ public class CoolJobsMapper()
 
         if (lower.Contains("hpp"))
         {
-            return VacancyEmploymentType.FullTimeHpp;
+            return VacancyEmploymentType.FullTime;
         }
 
         if (lower.Contains("kontrakt"))

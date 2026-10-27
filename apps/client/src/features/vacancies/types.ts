@@ -4,7 +4,6 @@ export type RemoteType = 'on-site' | 'hybrid' | 'remote'
 
 export type EmploymentType =
   | 'full-time'
-  | 'full-time-hpp'
   | 'part-time'
   | 'part-time-dpp'
   | 'part-time-dpc'

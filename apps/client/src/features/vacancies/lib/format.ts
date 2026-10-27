@@ -1,7 +1,6 @@
 import {
   DAY_MS,
   EMPLOYMENT_LABELS,
-  FULL_TIME_TYPES,
   NBSP,
   REMOTE_LABELS,
   SALARY_UNIT_LABELS,
@@ -72,7 +71,7 @@ function remoteBadge(vacancy: MatchedVacancy): string | null {
 
 function employmentBadges(vacancy: MatchedVacancy): string[] {
   return vacancy.employmentType
-    .filter((value) => !FULL_TIME_TYPES.includes(value))
+    .filter((value) => value !== 'full-time')
     .map((value) => EMPLOYMENT_LABELS[value])
 }
 

@@ -9,8 +9,9 @@ import { Switch } from '@/shared/ui/switch'
 import { useState } from 'react'
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue, useComboboxAnchor } from '@/shared/ui/combobox'
 import { Button } from '@/shared/ui/button'
+import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 
-const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"]
+const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro", "Nuxt.js", "Remix", "Astro"]
 const UiPreviewPage = () => {
   const [boolA, setBoolA] = useState(true);
   const [value, setValue] = useState<string[]>([])
@@ -57,7 +58,7 @@ const UiPreviewPage = () => {
             </div>
             <div className='flex flex-wrap items-center gap-5 mt-4'>
               <Combobox items={frameworks}>
-                <ComboboxInput placeholder="Select a framework" />
+                <ComboboxInput placeholder="Select a framework" className="max-w-sm" />
                 <ComboboxContent>
                   <ComboboxEmpty>No items found.</ComboboxEmpty>
                   <ComboboxList>
@@ -75,7 +76,7 @@ const UiPreviewPage = () => {
                 value={value}
                 onValueChange={setValue}
               >
-                <ComboboxChips ref={anchor}>
+                <ComboboxChips ref={anchor} className="w-70">
                   <ComboboxValue>
                     {value.map((item) => (
                       <ComboboxChip key={item}>{item}</ComboboxChip>
@@ -100,6 +101,17 @@ const UiPreviewPage = () => {
               <Button variant={"social"}>Social</Button>
               <Button variant={"ghost"}>Ghost</Button>
             </div>
+            <ToggleGroup variant="outline" type="multiple">
+              <ToggleGroupItem value="bold" aria-label="Toggle bold">
+                Junior
+              </ToggleGroupItem>
+              <ToggleGroupItem value="italic" aria-label="Toggle italic">
+                Middle
+              </ToggleGroupItem>
+              <ToggleGroupItem value="strikethrough" aria-label="Toggle strikethrough">
+                Senior
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
           <div className="mt-8 flex flex-col gap-4">
             {MOCK_VACANCIES.map((vacancy) => (

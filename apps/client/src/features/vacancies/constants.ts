@@ -4,8 +4,6 @@ const NBSP = ' '
 
 const DAY_MS = 86_400_000
 
-const FULL_TIME_TYPES: EmploymentType[] = ['full-time', 'full-time-hpp']
-
 const REMOTE_LABELS: Record<RemoteType, string> = {
   'on-site': 'On-site',
   hybrid: 'Hybrid',
@@ -14,7 +12,6 @@ const REMOTE_LABELS: Record<RemoteType, string> = {
 
 const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {
   'full-time': 'Full-time',
-  'full-time-hpp': 'Full-time',
   'part-time': 'Part-time',
   'part-time-dpp': 'Part-time (DPP)',
   'part-time-dpc': 'Part-time (DPČ)',
@@ -68,7 +65,6 @@ const MATCH_LIMIT = 3
 export {
   DAY_MS,
   EMPLOYMENT_LABELS,
-  FULL_TIME_TYPES,
   MATCH_LIMIT,
   NBSP,
   REMOTE_LABELS,

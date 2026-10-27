@@ -59,6 +59,8 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         var (exactSeniority, nearSeniority) = SeniorityLevels.Expand(preferences.Seniority);
         string[] allowedSeniority = [.. exactSeniority, .. nearSeniority];
 
+        string[] acceptedEmployment = EmploymentTypes.Expand(preferences.EmploymentType);
+
         string[] satisfiedEducation = EducationLevels.Satisfied(preferences.Education);
 
         var (satisfiedLanguage, nearLanguage) = LanguageLevels.Satisfied(preferences.Language);
@@ -107,7 +109,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                     (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
                     (v.Seniority.Any(s => exactSeniority.Contains(s)) ? weights.Seniority
                         : v.Seniority.Any(s => nearSeniority.Contains(s)) ? weights.Seniority * 0.5m : 0m) +
-                    (v.EmploymentType.Any(e => preferences.EmploymentType.Contains(e)) ? weights.EmploymentType : 0m) +
+                    (v.EmploymentType.Any(e => acceptedEmployment.Contains(e)) ? weights.EmploymentType : 0m) +
                     (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? weights.RemoteType : 0m) +
                     (v.Education == null || satisfiedEducation.Contains(v.Education) ? weights.Education : 0m) +
                     (v.Language.Length == 0
@@ -151,10 +153,10 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             x.Vacancy.Language,
             x.Vacancy.Education,
             x.Vacancy.PostedAt,
-            BuildMatch(x.Vacancy, x.Score, maxScore, preferences, satisfiedEducation, satisfiedLanguage)))];
+            BuildMatch(x.Vacancy, x.Score, maxScore, preferences, acceptedEmployment, satisfiedEducation, satisfiedLanguage)))];
     }
 
-    private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, decimal maxScore, Preferences preferences, string[] satisfiedEducation, string[] satisfiedLanguage)
+    private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, decimal maxScore, Preferences preferences, string[] acceptedEmployment, string[] satisfiedEducation, string[] satisfiedLanguage)
     {
         if (maxScore == 0m) return null;
 
@@ -166,7 +168,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             .. Matched(vacancy.City, preferences.City, "city"),
             .. Matched(vacancy.IndustryGroup, preferences.IndustryGroup, "industry"),
             .. Matched(vacancy.Seniority, preferences.Seniority, "seniority"),
-            .. Matched(vacancy.EmploymentType, preferences.EmploymentType, "employment-type"),
+            .. Matched(vacancy.EmploymentType, acceptedEmployment, "employment-type"),
             .. Matched(vacancy.RemoteType, preferences.RemoteType, "remote-type"),
             .. Matched(vacancy.Technologies, preferences.Technologies, "technology"),
             .. Matched(vacancy.Language, satisfiedLanguage, "language"),

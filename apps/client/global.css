@@ -91,6 +91,19 @@
   --color-warning:      var(--c-warning);
   --color-orange:       var(--c-orange);
   --color-error:        var(--c-error);
+
+  --color-background:         var(--c-bg);
+  --color-foreground:         var(--c-text);
+  --color-border:             var(--c-border);
+  --color-input:              var(--c-border);
+  --color-ring:               var(--c-gold);
+  --color-popover:            var(--c-surface);
+  --color-popover-foreground: var(--c-text);
+  --color-primary:            var(--c-gold);
+  --color-primary-foreground: var(--c-on-gold);
+  --color-muted:              var(--c-soft);
+  --color-muted-foreground:   var(--c-text-muted);
+  --color-destructive:        var(--c-error);
 }
 
 @utility glow-top {

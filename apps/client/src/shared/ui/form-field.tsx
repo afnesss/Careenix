@@ -6,13 +6,13 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { cn } from '@/shared/lib/cn'
 
-type FormFieldProps = React.ComponentProps<'input'> & {
+type FormFieldProps = React.ComponentProps<typeof Input> & {
   label: string
   action?: React.ReactNode
   hint?: string
   error?: string
   icon?: LucideIcon
-  control?: React.ComponentType<React.ComponentProps<'input'>>
+  control?: React.ComponentType<React.ComponentProps<typeof Input>>
   className?: string
   inputClassName?: string
 }
@@ -24,6 +24,7 @@ function FormField({
   error,
   icon: Icon,
   control: Control = Input,
+  size = 'lg',
   className,
   inputClassName,
   id,
@@ -52,6 +53,7 @@ function FormField({
 
         <Control
           id={fieldId}
+          size={size}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(Icon && 'pl-10', inputClassName)}

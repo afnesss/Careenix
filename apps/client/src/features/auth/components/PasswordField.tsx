@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Input } from '@/shared/ui/input'
 
-function PasswordField({ className, ...props }: React.ComponentProps<'input'>) {
+function PasswordField({ className, ...props }: React.ComponentProps<typeof Input>) {
   const [isVisible, setIsVisible] = useState(false)
   const label = isVisible ? 'Hide password' : 'Show password'
 

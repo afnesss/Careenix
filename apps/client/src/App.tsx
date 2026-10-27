@@ -3,7 +3,7 @@ import { AuthDialog } from '@/features/auth/components/AuthDialog'
 import HomePage from './pages/home/HomePage'
 import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ResetPasswordPage from './pages/reset-password/ResetPasswordPage'
-import DashboardPage from './pages/dashboard/DashboardPage'
+import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 
 function App() {
@@ -13,6 +13,7 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/ui-preview" element={<UiPreviewPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />

@@ -19,6 +19,7 @@ const navLinkClasses = cn(
 const NAV_LINKS = [
   { label: 'Features', href: '#features' },
   { label: 'How it helps', href: '#how-it-helps' },
+  { label: 'Components', href: '/ui-preview' },
 ]
 
 const logoClasses = cn(
@@ -57,11 +58,11 @@ function Header({ minimal = false }: { minimal?: boolean }) {
             )}
 
             <div className="flex items-center gap-2">
-              <LanguageSwitcher
+              {/* <LanguageSwitcher
                 value={language}
                 onChange={setLanguage}
                 className={minimal ? undefined : 'hidden sm:inline-flex'}
-              />
+              /> */}
               <ThemeToggle />
 
               {!minimal && (
@@ -118,10 +119,10 @@ function Header({ minimal = false }: { minimal?: boolean }) {
                     ))}
                   </nav>
 
-                  <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
+                  {/* <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
                     <span className="text-sm text-text-muted">Language</span>
                     <LanguageSwitcher value={language} onChange={setLanguage} />
-                  </div>
+                  </div> */}
                   <div className='grid grid-cols-2 gap-5'>
                     <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
                       Log in

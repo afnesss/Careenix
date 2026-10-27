@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/shared/ui/input'
 import { Switch } from '@/shared/ui/switch'
 import { useState } from 'react'
-import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxValue, useComboboxAnchor } from '@/shared/ui/combobox'
+import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue, useComboboxAnchor } from '@/shared/ui/combobox'
 import { Button } from '@/shared/ui/button'
 
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"]
@@ -82,6 +82,7 @@ const UiPreviewPage = () => {
                     ))}
                   </ComboboxValue>
                   <ComboboxChipsInput placeholder="Add framework" />
+                  <ComboboxTrigger className="ml-auto" />
                 </ComboboxChips>
                 <ComboboxContent anchor={anchor}>
                   <ComboboxEmpty>No items found.</ComboboxEmpty>

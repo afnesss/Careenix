@@ -91,7 +91,7 @@ public class UserPreferencesService(
         entity.Seniority = model.Seniority;
         entity.EmploymentType = model.EmploymentType;
         entity.RemoteType = model.RemoteType;
-        entity.Technologies = model.Technologies;
+        entity.Technologies = TechnologyNames.ToCanonical(model.Technologies);
         entity.IndustryGroup = model.IndustryGroup;
         entity.Language = model.Language;
         entity.Education = model.Education;

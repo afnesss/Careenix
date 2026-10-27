@@ -252,6 +252,7 @@ function ComboboxChips({
         'transition-[color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none',
         'hover:border-text-body/25',
         'focus-within:border-gold focus-within:ring-3 focus-within:ring-gold/25',
+        'has-[[data-popup-open]]:border-gold has-[[data-popup-open]]:ring-3 has-[[data-popup-open]]:ring-gold/25',
         'has-aria-invalid:border-error has-aria-invalid:ring-3 has-aria-invalid:ring-error/20',
         'has-data-[slot=combobox-chip]:px-1',
         className

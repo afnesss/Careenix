@@ -1,0 +1,290 @@
+using System.Text.RegularExpressions;
+using Careenix.Data.Common;
+
+namespace Careenix.Data.Constants;
+
+public static class TechnologyNames
+{
+    private static readonly Regex NonKeyChars = new(@"[^\p{L}\p{N}#+]", RegexOptions.Compiled);
+
+    public static readonly Dictionary<string, string[]> ByCanonical = new()
+    {
+        ["Python"] = [],
+        ["Java"] = [],
+        ["JavaScript"] = ["js"],
+        ["TypeScript"] = ["ts"],
+        ["Go"] = ["golang"],
+        ["C"] = [],
+        ["C#"] = ["csharp", "c sharp"],
+        ["C++"] = ["cpp"],
+        [".NET"] = ["dotnet", ".net core", "dotnet core"],
+        ["Rust"] = [],
+        ["Kotlin"] = [],
+        ["PHP"] = [],
+        ["Ruby"] = [],
+        ["Swift"] = [],
+        ["Scala"] = [],
+        ["R"] = [],
+        ["Bash"] = [],
+        ["PowerShell"] = [],
+        ["HTML"] = ["html5"],
+        ["CSS"] = ["css3"],
+        ["SQL"] = [],
+        ["NoSQL"] = [],
+        ["GraphQL"] = [],
+        ["gRPC"] = [],
+        ["JSON"] = [],
+        ["XML"] = [],
+        ["REST API"] = ["rest", "restful", "restful api", "rest apis"],
+        ["OAuth"] = ["oauth2", "oauth 2.0"],
+        ["TCP/IP"] = [],
+        ["WebSockets"] = ["websocket"],
+        ["OpenAPI"] = [],
+        ["Swagger"] = [],
+        ["IoT"] = ["internet of things"],
+
+        ["React"] = ["react.js", "reactjs"],
+        ["React Native"] = [],
+        ["Next.js"] = [],
+        ["Vue.js"] = ["vue", "vue 3"],
+        ["jQuery"] = [],
+        ["Angular"] = [],
+        ["Redux"] = [],
+        ["Tailwind CSS"] = ["tailwind"],
+        ["Node.js"] = ["node"],
+        ["NestJS"] = ["nest"],
+        ["Spring Boot"] = [],
+        ["Spring"] = ["spring framework"],
+        ["Django"] = [],
+        ["Flask"] = [],
+        ["FastAPI"] = [],
+        ["Laravel"] = [],
+        ["Flutter"] = [],
+        ["WordPress"] = [],
+        ["Vite"] = [],
+        ["Webpack"] = [],
+        ["Jest"] = [],
+        ["Vitest"] = [],
+        ["Playwright"] = [],
+        ["Cypress"] = [],
+        ["Selenium"] = [],
+        ["Postman"] = [],
+        ["pytest"] = [],
+
+        ["PostgreSQL"] = ["postgres", "psql"],
+        ["MySQL"] = [],
+        ["MariaDB"] = [],
+        ["SQL Server"] = ["mssql", "ms sql", "microsoft sql server", "ms sql server"],
+        ["Oracle"] = ["oracle db", "oracle database"],
+        ["MongoDB"] = ["mongo"],
+        ["Redis"] = [],
+        ["Elasticsearch"] = ["elastic", "elastic search"],
+        ["OpenSearch"] = [],
+        ["ClickHouse"] = [],
+        ["Snowflake"] = [],
+        ["BigQuery"] = ["google bigquery"],
+        ["Databricks"] = [],
+        ["dbt"] = [],
+        ["Kafka"] = ["apache kafka"],
+        ["RabbitMQ"] = [],
+        ["Airflow"] = ["apache airflow"],
+        ["Spark"] = ["apache spark"],
+        ["PySpark"] = [],
+
+        ["AWS"] = ["amazon web services"],
+        ["Amazon"] = [],
+        ["Amazon S3"] = ["s3", "aws s3"],
+        ["Amazon EC2"] = ["ec2", "aws ec2"],
+        ["Amazon EKS"] = ["eks", "aws eks"],
+        ["Amazon ECS"] = ["ecs", "aws ecs"],
+        ["Amazon RDS"] = ["rds", "aws rds"],
+        ["Amazon SQS"] = ["sqs", "aws sqs"],
+        ["Amazon DynamoDB"] = ["dynamodb", "aws dynamodb"],
+        ["Amazon Redshift"] = ["redshift", "aws redshift"],
+        ["Amazon CloudWatch"] = ["cloudwatch", "aws cloudwatch"],
+        ["AWS Lambda"] = ["lambda"],
+        ["AWS CloudFormation"] = ["cloudformation"],
+        ["AWS IAM"] = ["iam"],
+        ["Azure"] = ["microsoft azure"],
+        ["Azure Functions"] = ["azure function"],
+        ["Azure DevOps"] = [],
+        ["Google Cloud"] = ["gcp", "google cloud platform"],
+        ["Vertex AI"] = [],
+        ["Microsoft Entra ID"] = ["entra id", "azure ad", "azure active directory"],
+        ["Active Directory"] = [],
+
+        ["Docker"] = [],
+        ["Kubernetes"] = ["k8s"],
+        ["Helm"] = [],
+        ["Terraform"] = [],
+        ["Ansible"] = [],
+        ["Jenkins"] = [],
+        ["Argo CD"] = [],
+        ["OpenShift"] = [],
+        ["OpenStack"] = [],
+        ["VMware"] = [],
+        ["NGINX"] = [],
+        ["CI/CD"] = [],
+        ["Git"] = [],
+        ["GitHub"] = [],
+        ["GitHub Actions"] = [],
+        ["GitLab"] = [],
+        ["GitLab CI/CD"] = ["gitlab ci"],
+        ["Grafana"] = [],
+        ["Prometheus"] = [],
+        ["Datadog"] = [],
+        ["OpenTelemetry"] = ["otel"],
+        ["Sentry"] = [],
+        ["Kibana"] = [],
+        ["ELK Stack"] = ["elk", "elastic stack"],
+
+        ["Linux"] = [],
+        ["Ubuntu"] = [],
+        ["Debian"] = [],
+        ["Windows"] = [],
+        ["Windows Server"] = [],
+        ["macOS"] = ["mac os", "os x"],
+        ["iOS"] = [],
+        ["Android"] = [],
+
+        ["PyTorch"] = [],
+        ["TensorFlow"] = [],
+        ["scikit-learn"] = ["sklearn"],
+        ["pandas"] = [],
+        ["NumPy"] = [],
+        ["SciPy"] = [],
+        ["MLflow"] = [],
+        ["Kubeflow"] = [],
+        ["LangChain"] = [],
+        ["LangGraph"] = [],
+        ["Hugging Face"] = [],
+        ["OpenAI"] = [],
+        ["ChatGPT"] = [],
+        ["Claude"] = [],
+        ["Claude Code"] = [],
+        ["Gemini"] = ["google gemini"],
+        ["GitHub Copilot"] = [],
+        ["Cursor"] = [],
+        ["AI"] = ["artificial intelligence"],
+        ["LLM"] = ["llms", "large language model", "large language models"],
+        ["Perplexity"] = ["perplexity ai"],
+
+        ["Excel"] = ["microsoft excel", "ms excel"],
+        ["Word"] = ["microsoft word", "ms word"],
+        ["PowerPoint"] = ["microsoft powerpoint", "ms powerpoint"],
+        ["Outlook"] = ["microsoft outlook", "ms outlook"],
+        ["Microsoft Office"] = ["ms office", "office"],
+        ["Microsoft 365"] = ["office 365", "ms365", "m365", "o365", "ms 365"],
+        ["Microsoft Teams"] = ["teams", "ms teams"],
+        ["SharePoint"] = [],
+        ["Power BI"] = [],
+        ["Power Automate"] = [],
+        ["Power Apps"] = [],
+        ["Microsoft Dynamics"] = ["dynamics 365", "microsoft dynamics 365"],
+        ["Microsoft Dynamics 365 Business Central"] = ["business central", "dynamics 365 business central", "microsoft business central"],
+        ["Google Workspace"] = ["g suite", "google suite"],
+        ["Google Sheets"] = [],
+        ["Google Docs"] = [],
+        ["Google Analytics"] = ["ga4", "google analytics 4"],
+        ["Google Ads"] = [],
+        ["Google Tag Manager"] = ["gtm"],
+        ["Looker"] = [],
+        ["Looker Studio"] = ["google data studio", "data studio"],
+        ["Tableau"] = [],
+
+        ["Jira"] = [],
+        ["Jira Service Management"] = ["jsm"],
+        ["Confluence"] = [],
+        ["Slack"] = [],
+        ["Notion"] = [],
+        ["Asana"] = [],
+        ["ClickUp"] = [],
+        ["monday.com"] = ["monday"],
+        ["Miro"] = [],
+        ["Zapier"] = [],
+        ["n8n"] = [],
+        ["Figma"] = [],
+        ["Canva"] = [],
+        ["Photoshop"] = ["adobe photoshop"],
+        ["Illustrator"] = ["adobe illustrator"],
+        ["InDesign"] = ["adobe indesign"],
+        ["Premiere Pro"] = ["adobe premiere pro", "adobe premiere"],
+        ["After Effects"] = ["adobe after effects"],
+        ["Adobe Creative Cloud"] = ["adobe creative suite", "adobe cc"],
+
+        ["Salesforce"] = [],
+        ["HubSpot"] = [],
+        ["ServiceNow"] = [],
+        ["Zendesk"] = [],
+        ["Shopify"] = [],
+        ["Stripe"] = [],
+        ["SAP"] = [],
+        ["SAP S/4HANA"] = ["s/4hana", "sap s4 hana"],
+        ["SAP BTP"] = [],
+        ["SAP UI5"] = ["ui5", "openui5"],
+        ["ABAP"] = ["sap abap"],
+        ["NetSuite"] = ["oracle netsuite"],
+        ["Workday"] = [],
+        ["POHODA"] = ["stormware pohoda"],
+
+        ["AutoCAD"] = [],
+        ["SolidWorks"] = [],
+        ["CATIA"] = [],
+        ["Inventor"] = ["autodesk inventor"],
+        ["Revit"] = ["autodesk revit"],
+        ["MATLAB"] = [],
+        ["Simulink"] = [],
+        ["Arduino"] = [],
+        ["Tiktok"] = [],
+        ["Instagram"] = [],
+        ["Zoom"] = []
+    };
+
+    public static readonly Dictionary<string, string> PlatformByService = new()
+    {
+        ["Amazon S3"] = "AWS",
+        ["Amazon EC2"] = "AWS",
+        ["Amazon EKS"] = "AWS",
+        ["Amazon ECS"] = "AWS",
+        ["Amazon RDS"] = "AWS",
+        ["Amazon SQS"] = "AWS",
+        ["Amazon DynamoDB"] = "AWS",
+        ["Amazon Redshift"] = "AWS",
+        ["Amazon CloudWatch"] = "AWS",
+        ["AWS Lambda"] = "AWS",
+        ["AWS CloudFormation"] = "AWS",
+        ["AWS IAM"] = "AWS",
+        ["Azure Functions"] = "Azure",
+        ["BigQuery"] = "Google Cloud",
+        ["Vertex AI"] = "Google Cloud",
+    };
+
+    public static readonly Dictionary<string, string> ByAnyName = NormalizedTechnology(ByCanonical);
+
+    public static Dictionary<string, string> NormalizedTechnology(Dictionary<string, string[]> dictionary)
+    {
+        var normalized = new Dictionary<string, string>();
+
+        foreach (var (canonical, aliases) in dictionary)
+        {
+            normalized[Key(canonical)] = canonical;
+            foreach (var alias in aliases)
+            {
+                normalized[Key(alias)] = canonical;
+            }
+        }
+        return normalized;
+    }
+
+    public static string[] ToCanonical(IEnumerable<string> technologies) =>
+    [
+        .. technologies
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .Select(t => ByAnyName.TryGetValue(Key(t), out var canonical) ? canonical : t)
+            .SelectMany(t => PlatformByService.TryGetValue(t, out var platform) ? new[] { t, platform } : [t])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+    ];
+
+    private static string Key(string value) => NonKeyChars.Replace(TextNormalizer.Normalize(value), string.Empty);
+}

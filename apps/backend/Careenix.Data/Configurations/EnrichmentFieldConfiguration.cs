@@ -155,7 +155,7 @@ public class EnrichmentFieldConfiguration : IEntityTypeConfiguration<EnrichmentF
             Id = 9,
             Name = "technologies",
             PromptFragment = """
-            Named technologies, tools, software, frameworks, programming languages and platforms the position requires (e.g. react, sap mm, excel). Only concrete products, no generic skills or qualifications. Canonical lowercase name without versions ("react" not "React.js", "postgresql" not "Postgres"); keep vendor prefixes ("sap mm", not "mm"). Only what the text mentions.
+            Concrete technologies, tools, software, frameworks, languages and platforms the position requires (e.g. React, SAP MM, Excel). No generic skills, qualifications or computer literacy ("Práce s PC" is not a technology, never return "PC", "internet" or "email"). Official name and capitalization, no versions ("PostgreSQL" not "Postgres", "Node.js" not "nodejs", "C#" not "CSharp"); keep vendor prefixes ("SAP MM" not "MM"). Only what the text mentions.
             """,
             SchemaFragment = """
             {

@@ -2,7 +2,6 @@ import { Lock, LogIn, Mail } from 'lucide-react'
 
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
-import { cn } from '@/shared/lib/cn'
 import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -56,18 +55,15 @@ function LoginForm({
           error={errors.password?.message}
           {...register('password')}
           action={
-            <button
+            <Button
               type="button"
+              variant={'underlined'}
+              size={'xs'}
+              className="text-sm"
               onClick={onSwitchToForgotPassword}
-              className={cn(
-                'cursor-pointer rounded-md text-sm font-medium text-accent transition-colors duration-150',
-                'hover:text-soft-ink hover:underline',
-                'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
-                'motion-reduce:transition-none',
-              )}
             >
               Forgot password?
-            </button>
+            </Button>
           }
         />
 

@@ -4,7 +4,6 @@ import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from '@/shared/lib/cn'
 
-import { Button } from "@/shared/ui/button"
 import {
   InputGroup,
   InputGroupAddon,
@@ -270,24 +269,36 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
 }) {
+  const chipClasses =
+    "flex h-6 w-fit items-center justify-center gap-1 rounded-lg bg-soft px-2 text-xs font-medium whitespace-nowrap text-soft-ink"
+
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-6 w-fit items-center justify-center gap-1 rounded-lg bg-soft px-2 text-xs font-medium whitespace-nowrap text-soft-ink has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        "rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-gold-ink has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
+        !showRemove && chipClasses,
         className
       )}
       {...props}
     >
-      {children}
-      {showRemove && (
+      {showRemove ? (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
+          className={cn(
+            chipClasses,
+            "group cursor-pointer pr-1.5 transition-colors duration-150 ease-out outline-none hover:bg-soft-ink/15 focus-visible:outline-2 focus-visible:outline-gold-ink motion-reduce:transition-none"
+          )}
         >
-          <XIcon className="pointer-events-none" />
+          <span className="sr-only">Remove </span>
+          {children}
+          <XIcon
+            aria-hidden="true"
+            className="pointer-events-none size-3 opacity-50 transition-opacity duration-150 ease-out group-hover:opacity-100 motion-reduce:transition-none"
+          />
         </ComboboxPrimitive.ChipRemove>
+      ) : (
+        children
       )}
     </ComboboxPrimitive.Chip>
   )

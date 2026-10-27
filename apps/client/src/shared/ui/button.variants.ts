@@ -38,8 +38,14 @@ export const buttonVariants = cva(
           'active:bg-surface-tint active:shadow-sm',
           'hover:scale-100 active:scale-[0.99]',
         ],
+        underlined: [
+          'rounded-md border-none text-accent transition-colors',
+          'hover:text-soft-ink hover:underline',
+          'hover:scale-100 active:scale-100',
+        ],
       },
       size: {
+        xs: 'px-0',
         sm: 'h-8 px-3 text-sm',
         default: 'h-9 px-4 text-sm',
         lg: "h-11 px-5 text-base [&_svg:not([class*='size-'])]:size-5",

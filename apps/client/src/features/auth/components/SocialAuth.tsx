@@ -1,13 +1,5 @@
 import googleIcon from '@/assets/icons/google-icon.svg'
-import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
-
-const linkClasses = cn(
-  'cursor-pointer rounded-md font-medium text-accent transition-colors duration-150',
-  'hover:text-soft-ink hover:underline',
-  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
-  'motion-reduce:transition-none',
-)
 
 function GoogleAuthButton({ label }: { label: string }) {
   const handleGoogleLogin = () =>
@@ -43,9 +35,9 @@ function AuthSwitch({
   return (
     <p className="text-center text-sm text-text-muted">
       {question}{' '}
-      <button type="button" onClick={onAction} className={linkClasses}>
+      <Button type="button" variant="underlined" onClick={onAction} size={'xs'}>
         {action}
-      </button>
+      </Button>
     </p>
   )
 }
@@ -54,13 +46,13 @@ function AuthLegalNote() {
   return (
     <p className="text-center text-xs text-text-muted">
       By continuing you agree to our{' '}
-      <button type="button" className={cn(linkClasses, 'text-xs')}>
+      <Button type="button" variant="underlined" size={'xs'}>
         Terms
-      </button>{' '}
+      </Button>{' '}
       and{' '}
-      <button type="button" className={cn(linkClasses, 'text-xs')}>
+      <Button type="button" variant="underlined" size={'xs'}>
         Privacy policy
-      </button>
+      </Button>
       .
     </p>
   )

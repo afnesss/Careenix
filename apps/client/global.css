@@ -27,6 +27,10 @@
 
   --c-accent:       #722300;  /* brand Accent */
 
+  --c-selected:          #722300;
+  --c-selected-bg:       #F1EAE0;
+  --c-selected-bg-hover: #EBE0CF;
+
   --c-success:      #1e7628;
   --c-warning:      #c86e0e;
   --c-orange:       #d2541b;
@@ -56,6 +60,10 @@
   --c-gold-ink:     #f5b70b;
 
   --c-accent:       #E2884F;  /* brand Accent, lightened to stay legible on dark */
+
+  --c-selected:          #F0B100;
+  --c-selected-bg:       color-mix(in oklab, #F0B100 20%, transparent);
+  --c-selected-bg-hover: color-mix(in oklab, #F0B100 30%, transparent);
 
   --c-success:      #00BC5F;
   --c-warning:      #FFB900;
@@ -87,6 +95,10 @@
 
   --color-accent:       var(--c-accent);
 
+  --color-selected:          var(--c-selected);
+  --color-selected-bg:       var(--c-selected-bg);
+  --color-selected-bg-hover: var(--c-selected-bg-hover);
+
   --color-success:      var(--c-success);
   --color-warning:      var(--c-warning);
   --color-orange:       var(--c-orange);
@@ -106,9 +118,10 @@
   --color-destructive:        var(--c-error);
 }
 
+
 @utility glow-top {
   background-image: radial-gradient(
-    120% 120% at 50% 0%,
+    120% 120% at 50% 0%,  /*size-x, size-y, at coord-x at coord-y */
     color-mix(in oklab, var(--c-accent) 20%, transparent),
     transparent 62%
   );

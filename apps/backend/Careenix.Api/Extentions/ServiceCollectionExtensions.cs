@@ -148,6 +148,7 @@ public static class ServiceCollectionExtensions
   {
     services.AddScoped<IUserPreferencesService, UserPreferencesService>();
     services.AddScoped<IVacancyService, VacancyService>();
+    services.AddScoped<IFilterOptionsService, FilterOptionsService>();
 
     return services;
   }

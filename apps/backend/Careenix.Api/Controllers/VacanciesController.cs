@@ -7,10 +7,10 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
-public class VacanciesController(IVacancyService vacancyService) : ApiControllerBase
+public class VacanciesController(IVacancyService vacancyService, IFilterOptionsService filterOptionsService) : ApiControllerBase
 {
     [HttpGet("match")]
-    public async Task<ActionResult<MatchedVacancy>> Get()
+    public async Task<ActionResult<MatchedVacancy[]>> Get()
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
@@ -19,11 +19,18 @@ public class VacanciesController(IVacancyService vacancyService) : ApiController
     }
 
     [HttpGet("cities")]
-    public async Task<ActionResult<MatchedVacancy>> GetCities(
+    public async Task<ActionResult<CityOption[]>> GetCities(
         [FromQuery] string? lang
     )
     {
-        var response = await vacancyService.GetCityOptions(lang);
+        var response = await filterOptionsService.GetCityOptions(lang);
+        return Ok(response);
+    }
+
+    [HttpGet("filters")]
+    public async Task<ActionResult<CityOption[]>> GetFilterOptions()
+    {
+        var response = await filterOptionsService.GetFilterOptions();
         return Ok(response);
     }
 

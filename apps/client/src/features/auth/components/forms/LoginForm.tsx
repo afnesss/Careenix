@@ -6,7 +6,7 @@ import { PasswordField } from '../PasswordField'
 import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../SocialAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { useLogin } from '../../queries'
+import { useLogin } from '../../session'
 import { loginSchema, type LoginRequest } from '../../types'
 
 function LoginForm({

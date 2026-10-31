@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleAlert, Link2Off, Loader2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 
-import { useConfirmEmail } from '@/features/auth/queries'
+import { useConfirmEmail } from '@/features/auth/registration'
 import { Button } from '@/shared/ui/button'
 import { StatusCard } from '@/shared/ui/status-card'
 import { Header } from '@/widgets/Header'

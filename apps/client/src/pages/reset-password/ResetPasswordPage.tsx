@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router'
 
 import { PasswordField } from '@/features/auth/components/PasswordField'
-import { useResetPassword } from '@/features/auth/queries'
+import { useResetPassword } from '@/features/auth/passwordReset'
 import { resetPasswordFormSchema, type ResetPasswordFormValues } from '@/features/auth/types'
 import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
 import { Button } from '@/shared/ui/button'

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { Button } from '@/shared/ui/button'
-import { useResendConfirmation } from '../queries'
+import { useResendConfirmation } from '../registration'
 import { useAuthDialog, type AuthMode } from '../hooks/useAuthDialog'
 import { cn } from '@/shared/lib/cn'
 import { LoginForm } from './forms/LoginForm'

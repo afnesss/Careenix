@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router'
 
 import { useGoogleLoginCallback } from '../hooks/useGoogleLoginCallback'
-import { useSession } from '../queries'
+import { useSession } from '../session'
 import { Loader2 } from 'lucide-react'
 
 function ProtectedRoute() {

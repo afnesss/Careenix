@@ -7,7 +7,7 @@ import { AuthDivider, AuthLegalNote, AuthSwitch, GoogleAuthButton } from '../Soc
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { useRegister } from '../../queries'
+import { useRegister } from '../../registration'
 import { registerSchema } from '../../types'
 
 const registerFormSchema = registerSchema

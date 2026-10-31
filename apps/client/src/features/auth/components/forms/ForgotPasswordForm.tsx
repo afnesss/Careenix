@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { resendEmailSchema, type ResendEmailRequest } from '../../types'
-import { useForgotPassword } from '../../queries'
+import { useForgotPassword } from '../../passwordReset'
 import { AuthSwitch } from '../SocialAuth'
 
 function ForgotPasswordForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {

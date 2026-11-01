@@ -5,7 +5,7 @@ import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ResetPasswordPage from './pages/reset-password/ResetPasswordPage'
 import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
-import SearchRedesignPage from './pages/search-redesign/SearchRedesignPage'
+import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
 
 function App() {
   return (
@@ -18,7 +18,7 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
 
-          <Route path="/search-redesign" element={<SearchRedesignPage />} />
+          <Route path="/search-redesign" element={<SearchJobsPage />} />
         </Route>
       </Routes>
 

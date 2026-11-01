@@ -164,8 +164,6 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         MatchedCriterion[] criteria =
         [
             // .. Matched(vacancy.CountryCode, preferences.CountryCode, "country"),  
-            .. Matched(vacancy.City, preferences.City, "city"),
-            .. Matched(vacancy.IndustryGroup, preferences.IndustryGroup, "industry"),
             .. Matched(vacancy.Seniority, preferences.Seniority, "seniority"),
             .. Matched(vacancy.EmploymentType, acceptedEmployment, "employment-type"),
             .. Matched(vacancy.RemoteType, preferences.RemoteType, "remote-type"),
@@ -177,6 +175,8 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             .. preferences.DesiredRoles
                 .Where(role => vacancy.Title.Contains(role, StringComparison.OrdinalIgnoreCase))
                 .Select(role => new MatchedCriterion("desired-role", role)),
+            .. Matched(vacancy.City, preferences.City, "city"),
+            .. Matched(vacancy.IndustryGroup, preferences.IndustryGroup, "industry"),
         ];
 
         return new MatchInfo(percent, criteria);

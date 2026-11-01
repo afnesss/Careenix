@@ -1,0 +1,125 @@
+import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { fromDto, toDto } from '@/features/preferences/lib/mapping'
+import { usePreferences, useSavePreferences } from '@/features/preferences/preferences'
+import { EMPTY_PREFERENCES, type PreferencesForm } from '@/features/preferences/types'
+import { useMatchedVacancies } from '@/features/vacancies/matches'
+import { cn } from '@/shared/lib/cn'
+import { Container } from '@/shared/ui/container'
+import { Header } from '@/widgets/Header'
+import { getActiveFilters, type UpdatePreference } from './lib/filters'
+import { FiltersPanel } from './sections/FiltersPanel'
+import { ResultsHeader } from './sections/ResultsHeader'
+import { ResultsList } from './sections/ResultsList'
+
+
+function SearchJobsPage() {
+  const { t } = useTranslation()
+  const [form, setForm] = useState<PreferencesForm>(EMPTY_PREFERENCES)
+  const [hasSearched, setHasSearched] = useState(false)
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false)
+  const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false)
+  const [isSeeded, setIsSeeded] = useState(false)
+
+  const preferences = usePreferences()
+  const savePreferences = useSavePreferences()
+  const matches = useMatchedVacancies(hasSearched)
+
+  if (!isSeeded && preferences.data) {
+    setIsSeeded(true)
+    setForm(fromDto(preferences.data))
+  }
+
+  const update = useCallback<UpdatePreference>((key, next) => {
+    setForm((prev) => ({ ...prev, [key]: next }))
+  }, [])
+
+  const closeFilters = useCallback(() => setIsFiltersOpen(false), [])
+
+  const vacancies = matches.data ?? []
+  const isLoading = savePreferences.isPending || matches.isFetching
+
+  const activeFilters = getActiveFilters(form, t)
+
+  function handleSearch() {
+    setIsFiltersOpen(false)
+    savePreferences.mutate(toDto(form), {
+      onSuccess: () => setHasSearched(true),
+    })
+  }
+
+  function clearPanelFilters() {
+    setForm((prev) => ({
+      ...EMPTY_PREFERENCES,
+      desiredRoles: prev.desiredRoles,
+      technologies: prev.technologies,
+    }))
+  }
+
+
+  const applyLabel = hasSearched
+    ? t('search.showVacancies', { count: vacancies.length })
+    : t('search.search')
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-bg text-text-body lg:h-dvh lg:overflow-hidden">
+      <Header minimal />
+
+      <main id="main" className="flex flex-1 flex-col pt-14 lg:min-h-0">
+        <h1 className="sr-only">{t('search.title')}</h1>
+
+        <Container className="flex max-w-[1920px] flex-1 flex-col gap-4 py-4 lg:min-h-0">
+
+          <div
+            className={cn(
+              'grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]',
+              isFiltersCollapsed
+                ? 'lg:grid-cols-[minmax(0,1fr)]'
+                : 'lg:grid-cols-[minmax(340px,28%)_minmax(0,1fr)]',
+            )}
+          >
+            <FiltersPanel
+              selectedFilters={form}
+              onUpdate={update}
+              activeCount={activeFilters.length}
+              onClearAll={clearPanelFilters}
+              isOpen={isFiltersOpen}
+              onClose={closeFilters}
+              isCollapsed={isFiltersCollapsed}
+              onApply={handleSearch}
+              applyLabel={applyLabel}
+            />
+
+            <section aria-label={t('search.results')} className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+              <ResultsHeader
+                hasSearched={hasSearched}
+                count={vacancies.length}
+                filtersCount={activeFilters.length}
+                onOpenFilters={() => setIsFiltersOpen(true)}
+                isFiltersCollapsed={isFiltersCollapsed}
+                onToggleFilters={() => setIsFiltersCollapsed((collapsed) => !collapsed)}
+                onSearch={handleSearch}
+              />
+
+              <div className="lg:-mx-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:py-1">
+                <ResultsList
+                  hasSearched={hasSearched}
+                  isLoading={isLoading}
+                  vacancies={vacancies}
+                  excludedSourcesCount={form.excludedSources.length}
+                  hasFilters={activeFilters.length > 0}
+                  onOpenFilters={() => setIsFiltersOpen(true)}
+                  onClearFilters={clearPanelFilters}
+                  onIncludeAllSources={() => update('excludedSources', [])}
+                />
+              </div>
+            </section>
+          </div>
+        </Container>
+      </main>
+    </div>
+  )
+}
+
+export default SearchJobsPage

@@ -45,7 +45,7 @@ public static class CityNames
         ["Graz"] = new("Graz", ["Štýrský Hradec", "Грац"]),
 
         ["Warsaw"] = new("Varšava", ["Warszawa", "Варшава"]),
-        ["Kraków"] = new("Krakov", ["Cracow", "Краків"]),
+        ["Krakow"] = new("Krakov", ["Kraków", "Cracow", "Краків"]),
         ["Wrocław"] = new("Vratislav", ["Wroclaw", "Breslau", "Вроцлав"]),
         ["Poznań"] = new("Poznaň", ["Posen", "Познань"]),
         ["Gdańsk"] = new("Gdaňsk", ["Danzig", "Гданськ"]),

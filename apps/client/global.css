@@ -22,12 +22,12 @@
 
   --c-gold:         #F0B100;
   --c-gold-hover:   #D09A00;
-  --c-on-gold:      #722300;
-  --c-gold-ink:     #722300;
+  --c-on-gold:      #9c2f00;
+  --c-gold-ink:     #9c2f00;
 
-  --c-accent:       #722300;  /* brand Accent */
+  --c-accent:       #9c2f00;  /* brand Accent */
 
-  --c-selected:          #722300;
+  --c-selected:          #9c2f00;
   --c-selected-bg:       #F1EAE0;
   --c-selected-bg-hover: #EBE0CF;
 
@@ -62,8 +62,8 @@
   --c-accent:       #E2884F;  /* brand Accent, lightened to stay legible on dark */
 
   --c-selected:          #F0B100;
-  --c-selected-bg:       color-mix(in oklab, #F0B100 20%, transparent);
-  --c-selected-bg-hover: color-mix(in oklab, #F0B100 30%, transparent);
+  --c-selected-bg:       color-mix(in oklab, #F0B100 15%, transparent);
+  --c-selected-bg-hover: color-mix(in oklab, #F0B100 25%, transparent);
 
   --c-success:      #00BC5F;
   --c-warning:      #FFB900;

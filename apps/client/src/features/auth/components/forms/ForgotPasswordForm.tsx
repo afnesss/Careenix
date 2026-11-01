@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail, Send } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/shared/ui/button'
@@ -15,19 +16,20 @@ function ForgotPasswordForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }
     formState: { errors },
   } = useForm<ResendEmailRequest>({ resolver: zodResolver(resendEmailSchema) })
 
+  const { t } = useTranslation()
   const { mutate, isPending, isSuccess } = useForgotPassword()
 
   return (
     <div className="mt-6">
       <form className="space-y-5" onSubmit={handleSubmit((values) => mutate(values))}>
         <FormField
-          label="Email"
+          label={t('auth.fields.email')}
           icon={Mail}
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('auth.fields.emailPlaceholder')}
           {...register('email')}
-          error={errors.email?.message}
+          error={errors.email?.message && t(errors.email.message)}
         />
 
         <Button
@@ -38,17 +40,17 @@ function ForgotPasswordForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }
           disabled={isSuccess}
         >
           <Send aria-hidden="true" />
-          {isSuccess ? 'Link sent' : 'Send reset link'}
+          {isSuccess ? t('auth.forgotPassword.sent') : t('auth.forgotPassword.submit')}
         </Button>
 
         <p aria-live="polite" className="text-center text-xs text-text-muted">
-          {isSuccess && 'Open the link from the email to choose a new password.'}
+          {isSuccess && t('auth.forgotPassword.sentHint')}
         </p>
 
         <div className="border-t border-border-ui pt-5">
           <AuthSwitch
-            question="Remembered your password?"
-            action="Back to log in"
+            question={t('auth.forgotPassword.remembered')}
+            action={t('auth.backToLogin')}
             onAction={onSwitchToLogin}
           />
         </div>

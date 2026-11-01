@@ -1,5 +1,7 @@
-import { SENIORITY_LABELS, SENIORITY_LEVELS, SENIORITY_SEGMENTS } from '../constants'
-import type { MatchedVacancy, Seniority } from '../types'
+import type { TFunction } from 'i18next'
+
+import { SENIORITY_LEVELS, SENIORITY_SEGMENTS } from '../constants'
+import type { MatchedVacancy } from '../types'
 
 type SeniorityMeter = {
   from: number
@@ -8,19 +10,7 @@ type SeniorityMeter = {
   label: string
 }
 
-function titleStatesSeniority(title: string, seniority: Seniority) {
-  const escaped = seniority.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-  return new RegExp(`\\b${escaped}\\b`, 'i').test(title)
-}
-
-function seniorityBadges(vacancy: MatchedVacancy): string[] {
-  return vacancy.seniority
-    .filter((value) => !titleStatesSeniority(vacancy.title, value))
-    .map((value) => SENIORITY_LABELS[value])
-}
-
-function seniorityMeter(vacancy: MatchedVacancy): SeniorityMeter | null {
+function seniorityMeter(vacancy: MatchedVacancy, t: TFunction): SeniorityMeter | null {
   const ranked = vacancy.seniority
     .map((value) => ({ value, level: SENIORITY_LEVELS[value] }))
     .sort((a, b) => a.level - b.level)
@@ -29,8 +19,8 @@ function seniorityMeter(vacancy: MatchedVacancy): SeniorityMeter | null {
 
   const lowest = ranked[0]
   const highest = ranked[ranked.length - 1]
-  const lowestLabel = SENIORITY_LABELS[lowest.value]
-  const highestLabel = SENIORITY_LABELS[highest.value]
+  const lowestLabel = t(`vacancy.seniority.${lowest.value}`)
+  const highestLabel = t(`vacancy.seniority.${highest.value}`)
   const label = lowest.value === highest.value ? lowestLabel : `${lowestLabel}–${highestLabel}`
 
   return {
@@ -43,4 +33,4 @@ function seniorityMeter(vacancy: MatchedVacancy): SeniorityMeter | null {
 
 export type { SeniorityMeter }
 
-export { seniorityBadges, seniorityMeter }
+export { seniorityMeter }

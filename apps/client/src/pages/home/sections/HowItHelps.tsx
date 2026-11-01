@@ -1,32 +1,20 @@
 import { FileUp, Search, SlidersHorizontal, ClipboardList, type LucideIcon } from 'lucide-react'
 
+import { useTranslation } from 'react-i18next'
+
 import { Container } from '@/shared/ui/container'
 import { SectionHeading } from './SectionHeading'
 
-const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
-  {
-    icon: SlidersHorizontal,
-    title: 'Set your preferences',
-    description: 'Titles, locations, remote and employment type, salary floor, technologies.',
-  },
-  {
-    icon: FileUp,
-    title: 'Add your CV',
-    description: 'PDF or DOCX is parsed into a structured profile you can edit.',
-  },
-  {
-    icon: Search,
-    title: 'Run one search',
-    description: 'Every connected source is filtered and ranked in a single run.',
-  },
-  {
-    icon: ClipboardList,
-    title: 'Compare and apply',
-    description: 'Open the analysis, tailor your CV, then track the application status.',
-  },
+const STEPS: { icon: LucideIcon; key: string }[] = [
+  { icon: SlidersHorizontal, key: 'preferences' },
+  { icon: FileUp, key: 'cv' },
+  { icon: Search, key: 'search' },
+  { icon: ClipboardList, key: 'apply' },
 ]
 
 function HowItHelps() {
+  const { t } = useTranslation()
+
   return (
     <section
       id="how-it-helps"
@@ -36,14 +24,14 @@ function HowItHelps() {
       <Container>
         <SectionHeading
           id="how-it-helps-heading"
-          eyebrow="How it helps"
-          title="The same search, without repeating it five times"
-          description="Vacancies are spread across boards, aggregators and feeds. Checking each one, re-running the same filters and keeping track of what you already looked at is the part that takes the time — not the applying. Careenix turns it into four steps."
+          eyebrow={t('home.howItHelps.eyebrow')}
+          title={t('home.howItHelps.title')}
+          description={t('home.howItHelps.description')}
         />
 
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="relative">
+            <li key={step.key} className="relative">
               {index < STEPS.length - 1 && (
                 <span
                   aria-hidden="true"
@@ -53,8 +41,8 @@ function HowItHelps() {
               <span className="mb-4 flex size-9 items-center justify-center font-semibold rounded-full bg-gold text-chrome shadow-md text-base">
                 {index + 1}
               </span>
-              <h3 className="mt-1 text-base font-semibold">{step.title}</h3>
-              <p className="mt-2 text-sm text-text-muted">{step.description}</p>
+              <h3 className="mt-1 text-base font-semibold">{t(`home.howItHelps.${step.key}.title`)}</h3>
+              <p className="mt-2 text-sm text-text-muted">{t(`home.howItHelps.${step.key}.description`)}</p>
             </li>
           ))}
         </ol>

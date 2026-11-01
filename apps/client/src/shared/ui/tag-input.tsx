@@ -56,11 +56,11 @@ function TagInput({
           disabled={disabled || isFull}
           {...props}
         />
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align="inline-end" className="self-stretch py-1">
           <InputGroupButton
             variant="secondary"
             size="xs"
-            className="h-7 px-2 rounded-lg"
+            className="h-full px-2 rounded-lg"
             aria-label={addLabel}
             disabled={disabled || isFull}
             onClick={addTag}

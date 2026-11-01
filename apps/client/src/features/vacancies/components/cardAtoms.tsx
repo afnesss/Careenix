@@ -1,5 +1,6 @@
 import { Building2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
 import { companyInitials } from '../lib/format'
@@ -87,11 +88,13 @@ function Chip({ children, className }: { children: ReactNode; className?: string
 }
 
 function SeniorityProgress({ meter }: { meter: SeniorityMeter }) {
+  const { t } = useTranslation()
+  const ariaKey = meter.to === meter.from ? 'vacancy.card.seniorityLevel' : 'vacancy.card.seniorityRange'
+
   return (
     <span
       role="img"
-      aria-label={`Seniority ${meter.label.toLowerCase()}, level ${meter.from}${meter.to === meter.from ? '' : ` to ${meter.to}`
-        } of ${meter.segments}`}
+      aria-label={t(ariaKey, { ...meter, label: meter.label.toLowerCase() })}
       className="inline-flex items-center gap-2"
     >
       <span
@@ -124,15 +127,4 @@ function SeniorityProgress({ meter }: { meter: SeniorityMeter }) {
   )
 }
 
-function MetaItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1">
-      <span aria-hidden="true" className="shrink-0 opacity-70">
-        {icon}
-      </span>
-      <span className="truncate">{children}</span>
-    </span>
-  )
-}
-
-export { Chip, CompanyAvatar, MetaItem, SeniorityProgress, SourceTag }
+export { Chip, CompanyAvatar, SeniorityProgress, SourceTag }

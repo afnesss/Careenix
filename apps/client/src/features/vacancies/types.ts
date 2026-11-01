@@ -90,3 +90,22 @@ export type VacancyCardProps = {
   salaryLabel?: string
   seniorityLabel?: string
 }
+
+export type ValueCount = {
+  code: string
+  count: number
+}
+
+export type CityOption = {
+  name: string
+  label: string
+  country: string | null
+  aliases: string[]
+  vacancyCount: number
+}
+
+export type FilterOptions = {
+  technologies: ValueCount[]
+  industryCodes: ValueCount[]
+  countryCodes: ValueCount[]
+}

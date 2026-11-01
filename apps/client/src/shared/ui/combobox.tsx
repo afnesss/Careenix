@@ -1,8 +1,9 @@
 "use client"
 
-import * as React from "react"
-import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from '@/shared/lib/cn'
+import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import {
   InputGroup,
@@ -10,7 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/shared/ui/input-group"
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
+import { ChevronDownIcon, XIcon } from "lucide-react"
 
 const Combobox = ComboboxPrimitive.Root
 
@@ -151,9 +152,9 @@ function ComboboxItem({
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        'relative flex w-full cursor-pointer items-center gap-2 rounded-lg py-2 pr-8 pl-2.5 text-base text-text-body outline-hidden select-none sm:text-sm',
+        'relative flex w-full cursor-pointer items-center gap-2 rounded-lg py-2 pr-2.5 pl-2.5 text-base text-text-body outline-hidden select-none sm:text-sm',
         'data-highlighted:bg-soft',
-        'data-[selected]:font-medium data-[selected]:text-gold-ink',
+        'data-[selected]:font-medium data-[selected]:text-gold-ink data-selected:bg-red-500',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
@@ -161,13 +162,6 @@ function ComboboxItem({
       {...props}
     >
       {children}
-      <ComboboxPrimitive.ItemIndicator
-        render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
-        }
-      >
-        <CheckIcon className="pointer-events-none text-gold-ink" />
-      </ComboboxPrimitive.ItemIndicator>
     </ComboboxPrimitive.Item>
   )
 }
@@ -269,6 +263,7 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
 }) {
+  const { t } = useTranslation()
   const chipClasses =
     "flex h-6 w-fit items-center justify-center gap-1 rounded-lg bg-soft px-2 text-xs font-medium whitespace-nowrap text-soft-ink"
 
@@ -290,7 +285,7 @@ function ComboboxChip({
             "group cursor-pointer pr-1.5 transition-colors duration-150 ease-out outline-none hover:bg-soft-ink/15 focus-visible:outline-2 focus-visible:outline-gold-ink motion-reduce:transition-none"
           )}
         >
-          <span className="sr-only">Remove </span>
+          <span className="sr-only">{t('common.remove')} </span>
           {children}
           <XIcon
             aria-hidden="true"
@@ -322,20 +317,7 @@ function useComboboxAnchor() {
 }
 
 export {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxItem,
-  ComboboxGroup,
-  ComboboxLabel,
-  ComboboxCollection,
-  ComboboxEmpty,
-  ComboboxSeparator,
-  ComboboxChips,
-  ComboboxChip,
-  ComboboxChipsInput,
-  ComboboxTrigger,
+  Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxSeparator, ComboboxTrigger,
   ComboboxValue,
-  useComboboxAnchor,
+  useComboboxAnchor
 }

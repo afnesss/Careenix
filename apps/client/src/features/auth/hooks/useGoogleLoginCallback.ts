@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
+import { i18n } from '@/shared/i18n'
+
 const GOOGLE_LOGIN = 'googleLogin'
 
 export const useGoogleLoginCallback = () => {
@@ -17,9 +19,9 @@ export const useGoogleLoginCallback = () => {
     handledRef.current = true
 
     if (googleResult === 'success') {
-      toast.success('Signed in successfully.')
+      toast.success(i18n.t('auth.toast.signedIn'))
     } else {
-      toast.error('Google sign-in failed. Please try again.')
+      toast.error(i18n.t('auth.toast.googleFailed'))
     }
 
     setSearchParams((current) => {

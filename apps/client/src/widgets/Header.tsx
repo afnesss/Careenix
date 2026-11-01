@@ -1,12 +1,13 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
-import { LanguageSwitcher, type LanguageCode } from './LanguageSwitcher'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 
 const navLinkClasses = cn(
@@ -17,9 +18,11 @@ const navLinkClasses = cn(
 )
 
 const NAV_LINKS = [
-  { label: 'Features', href: '#features' },
-  { label: 'How it helps', href: '#how-it-helps' },
-  { label: 'Components', href: '/ui-preview' },
+  { labelKey: 'header.nav.features', href: '#features' },
+  { labelKey: 'header.nav.howItHelps', href: '#how-it-helps' },
+  { labelKey: 'header.nav.components', href: '/ui-preview' },
+  { labelKey: 'header.nav.search', href: '/dashboard' },
+  { labelKey: 'header.nav.redesign', href: '/search-redesign' },
 ]
 
 const logoClasses = cn(
@@ -29,7 +32,7 @@ const logoClasses = cn(
 
 function Header({ minimal = false }: { minimal?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [language, setLanguage] = useState<LanguageCode>('en')
+  const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
 
   return (
@@ -48,21 +51,17 @@ function Header({ minimal = false }: { minimal?: boolean }) {
             )}
 
             {!minimal && (
-              <nav aria-label="Section" className="hidden items-center gap-8 md:flex">
+              <nav aria-label={t('header.sectionNav')} className="hidden items-center gap-8 md:flex">
                 {NAV_LINKS.map((link) => (
-                  <a key={link.label} href={link.href} className={navLinkClasses}>
-                    {link.label}
+                  <a key={link.href} href={link.href} className={navLinkClasses}>
+                    {t(link.labelKey)}
                   </a>
                 ))}
               </nav>
             )}
 
             <div className="flex items-center gap-2">
-              {/* <LanguageSwitcher
-                value={language}
-                onChange={setLanguage}
-                className={minimal ? undefined : 'hidden sm:inline-flex'}
-              /> */}
+              <LanguageSwitcher className={minimal ? undefined : 'hidden sm:inline-flex'} />
               <ThemeToggle />
 
               {!minimal && (
@@ -71,10 +70,10 @@ function Header({ minimal = false }: { minimal?: boolean }) {
 
                   <div className="hidden items-center gap-2 md:flex">
                     <Button variant="ghost" size="sm" onClick={() => openAuth('login')}>
-                      Log in
+                      {t('common.logIn')}
                     </Button>
                     <Button size="sm" onClick={() => openAuth('register')}>
-                      Get started
+                      {t('common.getStarted')}
                     </Button>
                   </div>
 
@@ -82,14 +81,13 @@ function Header({ minimal = false }: { minimal?: boolean }) {
                     type="button"
                     variant="ghost"
                     size="icon-sm"
+                    icon={isMenuOpen ? X : Menu}
                     className="md:hidden"
-                    aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                    aria-label={isMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
                     aria-expanded={isMenuOpen}
                     aria-controls="header-menu"
                     onClick={() => setIsMenuOpen((open) => !open)}
-                  >
-                    {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-                  </Button>
+                  />
                 </>
               )}
             </div>
@@ -111,24 +109,24 @@ function Header({ minimal = false }: { minimal?: boolean }) {
             <div className="overflow-hidden">
               <div className="border-t border-border-ui bg-chrome shadow-xl">
                 <Container className="flex flex-col gap-3 py-4">
-                  <nav aria-label="Section" className="flex flex-col gap-3">
+                  <nav aria-label={t('header.sectionNav')} className="flex flex-col gap-3">
                     {NAV_LINKS.map((link) => (
-                      <a key={link.label} href={link.href} className={navLinkClasses}>
-                        {link.label}
+                      <a key={link.href} href={link.href} className={navLinkClasses}>
+                        {t(link.labelKey)}
                       </a>
                     ))}
                   </nav>
 
                   {/* <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
-                    <span className="text-sm text-text-muted">Language</span>
-                    <LanguageSwitcher value={language} onChange={setLanguage} />
+                    <span className="text-sm text-text-muted">{t('language.label')}</span>
+                    <LanguageSwitcher />
                   </div> */}
                   <div className='grid grid-cols-2 gap-5'>
                     <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
-                      Log in
+                      {t('common.logIn')}
                     </Button>
                     <Button size="lg" onClick={() => openAuth('register')}>
-                      Get started
+                      {t('common.getStarted')}
                     </Button>
                   </div>
                 </Container>
@@ -141,7 +139,7 @@ function Header({ minimal = false }: { minimal?: boolean }) {
       {!minimal && (
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label={t('header.closeMenu')}
           tabIndex={isMenuOpen ? 0 : -1}
           className={cn(
             'fixed inset-x-0 top-14 bottom-0 z-40 bg-black/40 transition-opacity duration-300 md:hidden motion-reduce:transition-none',

@@ -10,11 +10,13 @@ import { useState } from 'react'
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue, useComboboxAnchor } from '@/shared/ui/combobox'
 import { Button } from '@/shared/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
+import { TagInput } from '@/shared/ui/tag-input'
 
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro", "Nuxt.js", "Remix", "Astro"]
 const UiPreviewPage = () => {
   const [boolA, setBoolA] = useState(true);
   const [value, setValue] = useState<string[]>([])
+  const [roles, setRoles] = useState<string[]>(['Frontend developer'])
   const anchor = useComboboxAnchor()
 
 
@@ -112,6 +114,12 @@ const UiPreviewPage = () => {
                 Senior
               </ToggleGroupItem>
             </ToggleGroup>
+            <TagInput
+              value={roles}
+              onChange={setRoles}
+              placeholder="e.g. Frontend developer"
+              className="max-w-md"
+            />
           </div>
           <div className="mt-8 flex flex-col gap-4">
             {MOCK_VACANCIES.map((vacancy) => (

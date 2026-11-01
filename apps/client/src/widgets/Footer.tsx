@@ -1,4 +1,5 @@
 import { Mail } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
 import { Container } from '@/shared/ui/container'
@@ -10,21 +11,20 @@ const linkClasses = cn(
 )
 
 function Footer() {
+  const { t } = useTranslation()
+
   return (
     <footer className="border-t border-border-ui bg-chrome">
       <Container className="py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <p className="text-lg font-semibold tracking-tight">Careenix</p>
-            <p className="mt-2 text-sm text-text-muted">
-              An AI job-search assistant for the Czech IT market. Vacancies from several sources,
-              ranked against your CV.
-            </p>
+            <p className="mt-2 text-sm text-text-muted">{t('footer.tagline')}</p>
           </div>
 
           <div className="flex flex-col gap-8 sm:flex-row sm:gap-16">
             <div>
-              <h2 className="text-sm font-semibold text-text-body">Contact</h2>
+              <h2 className="text-sm font-semibold text-text-body">{t('footer.contact')}</h2>
               <ul className="mt-3 space-y-2">
                 <li>
                   <a href="mailto:hello@careenix.com" className={cn(linkClasses, 'inline-flex items-center gap-2')}>
@@ -36,16 +36,16 @@ function Footer() {
             </div>
 
             <div>
-              <h2 className="text-sm font-semibold text-text-body">Legal</h2>
+              <h2 className="text-sm font-semibold text-text-body">{t('footer.legal')}</h2>
               <ul className="mt-3 space-y-2">
                 <li>
                   <button type="button" className={linkClasses}>
-                    Privacy policy
+                    {t('footer.privacy')}
                   </button>
                 </li>
                 <li>
                   <button type="button" className={linkClasses}>
-                    GDPR
+                    {t('footer.gdpr')}
                   </button>
                 </li>
               </ul>
@@ -55,7 +55,7 @@ function Footer() {
 
         <div className="mt-4 border-t border-border-ui pt-6">
           <p className="text-sm text-text-muted">
-            © {new Date().getFullYear()} Careenix. All rights reserved.
+            {t('footer.rights', { year: new Date().getFullYear() })}
           </p>
         </div>
       </Container>

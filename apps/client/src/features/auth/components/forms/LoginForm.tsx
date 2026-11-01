@@ -1,4 +1,5 @@
 import { Lock, LogIn, Mail } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
@@ -24,6 +25,7 @@ function LoginForm({
     formState: { errors },
   } = useForm<LoginRequest>({ resolver: zodResolver(loginSchema) })
 
+  const { t } = useTranslation()
   const { mutate, isPending } = useLogin({ onEmailNotConfirmed: onNeedsConfirmation })
 
   const onSubmit = (data: LoginRequest) => {
@@ -32,27 +34,27 @@ function LoginForm({
 
   return (
     <div className="mt-6">
-      <GoogleAuthButton label="Continue with Google" />
+      <GoogleAuthButton label={t('auth.google.continue')} />
       <AuthDivider />
 
       <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
         <FormField
-          label="Email"
+          label={t('auth.fields.email')}
           icon={Mail}
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('auth.fields.emailPlaceholder')}
           {...register('email')}
-          error={errors.email?.message}
+          error={errors.email?.message && t(errors.email.message)}
         />
 
         <FormField
-          label="Password"
+          label={t('auth.fields.password')}
           icon={Lock}
           control={PasswordField}
           autoComplete="current-password"
-          placeholder="Your password"
-          error={errors.password?.message}
+          placeholder={t('auth.fields.passwordPlaceholder')}
+          error={errors.password?.message && t(errors.password.message)}
           {...register('password')}
           action={
             <Button
@@ -62,20 +64,20 @@ function LoginForm({
               className="text-sm"
               onClick={onSwitchToForgotPassword}
             >
-              Forgot password?
+              {t('auth.login.forgotPassword')}
             </Button>
           }
         />
 
         <Button type="submit" size="lg" className="w-full mb-0 mt-3" loading={isPending}>
           <LogIn aria-hidden="true" />
-          Log in
+          {t('common.logIn')}
         </Button>
 
         <div className="space-y-3 border-t border-border-ui pt-5">
           <AuthSwitch
-            question="Don't have an account?"
-            action="Sign up"
+            question={t('auth.login.noAccount')}
+            action={t('auth.login.signUp')}
             onAction={onSwitchToRegister}
           />
           <AuthLegalNote />

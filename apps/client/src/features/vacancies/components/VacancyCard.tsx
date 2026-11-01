@@ -1,4 +1,5 @@
 import { Clock, Briefcase, MapPin, Wallet } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -17,19 +18,20 @@ import { seniorityMeter } from '../lib/seniority'
 import { Chip, CompanyAvatar, SeniorityProgress, SourceTag } from './cardAtoms'
 
 function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps) {
-  const salary = salaryLabel ?? formatSalary(vacancy)
+  const { t } = useTranslation()
+  const salary = salaryLabel ?? formatSalary(vacancy, t)
   const location = formatLocation(vacancy)
-  const posted = formatPostedAt(vacancy.postedAt)
+  const posted = formatPostedAt(vacancy.postedAt, t)
   const { visible, overflow } = splitTechnologies(vacancy, TECH_LIMIT)
-  const remote = remoteBadge(vacancy)
+  const remote = remoteBadge(vacancy, t)
   const matchPercent = vacancy.match?.percent ?? null
-  const matched = (vacancy.match?.criteria ?? []).map((criterion) => criterionLabel(criterion))
+  const matched = (vacancy.match?.criteria ?? []).map((criterion) => criterionLabel(criterion, t))
   const hasMatch = matched.length > 0
   const visibleMatches = matched.slice(0, MATCH_LIMIT)
   const matchOverflow = matched.length - visibleMatches.length
 
-  const employment = employmentBadges(vacancy)
-  const seniority = seniorityMeter(vacancy)
+  const employment = employmentBadges(vacancy, t)
+  const seniority = seniorityMeter(vacancy, t)
   const meter = seniority && seniorityLabel ? { ...seniority, label: seniorityLabel.toUpperCase() } : seniority
 
   return (
@@ -45,13 +47,13 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
 
           {!hasMatch &&
             <p className="mt-0.5 font-mono text-[0.7rem] tracking-wide uppercase opacity-80 [text-box-trim:trim-both]">
-              Free browse
+              {t('vacancy.card.freeBrowse')}
             </p>}
 
           {hasMatch && (
             <>
               <Chip className="bg-current/10 font-medium sm:hidden">
-                {matched.length} {matched.length === 1 ? 'match' : 'matches'}
+                {t('vacancy.card.matches', { count: matched.length })}
               </Chip>
 
               <ul className="flex flex-wrap gap-1 max-sm:hidden">
@@ -62,7 +64,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
                 ))}
                 {matchOverflow > 0 ? (
                   <li>
-                    <Chip className="font-medium opacity-80">+{matchOverflow} more</Chip>
+                    <Chip className="font-medium opacity-80">{t('vacancy.card.more', { count: matchOverflow })}</Chip>
                   </li>
                 ) : null}
               </ul>
@@ -105,7 +107,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
             />
 
             <div className="text-text-muted flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
-              <p className="truncate">{vacancy.company.name ?? 'Company not stated'}</p>
+              <p className="truncate">{vacancy.company.name ?? t('vacancy.card.companyNotStated')}</p>
 
               {location ? (
                 <p className="flex min-w-0 items-center gap-1.5">
@@ -131,7 +133,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
             {salary ? (
               <span className="font-medium tabular-nums">{salary}</span>
             ) : (
-              <span className="text-text-muted italic">Salary not stated</span>
+              <span className="text-text-muted italic">{t('vacancy.salary.notStated')}</span>
             )}
           </span>
 
@@ -170,7 +172,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
         </div>
 
         <Button variant="secondary" size={'sm'}>
-          View details
+          {t('vacancy.card.viewDetails')}
         </Button>
       </div>
     </article>

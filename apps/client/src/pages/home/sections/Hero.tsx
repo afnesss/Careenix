@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Container } from '@/shared/ui/container'
 import { Button } from '@/shared/ui/button'
@@ -54,7 +55,21 @@ const BACK_VACANCY: MatchedVacancy = {
 }
 
 function Hero() {
+  const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
+  const source = { name: t('home.preview.source'), logoUrl: null }
+  const frontVacancy = {
+    ...FRONT_VACANCY,
+    title: t('home.preview.frontTitle'),
+    company: { name: t('home.preview.frontCompany'), logoUrl: null },
+    source,
+  }
+  const backVacancy = {
+    ...BACK_VACANCY,
+    title: t('home.preview.backTitle'),
+    company: { name: t('home.preview.backCompany'), logoUrl: null },
+    source,
+  }
 
   return (
     <section className="pt-8 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-28">
@@ -63,39 +78,42 @@ function Hero() {
           <div className="sm:mx-auto sm:max-w-2xl sm:text-center lg:mx-0 lg:max-w-none lg:text-left">
             <p className="inline-flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-sm text-soft-ink">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" />
-              Job search · Built around you
+              {t('home.hero.eyebrow')}
             </p>
 
             <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Career opportunities,{' '}
+              {t('home.hero.titleStart')}{' '}
               <span className="font-serif text-accent italic">
-                ranked
+                {t('home.hero.titleAccent')}
               </span>{' '}
-              for you.
+              {t('home.hero.titleEnd')}
             </h1>
 
             <p className="mt-5 max-w-xl text-base text-text-muted sm:mx-auto sm:text-lg lg:mx-0">
-              Careenix collects vacancies from several job sources into one place and ranks them
-              against your CV and preferences.
+              {t('home.hero.lead')}
               <span className="hidden sm:inline">
                 {' '}
-                Every match comes with a score and a short reason, so you know what is worth
-                opening.
+                {t('home.hero.leadMore')}
               </span>
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <Button size="lg" className="w-full sm:w-auto" onClick={() => openAuth('register')}>
-                Get started
-                <ArrowRight aria-hidden="true" />
+              <Button
+                size="lg"
+                className="w-full sm:w-auto"
+                icon={ArrowRight}
+                iconPosition="end"
+                onClick={() => openAuth('register')}
+              >
+                {t('common.getStarted')}
               </Button>
               <Button variant="secondary" size="lg" className="w-full sm:w-auto" asChild>
-                <a href="#how-it-helps">See how it works</a>
+                <a href="#how-it-helps">{t('home.hero.seeHow')}</a>
               </Button>
             </div>
 
             <p className="mt-5 text-sm text-text-muted">
-              Free tier with a monthly credit allowance. No card needed to start.
+              {t('home.hero.note')}
             </p>
           </div>
 
@@ -106,13 +124,13 @@ function Hero() {
             >
               <div className="absolute inset-0 translate-y-7 scale-95 sm:translate-y-12 rounded-2xl opacity-70 shadow-xl transition-transform duration-300 ease-out hover:rotate-1 motion-reduce:transition-none sm:rotate-2 lg:-translate-y-17 lg:scale-100 lg:rotate-6">
                 <div inert className="h-full">
-                  <VacancyCard vacancy={BACK_VACANCY} salaryLabel="$$" seniorityLabel="Seniority" />
+                  <VacancyCard vacancy={backVacancy} salaryLabel="$$" seniorityLabel={t('home.preview.seniority')} />
                 </div>
               </div>
 
               <div className="relative rounded-2xl shadow-xl sm:-rotate-2 lg:-rotate-3 transition-transform duration-300 ease-out hover:rotate-0 motion-reduce:transition-none">
                 <div inert className="h-full">
-                  <VacancyCard vacancy={FRONT_VACANCY} salaryLabel="$$$" seniorityLabel="Seniority" />
+                  <VacancyCard vacancy={frontVacancy} salaryLabel="$$$" seniorityLabel={t('home.preview.seniority')} />
                 </div>
               </div>
             </div>

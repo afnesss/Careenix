@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { MailCheck, RotateCw, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
@@ -21,6 +22,7 @@ function CheckEmailForm({
   isResending?: boolean
   onSwitchToLogin: () => void
 }) {
+  const { t } = useTranslation()
   const [secondsLeft, setSecondsLeft] = useState(0)
   const {
     register,
@@ -49,20 +51,20 @@ function CheckEmailForm({
         </span>
 
         <p className="mt-4 text-sm text-text-muted">
-          We sent a confirmation link to
+          {t('auth.checkEmail.sentTo')}
           {email ? (
             <>
               {' '}
               <span className="font-medium break-all text-text-body">{email}</span>.
             </>
           ) : (
-            ' your inbox.'
+            ` ${t('auth.checkEmail.yourInbox')}`
           )}{' '}
-          Open it to activate your account.
+          {t('auth.checkEmail.openIt')}
         </p>
 
         <p className="mt-3 text-xs text-text-muted">
-          Nothing there? Check your spam folder — the link is valid for 24 hours.
+          {t('auth.checkEmail.spamHint')}
         </p>
       </div>
 
@@ -80,7 +82,7 @@ function CheckEmailForm({
           }}
         >
           <RotateCw aria-hidden="true" />
-          {isCoolingDown ? `Resend in ${secondsLeft}s` : 'Resend the email'}
+          {isCoolingDown ? t('auth.checkEmail.resendIn', { seconds: secondsLeft }) : t('auth.checkEmail.resend')}
         </Button>
       ) : (
         <form
@@ -91,11 +93,11 @@ function CheckEmailForm({
           })}
         >
           <FormField
-            label="Your email"
+            label={t('auth.fields.yourEmail')}
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
-            error={errors.email?.message}
+            placeholder={t('auth.fields.emailPlaceholder')}
+            error={errors.email?.message && t(errors.email.message)}
             {...register('email')}
           />
 
@@ -108,19 +110,19 @@ function CheckEmailForm({
             disabled={isCoolingDown}
           >
             <Send aria-hidden="true" />
-            {isCoolingDown ? `Resend in ${secondsLeft}s` : 'Send a new link'}
+            {isCoolingDown ? t('auth.checkEmail.resendIn', { seconds: secondsLeft }) : t('auth.checkEmail.sendNew')}
           </Button>
         </form>
       )}
 
       <p aria-live="polite" className="mt-3 text-center text-xs text-text-muted">
-        {isCoolingDown && 'If the account exists, a new link is on its way.'}
+        {isCoolingDown && t('auth.checkEmail.onItsWay')}
       </p>
 
       <div className="mt-5 border-t border-border-ui pt-5">
         <AuthSwitch
-          question="Wrong address or already confirmed?"
-          action="Back to log in"
+          question={t('auth.checkEmail.wrongAddress')}
+          action={t('auth.backToLogin')}
           onAction={onSwitchToLogin}
         />
       </div>

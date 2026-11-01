@@ -1,4 +1,5 @@
 import { ArrowRight, Lock, Mail, User } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
@@ -12,10 +13,10 @@ import { registerSchema } from '../../types'
 
 const registerFormSchema = registerSchema
   .extend({
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
+    confirmPassword: z.string().min(1, 'auth.validation.confirmPasswordRequired'),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'auth.validation.passwordsMismatch',
     path: ['confirmPassword'],
   })
 
@@ -34,6 +35,7 @@ function RegisterForm({
     formState: { errors },
   } = useForm<RegisterFormValues>({ resolver: zodResolver(registerFormSchema) })
 
+  const { t } = useTranslation()
   const { mutate, isPending } = useRegister()
 
   const onSubmit = ({ email, password, displayName }: RegisterFormValues) => {
@@ -45,59 +47,58 @@ function RegisterForm({
 
   return (
     <div className="mt-6">
-      <GoogleAuthButton label="Sign up with Google" />
+      <GoogleAuthButton label={t('auth.google.signUp')} />
       <AuthDivider />
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <FormField
-          label="Name"
+          label={t('auth.fields.name')}
           icon={User}
           type="text"
           autoComplete="name"
-          placeholder="Your Name"
+          placeholder={t('auth.fields.namePlaceholder')}
           {...register('displayName')}
-          error={errors.displayName?.message}
+          error={errors.displayName?.message && t(errors.displayName.message)}
         />
 
         <FormField
-          label="Email"
+          label={t('auth.fields.email')}
           icon={Mail}
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('auth.fields.emailPlaceholder')}
           {...register('email')}
-          error={errors.email?.message}
+          error={errors.email?.message && t(errors.email.message)}
         />
 
         <FormField
-          label="Password"
+          label={t('auth.fields.password')}
           icon={Lock}
           control={PasswordField}
           autoComplete="new-password"
-          placeholder="Your password"
-          error={errors.password?.message}
+          placeholder={t('auth.fields.passwordPlaceholder')}
+          error={errors.password?.message && t(errors.password.message)}
           {...register('password')}
         />
 
         <FormField
-          label="Confirm password"
+          label={t('auth.fields.confirmPassword')}
           icon={Lock}
           control={PasswordField}
           autoComplete="new-password"
-          placeholder="Repeat your password"
-          error={errors.confirmPassword?.message}
+          placeholder={t('auth.fields.confirmPasswordPlaceholder')}
+          error={errors.confirmPassword?.message && t(errors.confirmPassword.message)}
           {...register('confirmPassword')}
         />
 
-        <Button type="submit" size="lg" className="w-full mb-0 mt-3" loading={isPending}>
-          Create account
-          <ArrowRight aria-hidden="true" />
+        <Button type="submit" size="lg" className="w-full mb-0 mt-3" loading={isPending} icon={ArrowRight} iconPosition="end">
+          {t('auth.register.submit')}
         </Button>
 
         <div className="space-y-3 border-t border-border-ui pt-5">
           <AuthSwitch
-            question="Already have an account?"
-            action="Log in"
+            question={t('auth.register.haveAccount')}
+            action={t('common.logIn')}
             onAction={onSwitchToLogin}
           />
           <AuthLegalNote />

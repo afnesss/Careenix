@@ -1,34 +1,26 @@
+import { useTranslation } from 'react-i18next'
+
 import { cn } from '@/shared/lib/cn'
 
-/* Czech and English are the launch locales. UI-only for now: the control is
-   controlled by the header and does not translate anything yet. */
 const LANGUAGES = [
   { code: 'cs', label: 'CS', name: 'Čeština' },
   { code: 'en', label: 'EN', name: 'English' },
 ] as const
 
-export type LanguageCode = (typeof LANGUAGES)[number]['code']
+function LanguageSwitcher({ className }: { className?: string }) {
+  const { t, i18n } = useTranslation()
 
-function LanguageSwitcher({
-  value,
-  onChange,
-  className,
-}: {
-  value: LanguageCode
-  onChange: (code: LanguageCode) => void
-  className?: string
-}) {
   return (
     <div
       role="group"
-      aria-label="Language"
+      aria-label={t('language.label')}
       className={cn(
         'inline-flex h-8 items-center gap-0.5 rounded-xl border border-border-ui bg-bg p-0.5',
         className,
       )}
     >
       {LANGUAGES.map((language) => {
-        const isActive = language.code === value
+        const isActive = language.code === i18n.resolvedLanguage
 
         return (
           <button
@@ -37,7 +29,7 @@ function LanguageSwitcher({
             lang={language.code}
             aria-pressed={isActive}
             title={language.name}
-            onClick={() => onChange(language.code)}
+            onClick={() => i18n.changeLanguage(language.code)}
             className={cn(
               'inline-flex h-full items-center rounded-lg px-2.5 text-sm font-medium transition-colors duration-150',
               'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',

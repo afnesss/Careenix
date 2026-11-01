@@ -1,10 +1,12 @@
 import { ArrowRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Container } from '@/shared/ui/container'
 import { Button } from '@/shared/ui/button'
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
 
 function FinalCta() {
+  const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
 
   return (
@@ -25,13 +27,18 @@ function FinalCta() {
               id="cta-heading"
               className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
             >
-              Start your search in one place
+              {t('home.cta.title')}
             </h2>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="w-full sm:w-auto" onClick={() => openAuth('register')}>
-                Get started
-                <ArrowRight aria-hidden="true" />
+              <Button
+                size="lg"
+                className="w-full sm:w-auto"
+                icon={ArrowRight}
+                iconPosition="end"
+                onClick={() => openAuth('register')}
+              >
+                {t('common.getStarted')}
               </Button>
               <Button
                 variant="secondary"
@@ -39,7 +46,7 @@ function FinalCta() {
                 className="w-full sm:w-auto"
                 onClick={() => openAuth('login')}
               >
-                Log in
+                {t('common.logIn')}
               </Button>
             </div>
           </div>

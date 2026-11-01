@@ -2,33 +2,33 @@ import { z } from 'zod'
 
 
 export const loginSchema = z.object({
-  email: z.email('Enter a valid email'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.email('auth.validation.emailInvalid'),
+  password: z.string().min(1, 'auth.validation.passwordRequired'),
 })
 
 export const registerSchema = z.object({
   displayName: z.string().optional(),
-  email: z.email('Enter a valid email'),
+  email: z.email('auth.validation.emailInvalid'),
   password: z
     .string()
-    .min(8, 'Password must be at least 8 characters')
+    .min(8, 'auth.validation.passwordTooShort')
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-      'Include an uppercase letter, a lowercase letter and a number',
+      'auth.validation.passwordWeak',
     ),
 })
 
 export const resendEmailSchema = z.object({
-  email: z.email('Enter a valid email'),
+  email: z.email('auth.validation.emailInvalid'),
 })
 
 export const resetPasswordFormSchema = z
   .object({
     newPassword: registerSchema.shape.password,
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
+    confirmPassword: z.string().min(1, 'auth.validation.confirmPasswordRequired'),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'auth.validation.passwordsMismatch',
     path: ['confirmPassword'],
   })
 

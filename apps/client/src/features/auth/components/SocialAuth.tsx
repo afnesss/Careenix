@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import googleIcon from '@/assets/icons/google-icon.svg'
 import { Button } from '@/shared/ui/button'
 
@@ -14,10 +16,12 @@ function GoogleAuthButton({ label }: { label: string }) {
 }
 
 function AuthDivider() {
+  const { t } = useTranslation()
+
   return (
     <div className="my-4 flex items-center gap-4">
       <span aria-hidden="true" className="h-px flex-1 bg-border-ui" />
-      <span className="text-xs tracking-wide text-text-muted uppercase">or</span>
+      <span className="text-xs tracking-wide text-text-muted uppercase">{t('common.or')}</span>
       <span aria-hidden="true" className="h-px flex-1 bg-border-ui" />
     </div>
   )
@@ -43,15 +47,17 @@ function AuthSwitch({
 }
 
 function AuthLegalNote() {
+  const { t } = useTranslation()
+
   return (
     <p className="text-center text-xs text-text-muted">
-      By continuing you agree to our{' '}
+      {t('auth.legal.agree')}{' '}
       <Button type="button" variant="underlined" size={'xs'}>
-        Terms
+        {t('auth.legal.terms')}
       </Button>{' '}
-      and{' '}
+      {t('auth.legal.and')}{' '}
       <Button type="button" variant="underlined" size={'xs'}>
-        Privacy policy
+        {t('auth.legal.privacy')}
       </Button>
       .
     </p>

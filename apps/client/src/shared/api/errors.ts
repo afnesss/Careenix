@@ -1,5 +1,7 @@
 import type { AxiosError } from 'axios'
 
+import { i18n } from '@/shared/i18n'
+
 export type ApiProblem = {
   title?: string
   detail?: string
@@ -10,5 +12,5 @@ export const getApiProblem = (error: unknown) =>
 
 export const getErrorMessage = (error: unknown) => {
   const problem = getApiProblem(error)
-  return problem?.detail ?? problem?.title ?? 'Something went wrong. Please try again.'
+  return problem?.detail ?? problem?.title ?? i18n.t('common.somethingWentWrong')
 }

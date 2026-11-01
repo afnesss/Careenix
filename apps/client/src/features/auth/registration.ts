@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { http } from '@/shared/api/client'
+import { i18n } from '@/shared/i18n'
 import type {
   ConfirmEmailRequest,
   MessageResponse,
@@ -36,7 +37,7 @@ export const useResendConfirmation = () =>
   useMutation({
     mutationFn: resendConfirmation,
     onSuccess: () => {
-      toast.success('If the account exists, a new link is on its way.')
+      toast.success(i18n.t('auth.checkEmail.onItsWay'))
     },
   })
 

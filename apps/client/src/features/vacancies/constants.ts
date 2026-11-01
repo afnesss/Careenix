@@ -1,48 +1,10 @@
-import type { EmploymentType, RemoteType, SalaryUnit, Seniority } from './types'
+import type { RemoteType, Seniority } from './types'
 
 const NBSP = ' '
 
 const DAY_MS = 86_400_000
 
-const REMOTE_LABELS: Record<RemoteType, string> = {
-  'on-site': 'On-site',
-  hybrid: 'Hybrid',
-  remote: 'Remote',
-}
-
-const EMPLOYMENT_LABELS: Record<EmploymentType, string> = {
-  'full-time': 'Full-time',
-  'part-time': 'Part-time',
-  'part-time-dpp': 'Part-time (DPP)',
-  'part-time-dpc': 'Part-time (DPČ)',
-  contract: 'Contract',
-  internship: 'Internship',
-  freelance: 'Freelance',
-  temporary: 'Temporary',
-  'civil-service': 'Civil service',
-  volunteer: 'Volunteer',
-}
-
-const SENIORITY_LABELS: Record<Seniority, string> = {
-  'no-experience': 'No experience',
-  trainee: 'Trainee',
-  junior: 'Junior',
-  middle: 'Middle',
-  senior: 'Senior',
-  staff: 'Staff',
-  principal: 'Principal',
-  lead: 'Lead',
-  head: 'Head',
-}
-
-const SALARY_UNIT_LABELS: Record<SalaryUnit, string> = {
-  month: '/mo',
-  hour: '/hr',
-  year: '/yr',
-  week: '/wk',
-  fortnight: '/2wk',
-  day: '/day',
-}
+const REMOTE_TYPES: RemoteType[] = ['on-site', 'hybrid', 'remote']
 
 const SENIORITY_LEVELS: Record<Seniority, number> = {
   'no-experience': 1,
@@ -64,12 +26,9 @@ const MATCH_LIMIT = 3
 
 export {
   DAY_MS,
-  EMPLOYMENT_LABELS,
   MATCH_LIMIT,
   NBSP,
-  REMOTE_LABELS,
-  SALARY_UNIT_LABELS,
-  SENIORITY_LABELS,
+  REMOTE_TYPES,
   SENIORITY_LEVELS,
   SENIORITY_SEGMENTS,
   TECH_LIMIT,

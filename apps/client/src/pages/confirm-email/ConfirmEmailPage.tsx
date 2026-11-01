@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleAlert, Link2Off, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
 import { useConfirmEmail } from '@/features/auth/registration'
@@ -7,6 +8,7 @@ import { StatusCard } from '@/shared/ui/status-card'
 import { Header } from '@/widgets/Header'
 
 const ConfirmEmailPage = () => {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
 
   const userId = searchParams.get('userId')
@@ -25,36 +27,36 @@ const ConfirmEmailPage = () => {
             <StatusCard
               icon={Link2Off}
               tone="error"
-              title="Incomplete link"
-              description="This confirmation link is missing information. Open it again from the email we sent you, or paste the full address into your browser."
+              title={t('confirmEmail.incomplete.title')}
+              description={t('confirmEmail.incomplete.description')}
             >
               <Button size="lg" asChild className="w-full">
-                <Link to="/">Back to Careenix</Link>
+                <Link to="/">{t('common.backToCareenix')}</Link>
               </Button>
             </StatusCard>
           ) : isSuccess ? (
             <StatusCard
               icon={CheckCircle2}
               tone="success"
-              title="Email confirmed"
-              description="Your account is ready. Log in to add your CV and get your first ranked list."
+              title={t('confirmEmail.success.title')}
+              description={t('confirmEmail.success.description')}
             >
               <Button size="lg" asChild className="w-full">
-                <Link to="/?auth=login">Log in</Link>
+                <Link to="/?auth=login">{t('common.logIn')}</Link>
               </Button>
             </StatusCard>
           ) : isError ? (
             <StatusCard
               icon={CircleAlert}
               tone="error"
-              title="This link didn't work"
-              description="It may have expired or already been used. If you have confirmed your email already, you can simply log in."
+              title={t('confirmEmail.failed.title')}
+              description={t('confirmEmail.failed.description')}
             >
               <Button size="lg" asChild className="w-full">
-                <Link to="/?auth=login">Log in</Link>
+                <Link to="/?auth=login">{t('common.logIn')}</Link>
               </Button>
               <Button variant="secondary" size="lg" asChild className="w-full">
-                <Link to="/">Back to Careenix</Link>
+                <Link to="/">{t('common.backToCareenix')}</Link>
               </Button>
             </StatusCard>
           ) : (
@@ -62,8 +64,8 @@ const ConfirmEmailPage = () => {
               icon={Loader2}
               tone="neutral"
               spin
-              title="Confirming your email"
-              description="This only takes a moment."
+              title={t('confirmEmail.pending.title')}
+              description={t('confirmEmail.pending.description')}
             />
           )}
         </div>

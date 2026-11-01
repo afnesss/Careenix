@@ -110,11 +110,4 @@ const MOCK_VACANCIES: MatchedVacancy[] = [
   },
 ]
 
-const MOCK_CASE_NOTES: string[] = [
-  'Real · logo present, hourly rate 100–200 USD/hr, contract badge, seniority already in the title, high match (green tone, +1 more overflow)',
-  'Real · logo present, 14 technologies (+N overflow), fully remote with no city, no salary, mid match (gold tone)',
-  'Real · Jobspin source, pipe-separated title, no logo, no salary at all, no employment type, hybrid with a city, 6 matched criteria (+N overflow and the mobile badge) at a low match percent (orange tone)',
-  'Real · no logo, very long Czech title — wrapping test, CZK monthly range, no match (free browse)',
-]
-
-export { MOCK_CASE_NOTES, MOCK_VACANCIES }
+export { MOCK_VACANCIES }

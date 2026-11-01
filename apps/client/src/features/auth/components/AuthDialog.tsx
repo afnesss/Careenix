@@ -7,27 +7,16 @@ import { cn } from '@/shared/lib/cn'
 import { LoginForm } from './forms/LoginForm'
 import { RegisterForm } from './forms/RegisterForm'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ForgotPasswordForm } from './forms/ForgotPasswordForm'
 import { CheckEmailForm } from './forms/CheckEmailForm'
 
-const COPY = {
-  login: {
-    title: 'Welcome back',
-    description: 'Log in to see the vacancies ranked for you since your last visit.',
-  },
-  register: {
-    title: 'Create your account',
-    description: 'Set your preferences, add your CV, and get your first ranked list.',
-  },
-  'forgot-password': {
-    title: 'Reset your password',
-    description: 'Enter the email you signed up with and we will send you a reset link.',
-  },
-  'check-email': {
-    title: 'Confirm your email',
-    description: 'One last step before your first ranked list.',
-  },
-} as const
+const COPY_KEY: Record<AuthMode, string> = {
+  login: 'login',
+  register: 'register',
+  'forgot-password': 'forgotPassword',
+  'check-email': 'checkEmail',
+}
 
 type FormContext = {
   openAuth: (mode: AuthMode) => void
@@ -75,13 +64,14 @@ const contentClasses = cn(
 )
 
 function AuthDialog() {
+  const { t } = useTranslation()
   const { mode, isOpen, openAuth, closeAuth } = useAuthDialog()
   const [lastMode, setLastMode] = useState<AuthMode>('login')
 
   if (mode && mode !== lastMode) setLastMode(mode)
 
   const activeMode = mode ?? lastMode
-  const copy = COPY[activeMode]
+  const copyKey = COPY_KEY[activeMode]
 
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const { mutate: resend, isPending: isResending } = useResendConfirmation()
@@ -103,18 +93,17 @@ function AuthDialog() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Close"
+                icon={X}
+                aria-label={t('common.close')}
                 className="absolute top-4 right-4 text-text-muted"
-              >
-                <X aria-hidden="true" />
-              </Button>
+              />
             </Dialog.Close>
 
             <Dialog.Title className="pr-10 text-2xl font-semibold tracking-tight">
-              {copy.title}
+              {t(`auth.dialog.${copyKey}.title`)}
             </Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-text-muted">
-              {copy.description}
+              {t(`auth.dialog.${copyKey}.description`)}
             </Dialog.Description>
 
             {FORMS[activeMode]({

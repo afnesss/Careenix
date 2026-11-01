@@ -1,13 +1,15 @@
 import { Eye, EyeOff } from 'lucide-react'
 import * as React from 'react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
 import { Input } from '@/shared/ui/input'
 
 function PasswordField({ className, ...props }: React.ComponentProps<typeof Input>) {
+  const { t } = useTranslation()
   const [isVisible, setIsVisible] = useState(false)
-  const label = isVisible ? 'Hide password' : 'Show password'
+  const label = isVisible ? t('auth.fields.hidePassword') : t('auth.fields.showPassword')
 
   return (
     <div className="relative">

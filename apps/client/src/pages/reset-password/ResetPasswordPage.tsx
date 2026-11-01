@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckCircle2, Link2Off, Lock } from 'lucide-react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
 import { PasswordField } from '@/features/auth/components/PasswordField'
@@ -13,6 +14,7 @@ import { StatusCard } from '@/shared/ui/status-card'
 import { Header } from '@/widgets/Header'
 
 const ResetPasswordPage = () => {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const userId = searchParams.get('userId')
   const code = searchParams.get('code')
@@ -45,54 +47,54 @@ const ResetPasswordPage = () => {
             <StatusCard
               icon={Link2Off}
               tone="error"
-              title="Incomplete link"
-              description="This reset link is missing information. Open it again from the email we sent you, or paste the full address into your browser."
+              title={t('resetPassword.incomplete.title')}
+              description={t('resetPassword.incomplete.description')}
             >
               <Button size="lg" asChild className="w-full">
-                <Link to="/?auth=forgot-password">Request a new link</Link>
+                <Link to="/?auth=forgot-password">{t('resetPassword.requestNew')}</Link>
               </Button>
             </StatusCard>
           ) : isSuccess ? (
             <StatusCard
               icon={CheckCircle2}
               tone="success"
-              title="Password updated"
-              description="Your new password is ready. Log in to pick up where you left off."
+              title={t('resetPassword.success.title')}
+              description={t('resetPassword.success.description')}
             >
               <Button size="lg" asChild className="w-full">
-                <Link to="/?auth=login">Log in</Link>
+                <Link to="/?auth=login">{t('common.logIn')}</Link>
               </Button>
             </StatusCard>
           ) : (
             <>
-              <h1 className="text-2xl font-semibold tracking-tight">Choose a new password</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">{t('resetPassword.title')}</h1>
               <p className="mt-2 text-sm text-text-muted">
-                Pick something you have not used here before.
+                {t('resetPassword.description')}
               </p>
 
               <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
                 <FormField
-                  label="New password"
+                  label={t('auth.fields.newPassword')}
                   icon={Lock}
                   control={PasswordField}
                   autoComplete="new-password"
-                  placeholder="Your new password"
-                  error={errors.newPassword?.message}
+                  placeholder={t('auth.fields.newPasswordPlaceholder')}
+                  error={errors.newPassword?.message && t(errors.newPassword.message)}
                   {...register('newPassword')}
                 />
 
                 <FormField
-                  label="Confirm password"
+                  label={t('auth.fields.confirmPassword')}
                   icon={Lock}
                   control={PasswordField}
                   autoComplete="new-password"
-                  placeholder="Repeat your new password"
-                  error={errors.confirmPassword?.message}
+                  placeholder={t('auth.fields.confirmNewPasswordPlaceholder')}
+                  error={errors.confirmPassword?.message && t(errors.confirmPassword.message)}
                   {...register('confirmPassword')}
                 />
 
                 <Button type="submit" size="lg" className="mt-3 w-full" loading={isPending}>
-                  Update password
+                  {t('resetPassword.submit')}
                 </Button>
               </form>
 
@@ -101,7 +103,7 @@ const ResetPasswordPage = () => {
                   <p className="text-sm text-error">{getErrorMessage(error)}</p>
                   {isExpiredLink && (
                     <Button variant="secondary" size="lg" asChild className="mt-4 w-full">
-                      <Link to="/?auth=forgot-password">Request a new link</Link>
+                      <Link to="/?auth=forgot-password">{t('resetPassword.requestNew')}</Link>
                     </Button>
                   )}
                 </div>

@@ -1,0 +1,487 @@
+{
+  "common": {
+    "close": "Zavřít",
+    "remove": "Odebrat",
+    "add": "Přidat",
+    "removeItem": "Odebrat {{item}}",
+    "noResults": "Žádné výsledky",
+    "showOptions": "Zobrazit možnosti",
+    "loading": "Načítání…",
+    "or": "nebo",
+    "logIn": "Přihlásit se",
+    "getStarted": "Začít",
+    "backToCareenix": "Zpět na Careenix",
+    "somethingWentWrong": "Něco se pokazilo. Zkuste to prosím znovu."
+  },
+  "language": {
+    "label": "Jazyk"
+  },
+  "theme": {
+    "toLight": "Přepnout na světlý motiv",
+    "toDark": "Přepnout na tmavý motiv"
+  },
+  "header": {
+    "sectionNav": "Sekce",
+    "openMenu": "Otevřít menu",
+    "closeMenu": "Zavřít menu",
+    "nav": {
+      "features": "Funkce",
+      "howItHelps": "Jak to pomáhá",
+      "components": "Komponenty",
+      "search": "Hledání",
+      "redesign": "Redesign"
+    }
+  },
+  "footer": {
+    "tagline": "AI asistent pro hledání práce na českém IT trhu. Nabídky z několika zdrojů seřazené podle vašeho životopisu.",
+    "contact": "Kontakt",
+    "legal": "Právní informace",
+    "privacy": "Zásady ochrany osobních údajů",
+    "gdpr": "GDPR",
+    "rights": "© {{year}} Careenix. Všechna práva vyhrazena."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Hledání práce · Podle vás",
+      "titleStart": "Pracovní příležitosti",
+      "titleAccent": "seřazené",
+      "titleEnd": "pro vás.",
+      "lead": "Careenix sbírá nabídky z několika pracovních portálů na jedno místo a řadí je podle vašeho životopisu a preferencí.",
+      "leadMore": "Každá shoda má skóre a krátké zdůvodnění, takže víte, co stojí za otevření.",
+      "seeHow": "Jak to funguje",
+      "note": "Bezplatný tarif s měsíčním limitem kreditů. Na začátek nepotřebujete kartu."
+    },
+    "preview": {
+      "frontTitle": "Role, která vám sedí",
+      "frontCompany": "Váš příští tým",
+      "backTitle": "Další, která stojí za otevření",
+      "backCompany": "Skvělý tým",
+      "source": "Seřazeno Careenixem",
+      "seniority": "Seniorita"
+    },
+    "features": {
+      "eyebrow": "Funkce",
+      "title": "Vše, co hledání potřebuje, na jednom místě",
+      "description": "Careenix pokrývá celou cestu od nalezení nabídky po odeslání přihlášky.",
+      "pool": {
+        "title": "Jedna společná databáze nabídek",
+        "description": "Všechny portály v jedné databázi. Duplicity sloučené, odkazy na přihlášku zachované."
+      },
+      "ranking": {
+        "title": "AI řazení se zdůvodněním",
+        "description": "Hodnoceno podle vašeho životopisu a preferencí, každá nabídka s jednořádkovým zdůvodněním."
+      },
+      "cv": {
+        "title": "Životopis převedený do struktury",
+        "description": "Z PDF nebo DOCX vznikne upravitelný profil. Každá úprava je nová verze."
+      },
+      "tailor": {
+        "title": "Životopis na míru nabídce",
+        "description": "Návrhy po řádcích s dopadem na skóre. Každý můžete přijmout, nebo odmítnout."
+      },
+      "messages": {
+        "title": "Průvodní zprávy",
+        "description": "Osobní zpráva ke každé nabídce, ve vašem jazyce, s možností úprav."
+      },
+      "dashboard": {
+        "title": "Přehled přihlášek",
+        "description": "Uložené, zobrazené a podané nabídky v jednom přehledu, se stavem a upozorněním na expiraci."
+      }
+    },
+    "howItHelps": {
+      "eyebrow": "Jak to pomáhá",
+      "title": "Stejné hledání, aniž byste ho opakovali pětkrát",
+      "description": "Nabídky jsou rozeseté po portálech, agregátorech a feedech. Procházet každý zvlášť, znovu nastavovat stejné filtry a hlídat si, co už jste viděli — to zabere čas, ne samotné přihlašování. Careenix to zvládne ve čtyřech krocích.",
+      "preferences": {
+        "title": "Nastavte preference",
+        "description": "Pozice, lokality, práce na dálku a typ úvazku, minimální mzda, technologie."
+      },
+      "cv": {
+        "title": "Přidejte životopis",
+        "description": "PDF nebo DOCX se převede na strukturovaný profil, který můžete upravit."
+      },
+      "search": {
+        "title": "Spusťte jedno hledání",
+        "description": "Všechny připojené zdroje se vyfiltrují a seřadí najednou."
+      },
+      "apply": {
+        "title": "Porovnejte a přihlaste se",
+        "description": "Otevřete analýzu, upravte životopis na míru a sledujte stav přihlášky."
+      }
+    },
+    "cta": {
+      "title": "Začněte hledat na jednom místě"
+    }
+  },
+  "auth": {
+    "dialog": {
+      "login": {
+        "title": "Vítejte zpět",
+        "description": "Přihlaste se a podívejte se na nabídky seřazené pro vás od poslední návštěvy."
+      },
+      "register": {
+        "title": "Vytvořte si účet",
+        "description": "Nastavte preference, přidejte životopis a získejte svůj první seřazený seznam."
+      },
+      "forgotPassword": {
+        "title": "Obnovení hesla",
+        "description": "Zadejte e-mail, se kterým jste se registrovali, a pošleme vám odkaz pro obnovení."
+      },
+      "checkEmail": {
+        "title": "Potvrďte svůj e-mail",
+        "description": "Poslední krok před vaším prvním seřazeným seznamem."
+      }
+    },
+    "fields": {
+      "name": "Jméno",
+      "namePlaceholder": "Vaše jméno",
+      "email": "E-mail",
+      "yourEmail": "Váš e-mail",
+      "emailPlaceholder": "vy@example.com",
+      "password": "Heslo",
+      "passwordPlaceholder": "Vaše heslo",
+      "confirmPassword": "Potvrzení hesla",
+      "confirmPasswordPlaceholder": "Zopakujte heslo",
+      "newPassword": "Nové heslo",
+      "newPasswordPlaceholder": "Vaše nové heslo",
+      "confirmNewPasswordPlaceholder": "Zopakujte nové heslo",
+      "showPassword": "Zobrazit heslo",
+      "hidePassword": "Skrýt heslo"
+    },
+    "validation": {
+      "emailInvalid": "Zadejte platný e-mail",
+      "passwordRequired": "Zadejte heslo",
+      "passwordTooShort": "Heslo musí mít alespoň 8 znaků",
+      "passwordWeak": "Použijte velké písmeno, malé písmeno a číslici",
+      "confirmPasswordRequired": "Potvrďte prosím heslo",
+      "passwordsMismatch": "Hesla se neshodují"
+    },
+    "google": {
+      "continue": "Pokračovat přes Google",
+      "signUp": "Registrovat se přes Google"
+    },
+    "login": {
+      "forgotPassword": "Zapomněli jste heslo?",
+      "noAccount": "Nemáte účet?",
+      "signUp": "Zaregistrujte se"
+    },
+    "register": {
+      "submit": "Vytvořit účet",
+      "haveAccount": "Už máte účet?"
+    },
+    "forgotPassword": {
+      "submit": "Poslat odkaz pro obnovení",
+      "sent": "Odkaz odeslán",
+      "sentHint": "Otevřete odkaz z e-mailu a zvolte si nové heslo.",
+      "remembered": "Vzpomněli jste si na heslo?"
+    },
+    "checkEmail": {
+      "sentTo": "Poslali jsme potvrzovací odkaz na",
+      "yourInbox": "vaši e-mailovou adresu.",
+      "openIt": "Otevřete ho a aktivujte si účet.",
+      "spamHint": "Nic nepřišlo? Zkontrolujte složku se spamem — odkaz platí 24 hodin.",
+      "resend": "Poslat e-mail znovu",
+      "sendNew": "Poslat nový odkaz",
+      "resendIn": "Znovu za {{seconds}} s",
+      "onItsWay": "Pokud účet existuje, nový odkaz je na cestě.",
+      "wrongAddress": "Špatná adresa nebo už potvrzeno?"
+    },
+    "backToLogin": "Zpět na přihlášení",
+    "legal": {
+      "agree": "Pokračováním souhlasíte s našimi",
+      "terms": "Podmínkami",
+      "and": "a",
+      "privacy": "Zásadami ochrany osobních údajů"
+    },
+    "toast": {
+      "loggedIn": "Přihlášení proběhlo úspěšně",
+      "signedIn": "Přihlášení proběhlo úspěšně.",
+      "googleFailed": "Přihlášení přes Google se nezdařilo. Zkuste to prosím znovu."
+    }
+  },
+  "confirmEmail": {
+    "incomplete": {
+      "title": "Neúplný odkaz",
+      "description": "V tomto potvrzovacím odkazu chybí údaje. Otevřete ho znovu z e-mailu, který jsme vám poslali, nebo vložte do prohlížeče celou adresu."
+    },
+    "success": {
+      "title": "E-mail potvrzen",
+      "description": "Váš účet je připravený. Přihlaste se, přidejte životopis a získejte svůj první seřazený seznam."
+    },
+    "failed": {
+      "title": "Tento odkaz nefungoval",
+      "description": "Možná vypršel nebo už byl použit. Pokud jste e-mail už potvrdili, stačí se přihlásit."
+    },
+    "pending": {
+      "title": "Potvrzujeme váš e-mail",
+      "description": "Bude to jen chvilka."
+    }
+  },
+  "resetPassword": {
+    "incomplete": {
+      "title": "Neúplný odkaz",
+      "description": "V tomto odkazu pro obnovení chybí údaje. Otevřete ho znovu z e-mailu, který jsme vám poslali, nebo vložte do prohlížeče celou adresu."
+    },
+    "success": {
+      "title": "Heslo změněno",
+      "description": "Vaše nové heslo je nastavené. Přihlaste se a pokračujte, kde jste skončili."
+    },
+    "title": "Zvolte nové heslo",
+    "description": "Vyberte heslo, které jste tu ještě nepoužili.",
+    "submit": "Změnit heslo",
+    "requestNew": "Požádat o nový odkaz"
+  },
+  "search": {
+    "title": "Hledání práce",
+    "results": "Výsledky",
+    "search": "Hledat",
+    "filters": "Filtry",
+    "vacancies": "Nabídky",
+    "vacancyCount_one": "{{count}} nabídka",
+    "vacancyCount_few": "{{count}} nabídky",
+    "vacancyCount_other": "{{count}} nabídek",
+    "showVacancies_one": "Zobrazit {{count}} nabídku",
+    "showVacancies_few": "Zobrazit {{count}} nabídky",
+    "showVacancies_other": "Zobrazit {{count}} nabídek",
+    "seenAll_one": "Viděli jste {{count}} nabídku.",
+    "seenAll_few": "Viděli jste všechny {{count}} nabídky.",
+    "seenAll_other": "Viděli jste všech {{count}} nabídek.",
+    "empty": {
+      "title": "Začněte pozicí, kterou hledáte",
+      "description": "Přidejte pozici a technologie, se kterými pracujete, a stiskněte Hledat. Každá nabídka se ohodnotí podle vašich preferencí, takže nejlepší shody budou nahoře.",
+      "fromCv": "Vyplnit z životopisu",
+      "moreFilters": "Další filtry"
+    },
+    "noMatches": {
+      "title": "Všem vašim filtrům neodpovídá žádná nabídka",
+      "description": "Odeberte některý filtr nebo rozšiřte hledání, abyste viděli víc výsledků.",
+      "includeAllSources": "Zahrnout všechny zdroje",
+      "clearFilters": "Zrušit filtry"
+    },
+    "panel": {
+      "active": "aktivní",
+      "clearAll": "Zrušit vše",
+      "close": "Zavřít filtry",
+      "collapse": "Sbalit filtry",
+      "expand": "Rozbalit filtry",
+      "selected": "vybráno",
+      "showFewer": "Zobrazit méně",
+      "showMore": "Zobrazit další ({{count}})",
+      "vacanciesCount": "nabídek",
+      "desiredRole": "Hledaná pozice",
+      "desiredRolePlaceholder": "např. Frontend vývojář",
+      "technologies": "Technologie",
+      "technologiesPlaceholder": "např. React",
+      "workSetup": "Způsob práce",
+      "remoteType": "Místo výkonu",
+      "countries": "Země",
+      "anyCountry": "Jakákoli země",
+      "cities": "Města",
+      "anyCity": "Jakékoli město",
+      "experience": "Zkušenosti",
+      "industries": "Obory",
+      "anyIndustry": "Jakýkoli obor",
+      "seniority": "Seniorita",
+      "contractAndPay": "Úvazek a mzda",
+      "employmentType": "Typ úvazku",
+      "minSalary": "Minimální měsíční mzda",
+      "salaryPlaceholder": "např. 80 000",
+      "currency": "Měna",
+      "moreFilters": "Další filtry",
+      "languages": "Jazyky",
+      "language": "Jazyk",
+      "level": "Úroveň",
+      "removeLanguage": "Odebrat jazyk",
+      "addLanguage": "+ Přidat jazyk",
+      "education": "Vzdělání",
+      "anyEducation": "Jakékoli vzdělání",
+      "sources": "Zdroje",
+      "sourcesOn": "zdrojů zapnuto",
+      "turnAllOn": "Zapnout vše"
+    },
+    "active": {
+      "salaryFrom": "Od {{amount}} {{currency}}",
+      "withoutSource": "Bez {{name}}"
+    }
+  },
+  "industry": {
+    "111": "Zákonodárci a vyšší úředníci",
+    "112": "Nejvyšší představitelé společností",
+    "121": "Řídící pracovníci v obchodu a administrativě",
+    "122": "Řídící pracovníci v prodeji a marketingu",
+    "131": "Řídící pracovníci v zemědělství a rybářství",
+    "132": "Řídící pracovníci ve výrobě a stavebnictví",
+    "133": "Řídící pracovníci v IT",
+    "134": "Řídící pracovníci ve zdravotnictví a školství",
+    "141": "Řídící pracovníci v ubytování a gastronomii",
+    "142": "Řídící pracovníci v maloobchodě a velkoobchodě",
+    "143": "Řídící pracovníci v ostatních službách",
+    "211": "Fyzika a vědy o Zemi",
+    "212": "Matematici a statistici",
+    "213": "Biologie a vědy o živé přírodě",
+    "214": "Inženýři",
+    "215": "Elektroinženýři",
+    "216": "Architekti a designéři",
+    "221": "Lékaři",
+    "222": "Všeobecné sestry a porodní asistentky",
+    "223": "Specialisté alternativní medicíny",
+    "224": "Zdravotničtí záchranáři",
+    "225": "Veterináři",
+    "226": "Ostatní specialisté ve zdravotnictví",
+    "231": "Vysokoškolští učitelé",
+    "232": "Učitelé odborných předmětů",
+    "233": "Středoškolští učitelé",
+    "234": "Učitelé na základních a mateřských školách",
+    "235": "Ostatní učitelé a vzdělavatelé",
+    "241": "Specialisté ve financích",
+    "242": "Specialisté v administrativě",
+    "243": "Specialisté v prodeji, marketingu a PR",
+    "251": "Vývojáři softwaru",
+    "252": "Specialisté na databáze a sítě",
+    "261": "Právníci a právní specialisté",
+    "262": "Knihovníci a archiváři",
+    "263": "Sociální pracovníci a duchovní",
+    "264": "Spisovatelé a novináři",
+    "265": "Umělci a performeři",
+    "311": "Technici v technických oborech",
+    "312": "Mistři ve výrobě a stavebnictví",
+    "313": "Technici řízení procesů",
+    "314": "Technici v biologických vědách",
+    "315": "Technici lodní a letecké dopravy",
+    "321": "Zdravotničtí a farmaceutičtí laboranti",
+    "322": "Praktické sestry",
+    "323": "Asistenti alternativní medicíny",
+    "324": "Veterinární asistenti",
+    "325": "Ostatní zdravotničtí asistenti",
+    "331": "Odborní pracovníci ve financích",
+    "332": "Obchodní a nákupní zástupci",
+    "333": "Zprostředkovatelé obchodních služeb",
+    "334": "Sekretáři a administrativní asistenti",
+    "335": "Státní inspektoři",
+    "341": "Asistenti v právních a sociálních službách",
+    "342": "Sportovní a fitness instruktoři",
+    "343": "Kuchaři a asistenti v kreativních oborech",
+    "351": "Technici IT podpory",
+    "352": "Technici telekomunikací a vysílání",
+    "411": "Úředníci",
+    "412": "Sekretáři",
+    "413": "Pracovníci pro zadávání dat",
+    "421": "Bankovní pokladníci a pokladní",
+    "422": "Pracovníci zákaznických služeb",
+    "431": "Účetní referenti",
+    "432": "Pracovníci logistiky a skladu",
+    "441": "Ostatní administrativní pracovníci",
+    "it-frontend": "Frontend vývojář",
+    "it-backend": "Backend vývojář",
+    "it-fullstack": "Full-stack vývojář",
+    "it-mobile": "Mobilní vývojář",
+    "it-devops": "DevOps / Site Reliability inženýr",
+    "it-qa": "QA / Tester",
+    "it-data-engineer": "Datový inženýr",
+    "it-ml": "Data scientist / ML inženýr",
+    "it-dba": "Databázový administrátor",
+    "it-network": "Síťový inženýr",
+    "it-sysadmin": "Systémový administrátor",
+    "it-support": "IT podpora / Helpdesk",
+    "it-security": "Bezpečnostní inženýr",
+    "it-embedded": "Vývojář embedded systémů / firmwaru",
+    "it-hardware": "Hardwarový inženýr",
+    "it-project-management": "Projektový / produktový / portfolio manažer",
+    "quality-process-improvement": "Kvalita a zlepšování procesů",
+    "environmental-sustainability": "Životní prostředí a udržitelnost"
+  },
+  "education": {
+    "none": "Bez formálního vzdělání",
+    "basic": "Základní",
+    "secondary": "Střední",
+    "secondary-with-exam": "Střední s maturitou",
+    "higher-vocational": "Vyšší odborné",
+    "bachelor": "Bakalářské",
+    "master": "Magisterské",
+    "doctorate": "Doktorské"
+  },
+  "languageName": {
+    "en": "Angličtina",
+    "cs": "Čeština",
+    "sk": "Slovenština",
+    "de": "Němčina",
+    "pl": "Polština",
+    "uk": "Ukrajinština"
+  },
+  "languageLevel": {
+    "a1": "A1",
+    "a2": "A2",
+    "b1": "B1",
+    "b2": "B2",
+    "c1": "C1",
+    "c2": "C2",
+    "native": "Rodilý mluvčí"
+  },
+  "vacancy": {
+    "remote": {
+      "on-site": "Na místě",
+      "hybrid": "Hybridně",
+      "remote": "Na dálku"
+    },
+    "employment": {
+      "full-time": "Plný úvazek",
+      "part-time": "Zkrácený úvazek",
+      "part-time-dpp": "Zkrácený úvazek (DPP)",
+      "part-time-dpc": "Zkrácený úvazek (DPČ)",
+      "contract": "Smlouva",
+      "internship": "Stáž",
+      "freelance": "Na volné noze",
+      "temporary": "Dočasně",
+      "civil-service": "Státní služba",
+      "volunteer": "Dobrovolnictví"
+    },
+    "seniority": {
+      "no-experience": "Bez praxe",
+      "trainee": "Trainee",
+      "junior": "Junior",
+      "middle": "Medior",
+      "senior": "Senior",
+      "staff": "Staff",
+      "principal": "Principal",
+      "lead": "Lead",
+      "head": "Head"
+    },
+    "salary": {
+      "from": "od {{amount}}",
+      "upTo": "až {{amount}}",
+      "notStated": "Mzda neuvedena",
+      "unit": {
+        "month": "/měs",
+        "hour": "/hod",
+        "year": "/rok",
+        "week": "/týd",
+        "fortnight": "/2 týd",
+        "day": "/den"
+      }
+    },
+    "posted": {
+      "today": "Dnes",
+      "yesterday": "Včera",
+      "days_one": "před {{count}} dnem",
+      "days_few": "před {{count}} dny",
+      "days_other": "před {{count}} dny",
+      "weeks_one": "před {{count}} týdnem",
+      "weeks_few": "před {{count}} týdny",
+      "weeks_other": "před {{count}} týdny",
+      "months_one": "před {{count}} měsícem",
+      "months_few": "před {{count}} měsíci",
+      "months_other": "před {{count}} měsíci"
+    },
+    "card": {
+      "freeBrowse": "Volné procházení",
+      "matches_one": "{{count}} shoda",
+      "matches_few": "{{count}} shody",
+      "matches_other": "{{count}} shod",
+      "more": "+{{count}} další",
+      "companyNotStated": "Firma neuvedena",
+      "viewDetails": "Zobrazit detail",
+      "seniorityLevel": "Seniorita {{label}}, úroveň {{from}} z {{segments}}",
+      "seniorityRange": "Seniorita {{label}}, úroveň {{from}} až {{to}} z {{segments}}"
+    }
+  }
+}

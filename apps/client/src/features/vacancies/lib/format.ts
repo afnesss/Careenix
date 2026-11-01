@@ -1,10 +1,6 @@
-import {
-  DAY_MS,
-  EMPLOYMENT_LABELS,
-  NBSP,
-  REMOTE_LABELS,
-  SALARY_UNIT_LABELS,
-} from '../constants'
+import type { TFunction } from 'i18next'
+
+import { DAY_MS, NBSP } from '../constants'
 import type { MatchedVacancy, RemoteType } from '../types'
 
 function formatAmount(value: number) {
@@ -16,13 +12,13 @@ function formatAmount(value: number) {
 
 type SalaryParts = { amount: string; suffix: string }
 
-function salaryParts(vacancy: MatchedVacancy): SalaryParts | null {
+function salaryParts(vacancy: MatchedVacancy, t: TFunction): SalaryParts | null {
   if (!vacancy.salary) return null
 
   const { min, max, currency, unit } = vacancy.salary
   if (min === null && max === null) return null
 
-  const suffix = `${currency ?? ''}${unit ? SALARY_UNIT_LABELS[unit] : ''}`
+  const suffix = `${currency ?? ''}${unit ? t(`vacancy.salary.unit.${unit}`) : ''}`
 
   if (min !== null && max !== null) {
     return {
@@ -32,21 +28,21 @@ function salaryParts(vacancy: MatchedVacancy): SalaryParts | null {
   }
 
   if (min !== null) {
-    return { amount: `from ${formatAmount(min)}`, suffix }
+    return { amount: t('vacancy.salary.from', { amount: formatAmount(min) }), suffix }
   }
 
-  return { amount: `up to ${formatAmount(max ?? 0)}`, suffix }
+  return { amount: t('vacancy.salary.upTo', { amount: formatAmount(max ?? 0) }), suffix }
 }
 
-function formatSalary(vacancy: MatchedVacancy): string | null {
-  const parts = salaryParts(vacancy)
+function formatSalary(vacancy: MatchedVacancy, t: TFunction): string | null {
+  const parts = salaryParts(vacancy, t)
   if (!parts) return null
 
   return parts.suffix ? `${parts.amount} ${parts.suffix}` : parts.amount
 }
 
-function formatRemote(remoteType: RemoteType[]): string | null {
-  const labels = remoteType.map((value) => REMOTE_LABELS[value])
+function formatRemote(remoteType: RemoteType[], t: TFunction): string | null {
+  const labels = remoteType.map((value) => t(`vacancy.remote.${value}`))
 
   return labels.length > 0 ? labels.join(' · ') : null
 }
@@ -65,14 +61,14 @@ function formatLocation(vacancy: MatchedVacancy): string | null {
   return country
 }
 
-function remoteBadge(vacancy: MatchedVacancy): string | null {
-  return formatRemote(vacancy.location.remoteType)
+function remoteBadge(vacancy: MatchedVacancy, t: TFunction): string | null {
+  return formatRemote(vacancy.location.remoteType, t)
 }
 
-function employmentBadges(vacancy: MatchedVacancy): string[] {
+function employmentBadges(vacancy: MatchedVacancy, t: TFunction): string[] {
   return vacancy.employmentType
     .filter((value) => value !== 'full-time')
-    .map((value) => EMPLOYMENT_LABELS[value])
+    .map((value) => t(`vacancy.employment.${value}`))
 }
 
 function splitTechnologies(vacancy: MatchedVacancy, limit: number) {
@@ -81,23 +77,19 @@ function splitTechnologies(vacancy: MatchedVacancy, limit: number) {
   return { visible: list.slice(0, limit), overflow: Math.max(list.length - limit, 0) }
 }
 
-function agoLabel(count: number, unit: string) {
-  return `${count} ${unit}${count === 1 ? '' : 's'} ago`
-}
-
-function formatPostedAt(postedAt: string | null): string | null {
+function formatPostedAt(postedAt: string | null, t: TFunction): string | null {
   if (!postedAt) return null
 
   const posted = new Date(postedAt)
   if (Number.isNaN(posted.getTime())) return null
 
   const days = Math.floor((Date.now() - posted.getTime()) / DAY_MS)
-  if (days <= 0) return 'Today'
-  if (days === 1) return 'Yesterday'
-  if (days < 7) return agoLabel(days, 'day')
-  if (days < 30) return agoLabel(Math.floor(days / 7), 'week')
+  if (days <= 0) return t('vacancy.posted.today')
+  if (days === 1) return t('vacancy.posted.yesterday')
+  if (days < 7) return t('vacancy.posted.days', { count: days })
+  if (days < 30) return t('vacancy.posted.weeks', { count: Math.floor(days / 7) })
 
-  return agoLabel(Math.floor(days / 30), 'month')
+  return t('vacancy.posted.months', { count: Math.floor(days / 30) })
 }
 
 function companyInitials(company: string | null): string | null {

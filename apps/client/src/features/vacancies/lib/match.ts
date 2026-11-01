@@ -1,13 +1,14 @@
-import { EMPLOYMENT_LABELS, REMOTE_LABELS, SENIORITY_LABELS } from '../constants'
-import type { EmploymentType, MatchedCriterion, RemoteType, Seniority } from '../types'
+import type { TFunction } from 'i18next'
 
-function criterionLabel(criterion: MatchedCriterion): string {
+import type { MatchedCriterion } from '../types'
+
+function criterionLabel(criterion: MatchedCriterion, t: TFunction): string {
   const { type, value } = criterion
   if (!value) return type
 
-  if (type === 'seniority') return SENIORITY_LABELS[value as Seniority] ?? value
-  if (type === 'employment-type') return EMPLOYMENT_LABELS[value as EmploymentType] ?? value
-  if (type === 'remote-type') return REMOTE_LABELS[value as RemoteType] ?? value
+  if (type === 'seniority') return t(`vacancy.seniority.${value}`, { defaultValue: value })
+  if (type === 'employment-type') return t(`vacancy.employment.${value}`, { defaultValue: value })
+  if (type === 'remote-type') return t(`vacancy.remote.${value}`, { defaultValue: value })
 
   return value
 }

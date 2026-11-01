@@ -9,7 +9,7 @@ const toggleVariants = cva(
     'transition-[color,background-color,border-color,scale] duration-150 ease-out',
     'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink',
     'hover:scale-[1.03] hover:bg-gold/10 hover:text-soft-ink active:scale-[0.97]',
-    'data-[state=on]:bg-selected-bg/80 data-[state=on]:text-selected data-[state=on]:hover:bg-selected-bg-hover',
+    'data-[state=on]:bg-selected-bg/80 data-[state=on]:text-gold-ink data-[state=on]:hover:bg-selected-bg-hover',
     'disabled:pointer-events-none disabled:opacity-50',
     'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
   ],
@@ -20,7 +20,7 @@ const toggleVariants = cva(
         outline: [
           'border border-input',
           'hover:border-text-body/25',
-          'data-[state=on]:border-selected/60 data-[state=on]:hover:border-selected',
+          'data-[state=on]:border-gold-ink/60 data-[state=on]:hover:border-selected',
         ],
       },
       size: {

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { http } from '@/shared/api/client'
+import { i18n } from '@/shared/i18n'
 import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
 import { getAccessToken, setAccessToken } from '@/shared/api/tokenStorage'
 import type { AuthResponse, AuthUser, LoginRequest, RefreshTokenResponse } from './types'
@@ -29,7 +30,7 @@ export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => vo
     onSuccess: (data) => {
       setAccessToken(data.accessToken)
       queryClient.setQueryData(['me'], data.user)
-      toast.success('Logged in successfully')
+      toast.success(i18n.t('auth.toast.loggedIn'))
     },
     onError: (error, variables) => {
       if (getApiProblem(error)?.code === 'email_confirmation_required') {

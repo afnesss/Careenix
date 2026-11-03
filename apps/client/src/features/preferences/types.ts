@@ -30,8 +30,24 @@ type PreferencesForm = {
   industryGroup: string[]
   language: LanguagePreference[]
   education: Education | null
-  salaryMin: string
+  salaryMin: number | null
   currency: Currency
+  excludedSources: string[]
+}
+
+type PreferencesDto = {
+  desiredRoles: string[]
+  countryCode: string[]
+  city: string[]
+  remoteType: RemoteType[]
+  seniority: Seniority[]
+  employmentType: EmploymentType[]
+  technologies: string[]
+  industryGroup: string[]
+  language: string[]
+  education: Education | null
+  salaryMin: number | null
+  currency: Currency | null
   excludedSources: string[]
 }
 
@@ -46,10 +62,10 @@ const EMPTY_PREFERENCES: PreferencesForm = {
   industryGroup: [],
   language: [],
   education: null,
-  salaryMin: '',
+  salaryMin: null,
   currency: 'CZK',
   excludedSources: [],
 }
 
-export type { Currency, Education, LanguageLevel, LanguagePreference, PreferencesForm }
+export type { Currency, Education, LanguageLevel, LanguagePreference, PreferencesDto, PreferencesForm }
 export { EMPTY_PREFERENCES }

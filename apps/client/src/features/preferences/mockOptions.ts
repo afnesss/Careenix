@@ -2,6 +2,7 @@ import type { EmploymentType, Seniority } from '@/features/vacancies/types'
 import type { Currency, Education, LanguageLevel } from './types'
 
 type SourceOption = {
+  key: string
   name: string
   url: string
   logoUrl: string
@@ -25,12 +26,12 @@ const EDUCATION_LEVELS: Education[] = [
 const CURRENCY_OPTIONS: Currency[] = ['CZK', 'EUR', 'USD']
 
 const SOURCE_OPTIONS: SourceOption[] = [
-  { name: 'StartupJobs.cz', url: 'https://www.startupjobs.cz', logoUrl: '/sources/startupjobscz.png' },
-  { name: 'Jobspin', url: 'https://www.jobspin.cz', logoUrl: '/sources/jobspin.png' },
-  { name: 'Startup.Jobs', url: 'https://startup.jobs', logoUrl: '/sources/startup-jobs.svg' },
-  { name: 'CoolJobs', url: 'https://www.cooljobs.eu/cz/', logoUrl: '/sources/cooljobs.png' },
-  { name: 'Himalayas', url: 'https://himalayas.app', logoUrl: '/sources/himalayas.png' },
-  { name: 'MPSV', url: 'https://data.mpsv.cz', logoUrl: '/sources/mpsv.png' },
+  { key: 'startupjobscz', name: 'StartupJobs.cz', url: 'https://www.startupjobs.cz', logoUrl: '/sources/startupjobscz.png' },
+  { key: 'jobspin', name: 'Jobspin', url: 'https://www.jobspin.cz', logoUrl: '/sources/jobspin.png' },
+  { key: 'startup-jobs', name: 'Startup.Jobs', url: 'https://startup.jobs', logoUrl: '/sources/startup-jobs.svg' },
+  { key: 'cooljobs', name: 'CoolJobs', url: 'https://www.cooljobs.eu/cz/', logoUrl: '/sources/cooljobs.png' },
+  { key: 'himalayas', name: 'Himalayas', url: 'https://himalayas.app', logoUrl: '/sources/himalayas.png' },
+  { key: 'mpsv', name: 'MPSV', url: 'https://data.mpsv.cz', logoUrl: '/sources/mpsv.png' },
 ]
 
 const EMPLOYMENT_MAIN: EmploymentType[] = ['full-time', 'part-time', 'contract', 'internship', 'freelance']

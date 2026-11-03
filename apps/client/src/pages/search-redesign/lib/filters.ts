@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 
+import { SOURCE_OPTIONS } from '@/features/preferences/mockOptions'
 import type { PreferencesForm } from '@/features/preferences/types'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 
@@ -39,11 +40,11 @@ function getActiveFilters(form: PreferencesForm, t: TFunction): ActiveFilter[] {
     ...listFilters(form, 'employmentType', (item) => t(`vacancy.employment.${item}`, { defaultValue: item })),
   ]
 
-  if (form.salaryMin.trim()) {
+  if (form.salaryMin != null) {
     filters.push({
       id: 'salaryMin',
-      label: t('search.active.salaryFrom', { amount: form.salaryMin.trim(), currency: form.currency }),
-      remove: (current) => ({ ...current, salaryMin: '' }),
+      label: t('search.active.salaryFrom', { amount: form.salaryMin, currency: form.currency }),
+      remove: (current) => ({ ...current, salaryMin: null }),
     })
   }
 
@@ -71,7 +72,11 @@ function getActiveFilters(form: PreferencesForm, t: TFunction): ActiveFilter[] {
     })
   }
 
-  filters.push(...listFilters(form, 'excludedSources', (name) => t('search.active.withoutSource', { name })))
+  filters.push(
+    ...listFilters(form, 'excludedSources', (key) =>
+      t('search.active.withoutSource', { name: SOURCE_OPTIONS.find((source) => source.key === key)?.name ?? key }),
+    ),
+  )
 
   return filters
 }
@@ -84,7 +89,7 @@ function sectionCounts(form: PreferencesForm) {
   return {
     workSetup: form.countryCode.length + form.city.length + form.remoteType.length,
     experience: form.seniority.length,
-    contract: form.employmentType.length + (form.salaryMin.trim() ? 1 : 0),
+    contract: form.employmentType.length + (form.salaryMin != null ? 1 : 0),
     more: form.industryGroup.length + countLanguages(form) + (form.education ? 1 : 0),
     sources: form.excludedSources.length,
   }

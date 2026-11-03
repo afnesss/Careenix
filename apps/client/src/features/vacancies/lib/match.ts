@@ -9,6 +9,7 @@ function criterionLabel(criterion: MatchedCriterion, t: TFunction): string {
   if (type === 'seniority') return t(`vacancy.seniority.${value}`, { defaultValue: value })
   if (type === 'employment-type') return t(`vacancy.employment.${value}`, { defaultValue: value })
   if (type === 'remote-type') return t(`vacancy.remote.${value}`, { defaultValue: value })
+  if (type === 'industry') return t(`industry.${value}`, { defaultValue: value })
 
   return value
 }

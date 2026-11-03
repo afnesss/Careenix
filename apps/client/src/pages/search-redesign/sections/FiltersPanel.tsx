@@ -231,8 +231,11 @@ function FiltersPanel({
                 id="rd-salary"
                 inputMode="numeric"
                 placeholder={t('search.panel.salaryPlaceholder')}
-                value={selectedFilters.salaryMin}
-                onChange={(event) => onUpdate('salaryMin', event.target.value)}
+                value={selectedFilters.salaryMin ?? ''}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/\D/g, '')
+                  onUpdate('salaryMin', digits ? Number(digits) : null)
+                }}
               />
               <SingleCombobox
                 aria-label={t('search.panel.currency')}

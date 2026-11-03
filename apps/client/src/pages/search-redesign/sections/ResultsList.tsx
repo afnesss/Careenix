@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button'
 
 type ResultsListProps = {
   hasSearched: boolean
+  isLoading: boolean
   vacancies: MatchedVacancy[]
   excludedSourcesCount: number
   hasFilters: boolean
@@ -43,6 +44,7 @@ function StateCard({ icon, title, description, children }: StateCardProps) {
 
 function ResultsList({
   hasSearched,
+  isLoading,
   vacancies,
   excludedSourcesCount,
   hasFilters,
@@ -51,6 +53,14 @@ function ResultsList({
   onIncludeAllSources,
 }: ResultsListProps) {
   const { t } = useTranslation()
+
+  if (isLoading && vacancies.length === 0) {
+    return (
+      <p role="status" className="py-12 text-center text-sm text-text-muted">
+        {t('common.loading')}
+      </p>
+    )
+  }
 
   if (!hasSearched) {
     return (

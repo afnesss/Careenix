@@ -39,7 +39,7 @@ public class CoolJobsScraper(
         await producer;
         var result = await consumer;
 
-        int deactivated = await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, ct);
+        int deactivated = await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, result.Seen, _logger, ct);
         _logger.LogInformation("CoolJobs: deactivated {Count} vacancies not seen in this run", deactivated);
 
         return result;

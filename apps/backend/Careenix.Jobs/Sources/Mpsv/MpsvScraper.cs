@@ -1,6 +1,7 @@
 using Careenix.Data;
 using Careenix.Data.Constants;
 using Careenix.Jobs.Common;
+using Careenix.Jobs.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -35,14 +36,28 @@ public class MpsvScraper(
 
       await _codelists.PreloadAsync(ct);
 
-      return await FeedScraper.RunAsync(
+      var feedIds = new HashSet<string>();
+
+      var result = await FeedScraper.RunAsync(
           token => _client.GetFeedAsync(token),
-          offer => _mapper.Map(offer, lastRunAt, _codelists),
+          offer =>
+          {
+            if (!string.IsNullOrWhiteSpace(offer.ReferencniCislo))
+            {
+              feedIds.Add(offer.ReferencniCislo);
+            }
+            return _mapper.Map(offer, lastRunAt, _codelists);
+          },
           _db,
           _logger,
           SourceKey,
           "MPSV",
           ct);
+
+      int deactivated = await _db.DeactivateMissingAsync(SourceKey, feedIds, _logger, ct);
+      _logger.LogInformation("MPSV: deactivated {Deactivated} vacancies missing from feed", deactivated);
+
+      return result;
     }
     finally
     {

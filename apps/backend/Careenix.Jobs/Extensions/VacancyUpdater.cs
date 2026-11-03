@@ -3,6 +3,7 @@ using Careenix.Data.Constants;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Careenix.Jobs.Extensions;
 
@@ -117,8 +118,16 @@ public static class VacancyUpdater
       string sourceKey,
       DateTime runStartedAt,
       DateTime? postedAfter,
+      int feedCount,
+      ILogger logger,
       CancellationToken ct)
   {
+    if (feedCount == 0)
+    {
+      logger.LogError("{Source}: feed returned 0 offers, skipping deactivation", sourceKey);
+      return Task.FromResult(0);
+    }
+
     var query = db.Vacancies.Where(v => v.SourceKey == sourceKey && v.IsActive && (v.UpdatedAt ?? v.CreatedAt) < runStartedAt);
 
     //for startup-jobs, it has new vacancies for 14 last days, if the vacancy is new (less then 14 days old) and wasnt found - deactivate
@@ -127,5 +136,25 @@ public static class VacancyUpdater
       query = query.Where(v => v.PostedAt > cutoff);
     }
     return query.ExecuteUpdateAsync(setters => setters.SetProperty(v => v.IsActive, false), ct);
+  }
+
+  public static Task<int> DeactivateMissingAsync(
+      this CareenixDbContext db,
+      string sourceKey,
+      IReadOnlyCollection<string> feedExternalIds,
+      ILogger logger,
+      CancellationToken ct)
+  {
+    if (feedExternalIds.Count == 0)
+    {
+      logger.LogError("{Source}: feed returned 0 offers, skipping deactivation", sourceKey);
+      return Task.FromResult(0);
+    }
+
+    var ids = feedExternalIds.ToArray();
+
+    return db.Vacancies
+      .Where(v => v.SourceKey == sourceKey && v.IsActive && !ids.Contains(v.ExternalId))
+      .ExecuteUpdateAsync(setters => setters.SetProperty(v => v.IsActive, false), ct);
   }
 }

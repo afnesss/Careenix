@@ -15,6 +15,7 @@ public class MpsvClient(HttpClient http, ILogger<MpsvClient> logger)
     public async IAsyncEnumerable<MpsvOffer[]> GetFeedAsync([EnumeratorCancellation] CancellationToken ct)
     {
         var response = await http.GetAsync(VacancySources.Mpsv.JsonUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
 
         var buffer = new byte[64 * 1024];
@@ -47,7 +48,7 @@ public class MpsvClient(HttpClient http, ILogger<MpsvClient> logger)
 
             if (isFinalBlock && !done)
             {
-                break;
+                throw new InvalidOperationException("MPSV feed ended before the offers array was closed.");
             }
 
             if (bufferLength == buffer.Length)

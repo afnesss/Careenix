@@ -42,7 +42,7 @@ public class StartupjobsScraper(
           "startup.jobs",
           ct);
 
-      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, DateTime.UtcNow.AddDays(-FeedWindowDays), ct);
+      await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, DateTime.UtcNow.AddDays(-FeedWindowDays), result.Seen, _logger, ct);
 
       return result;
     }

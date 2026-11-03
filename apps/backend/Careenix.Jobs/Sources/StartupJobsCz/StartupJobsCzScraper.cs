@@ -39,7 +39,7 @@ public class StartupJobsCzScraper(
                 "startupjobs.cz",
                 ct);
 
-            await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, ct);
+            await _db.DeactivateUnseenAsync(SourceKey, runStartedAt, null, result.Seen, _logger, ct);
 
             return result;
         }

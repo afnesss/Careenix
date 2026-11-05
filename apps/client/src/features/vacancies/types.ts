@@ -1,29 +1,37 @@
+import { z } from 'zod'
+
 export type SalaryUnit = 'month' | 'hour' | 'year' | 'week' | 'fortnight' | 'day'
 
-export type RemoteType = 'on-site' | 'hybrid' | 'remote'
+export const remoteTypeSchema = z.enum(['on-site', 'hybrid', 'remote'])
 
-export type EmploymentType =
-  | 'full-time'
-  | 'part-time'
-  | 'part-time-dpp'
-  | 'part-time-dpc'
-  | 'contract'
-  | 'internship'
-  | 'freelance'
-  | 'temporary'
-  | 'civil-service'
-  | 'volunteer'
+export const employmentTypeSchema = z.enum([
+  'full-time',
+  'part-time',
+  'part-time-dpp',
+  'part-time-dpc',
+  'contract',
+  'internship',
+  'freelance',
+  'temporary',
+  'civil-service',
+  'volunteer',
+])
 
-export type Seniority =
-  | 'no-experience'
-  | 'trainee'
-  | 'junior'
-  | 'middle'
-  | 'senior'
-  | 'staff'
-  | 'principal'
-  | 'lead'
-  | 'head'
+export const senioritySchema = z.enum([
+  'no-experience',
+  'trainee',
+  'junior',
+  'middle',
+  'senior',
+  'staff',
+  'principal',
+  'lead',
+  'head',
+])
+
+export type RemoteType = z.infer<typeof remoteTypeSchema>
+export type EmploymentType = z.infer<typeof employmentTypeSchema>
+export type Seniority = z.infer<typeof senioritySchema>
 
 export type MatchCriterionType =
   | 'city'

@@ -1,39 +1,55 @@
-import type { EmploymentType, RemoteType, Seniority } from '@/features/vacancies/types'
+import { z } from 'zod'
 
-type Currency = 'CZK' | 'EUR' | 'USD'
+import {
+  employmentTypeSchema,
+  remoteTypeSchema,
+  senioritySchema,
+  type EmploymentType,
+  type RemoteType,
+  type Seniority,
+} from '@/features/vacancies/types'
 
-type Education =
-  | 'none'
-  | 'basic'
-  | 'secondary'
-  | 'secondary-with-exam'
-  | 'higher-vocational'
-  | 'bachelor'
-  | 'master'
-  | 'doctorate'
+const currencySchema = z.enum(['CZK', 'EUR', 'USD'])
 
-type LanguageLevel = 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2' | 'native'
+const educationSchema = z.enum([
+  'none',
+  'basic',
+  'secondary',
+  'secondary-with-exam',
+  'higher-vocational',
+  'bachelor',
+  'master',
+  'doctorate',
+])
 
-type LanguagePreference = {
-  code: string
-  level: LanguageLevel | ''
-}
+const languageLevelSchema = z.enum(['a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'native'])
 
-type PreferencesForm = {
-  desiredRoles: string[]
-  countryCode: string[]
-  city: string[]
-  remoteType: RemoteType[]
-  seniority: Seniority[]
-  employmentType: EmploymentType[]
-  technologies: string[]
-  industryGroup: string[]
-  language: LanguagePreference[]
-  education: Education | null
-  salaryMin: number | null
-  currency: Currency
-  excludedSources: string[]
-}
+const languagePreferenceSchema = z.object({
+  code: z.string(),
+  level: z.union([languageLevelSchema, z.literal('')]),
+})
+
+const preferencesFormSchema = z.object({
+  desiredRoles: z.array(z.string()),
+  countryCode: z.array(z.string()),
+  city: z.array(z.string()),
+  remoteType: z.array(remoteTypeSchema),
+  seniority: z.array(senioritySchema),
+  employmentType: z.array(employmentTypeSchema),
+  technologies: z.array(z.string()),
+  industryGroup: z.array(z.string()),
+  language: z.array(languagePreferenceSchema),
+  education: educationSchema.nullable(),
+  salaryMin: z.number().positive().nullable(),
+  currency: currencySchema,
+  excludedSources: z.array(z.string()),
+})
+
+type Currency = z.infer<typeof currencySchema>
+type Education = z.infer<typeof educationSchema>
+type LanguageLevel = z.infer<typeof languageLevelSchema>
+type LanguagePreference = z.infer<typeof languagePreferenceSchema>
+type PreferencesForm = z.infer<typeof preferencesFormSchema>
 
 type PreferencesDto = {
   desiredRoles: string[]
@@ -68,4 +84,11 @@ const EMPTY_PREFERENCES: PreferencesForm = {
 }
 
 export type { Currency, Education, LanguageLevel, LanguagePreference, PreferencesDto, PreferencesForm }
-export { EMPTY_PREFERENCES }
+export {
+  currencySchema,
+  educationSchema,
+  EMPTY_PREFERENCES,
+  languageLevelSchema,
+  languagePreferenceSchema,
+  preferencesFormSchema,
+}

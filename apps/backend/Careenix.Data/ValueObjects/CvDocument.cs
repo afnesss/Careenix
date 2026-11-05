@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Careenix.Data.ValueObjects;
 
 public class CvParseResult
@@ -12,7 +14,10 @@ public class CvPersonal
     public string? Email { get; set; }
     public string? Phone { get; set; }
     public string? City { get; set; }
+
+    [MaxLength(2)]
     public string? CountryCode { get; set; }
+
     public List<CvLink> Links { get; set; } = [];
 }
 
@@ -60,10 +65,18 @@ public class CvExperience
     public string Title { get; set; } = default!;
     public string Company { get; set; } = default!;
     public string? City { get; set; }
+
+    [MaxLength(2)]
     public string? CountryCode { get; set; }
+
     public bool IsRemote { get; set; }
+
+    [RegularExpression(CvPatterns.Date)]
     public string? StartDate { get; set; }
+
+    [RegularExpression(CvPatterns.Date)]
     public string? EndDate { get; set; }
+
     public bool IsCurrent { get; set; }
     public string? Description { get; set; }
     public List<CvTextItem> Highlights { get; set; } = [];
@@ -76,12 +89,23 @@ public class CvEducation
     public string Id { get; set; } = default!;
     public string Institution { get; set; } = default!;
     public string? City { get; set; }
+
+    [MaxLength(2)]
     public string? CountryCode { get; set; }
+
     public string? Degree { get; set; }
     public string? Field { get; set; }
+
+    [AllowedValues("none", "basic", "secondary", "secondary-with-exam",
+               "higher-vocational", "bachelor", "master", "doctorate", null)]
     public string? Level { get; set; }
+
+    [RegularExpression(CvPatterns.Date)]
     public string? StartDate { get; set; }
+
+    [RegularExpression(CvPatterns.Date)]
     public string? EndDate { get; set; }
+
     public bool IsCurrent { get; set; }
 }
 
@@ -96,6 +120,8 @@ public class CvLanguage
 {
     public string Id { get; set; } = default!;
     public string Code { get; set; } = default!;
+
+    [AllowedValues("a1", "a2", "b1", "b2", "c1", "c2", "native", null)]
     public string? Level { get; set; }
 }
 
@@ -115,7 +141,10 @@ public class CvTitledItem
     public string Id { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string? Issuer { get; set; }
+
+    [RegularExpression(CvPatterns.Date)]
     public string? Date { get; set; }
+
     public string? Url { get; set; }
     public string? Description { get; set; }
 }
@@ -125,6 +154,11 @@ public class CvCustomSection
     public string Id { get; set; } = default!;
     public string Title { get; set; } = default!;
     public List<CvTextItem> Items { get; set; } = [];
+}
+
+public static class CvPatterns
+{
+    public const string Date = @"^\d{4}(-(0[1-9]|1[0-2]))?$";
 }
 
 public static class CvSections

@@ -14,7 +14,7 @@ import {
   SENIORITY_MAIN,
   SOURCE_OPTIONS,
 } from '@/features/preferences/mockOptions'
-import type { Currency, Education, PreferencesForm } from '@/features/preferences/types'
+import { preferencesFormSchema, type Currency, type Education, type PreferencesForm } from '@/features/preferences/types'
 import { REMOTE_TYPES } from '@/features/vacancies/constants'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -234,7 +234,8 @@ function FiltersPanel({
                 value={selectedFilters.salaryMin ?? ''}
                 onChange={(event) => {
                   const digits = event.target.value.replace(/\D/g, '')
-                  onUpdate('salaryMin', digits ? Number(digits) : null)
+                  const salary = preferencesFormSchema.shape.salaryMin.safeParse(digits ? Number(digits) : null)
+                  onUpdate('salaryMin', salary.success ? salary.data : null)
                 }}
               />
               <SingleCombobox

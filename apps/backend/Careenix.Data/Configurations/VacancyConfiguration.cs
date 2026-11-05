@@ -1,16 +1,13 @@
-using System.Text.Json;
 using Careenix.Data.Embeddings;
 using Careenix.Data.Entities;
+using Careenix.Data.Extentions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Careenix.Data.Configurations;
 
 public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
 {
-    private static readonly JsonSerializerOptions JsonOptions = new();
-
     public void Configure(EntityTypeBuilder<Vacancy> builder)
     {
         builder.Property(vacancy => vacancy.SourceKey).HasMaxLength(50);
@@ -48,7 +45,7 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
 
         builder.HasIndex(vacancy => vacancy.Category).HasMethod("GIN");
 
-        ConfigureJsonbCollection(builder.Property(vacancy => vacancy.DescriptionBlocks));
+        builder.Property(vacancy => vacancy.DescriptionBlocks).HasJsonbConversion();
 
         builder.Property(vacancy => vacancy.IsActive).HasDefaultValue(true);
 
@@ -61,20 +58,5 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
             .HasMethod("GIN");
 
         builder.Property(x => x.Embedding).HasColumnType($"vector({EmbeddingText.Dimensions})");
-    }
-
-    private static void ConfigureJsonbCollection<T>(PropertyBuilder<ICollection<T>> property)
-    {
-        property
-            .HasColumnType("jsonb")
-            .HasConversion(
-                items => JsonSerializer.Serialize(items, JsonOptions),
-                json => JsonSerializer.Deserialize<ICollection<T>>(json, JsonOptions)!,
-                new ValueComparer<ICollection<T>>(
-                    (left, right) => JsonSerializer.Serialize(left, JsonOptions)
-                                  == JsonSerializer.Serialize(right, JsonOptions),
-                    items => JsonSerializer.Serialize(items, JsonOptions).GetHashCode(),
-                    items => JsonSerializer.Deserialize<ICollection<T>>(
-                        JsonSerializer.Serialize(items, JsonOptions), JsonOptions)!));
     }
 }

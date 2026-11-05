@@ -152,4 +152,11 @@ public static class ServiceCollectionExtensions
 
     return services;
   }
+
+  public static IServiceCollection AddCareenixCvServices(this IServiceCollection services)
+  {
+    services.AddScoped<ICvService, CvService>();
+
+    return services;
+  }
 }

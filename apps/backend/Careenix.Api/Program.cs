@@ -40,6 +40,7 @@ builder.Services.AddCareenixBrevo(builder.Configuration);
 builder.Services.AddCareenixOpenAi(builder.Configuration);
 builder.Services.AddCareenixAuthServices();
 builder.Services.AddCareenixPreferencesServices();
+builder.Services.AddCareenixCvServices();
 builder.Services.AddControllers();
 
 var app = builder.Build();

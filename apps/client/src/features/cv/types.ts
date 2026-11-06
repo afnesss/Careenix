@@ -1,0 +1,139 @@
+import { z } from 'zod'
+
+import { educationSchema, languageLevelSchema } from '@/features/preferences/types'
+
+const DATE_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$/
+
+const requiredText = z.string().trim().min(1, 'cv.validation.required')
+const optionalText = z.string().nullable()
+const dateSchema = z.string().regex(DATE_PATTERN, 'cv.validation.dateFormat').nullable()
+const countryCodeSchema = z.string().max(2, 'cv.validation.countryCode').nullable()
+
+export const cvLinkSchema = z.object({
+  type: requiredText,
+  url: requiredText,
+})
+
+export const cvPersonalSchema = z.object({
+  fullName: requiredText,
+  email: optionalText,
+  phone: optionalText,
+  city: optionalText,
+  countryCode: countryCodeSchema,
+  links: z.array(cvLinkSchema),
+})
+
+export const cvTextItemSchema = z.object({
+  id: requiredText,
+  text: requiredText,
+})
+
+export const cvSectionTitleSchema = z.object({
+  section: requiredText,
+  title: requiredText,
+})
+
+export const cvExperienceSchema = z.object({
+  id: requiredText,
+  title: requiredText,
+  company: requiredText,
+  city: optionalText,
+  countryCode: countryCodeSchema,
+  isRemote: z.boolean(),
+  startDate: dateSchema,
+  endDate: dateSchema,
+  isCurrent: z.boolean(),
+  description: optionalText,
+  highlights: z.array(cvTextItemSchema),
+  technologies: z.array(z.string()),
+  domains: z.array(z.string()),
+})
+
+export const cvEducationSchema = z.object({
+  id: requiredText,
+  institution: requiredText,
+  city: optionalText,
+  countryCode: countryCodeSchema,
+  degree: optionalText,
+  field: optionalText,
+  level: educationSchema.nullable(),
+  startDate: dateSchema,
+  endDate: dateSchema,
+  isCurrent: z.boolean(),
+})
+
+export const cvSkillSchema = z.object({
+  id: requiredText,
+  name: requiredText,
+  category: optionalText,
+})
+
+export const cvLanguageSchema = z.object({
+  id: requiredText,
+  code: requiredText,
+  level: languageLevelSchema.nullable(),
+})
+
+export const cvProjectSchema = z.object({
+  id: requiredText,
+  name: requiredText,
+  url: optionalText,
+  description: optionalText,
+  highlights: z.array(cvTextItemSchema),
+  technologies: z.array(z.string()),
+  domains: z.array(z.string()),
+})
+
+export const cvTitledItemSchema = z.object({
+  id: requiredText,
+  name: requiredText,
+  issuer: optionalText,
+  date: dateSchema,
+  url: optionalText,
+  description: optionalText,
+})
+
+export const cvCustomSectionSchema = z.object({
+  id: requiredText,
+  title: requiredText,
+  items: z.array(cvTextItemSchema),
+})
+
+export const cvContentSchema = z.object({
+  language: requiredText,
+  headline: optionalText,
+  summary: optionalText,
+  sectionOrder: z.array(z.string()),
+  sectionTitles: z.array(cvSectionTitleSchema),
+  experience: z.array(cvExperienceSchema),
+  volunteer: z.array(cvExperienceSchema),
+  education: z.array(cvEducationSchema),
+  skills: z.array(cvSkillSchema),
+  languages: z.array(cvLanguageSchema),
+  projects: z.array(cvProjectSchema),
+  certificates: z.array(cvTitledItemSchema),
+  awards: z.array(cvTitledItemSchema),
+  publications: z.array(cvTitledItemSchema),
+  interests: z.array(cvTextItemSchema),
+  customSections: z.array(cvCustomSectionSchema),
+})
+
+export const cvSchema = z.object({
+  personal: cvPersonalSchema,
+  content: cvContentSchema,
+  templateId: z.string().min(1).max(50),
+})
+
+export type CvLink = z.infer<typeof cvLinkSchema>
+export type CvPersonal = z.infer<typeof cvPersonalSchema>
+export type CvTextItem = z.infer<typeof cvTextItemSchema>
+export type CvSectionTitle = z.infer<typeof cvSectionTitleSchema>
+export type CvExperience = z.infer<typeof cvExperienceSchema>
+export type CvEducation = z.infer<typeof cvEducationSchema>
+export type CvSkill = z.infer<typeof cvSkillSchema>
+export type CvLanguage = z.infer<typeof cvLanguageSchema>
+export type CvProject = z.infer<typeof cvProjectSchema>
+export type CvTitledItem = z.infer<typeof cvTitledItemSchema>
+export type CvCustomSection = z.infer<typeof cvCustomSectionSchema>
+export type CvContent = z.infer<typeof cvContentSchema>
+export type Cv = z.infer<typeof cvSchema>

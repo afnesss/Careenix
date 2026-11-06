@@ -15,7 +15,20 @@ public class CvConfiguration : IEntityTypeConfiguration<Cv>
             .HasForeignKey(p => p.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(p => p.UserId).IsUnique();
+        builder
+            .HasOne(p => p.BaseCv)
+            .WithMany(p => p.OptimizedCvs)
+            .HasForeignKey(p => p.BaseCvId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder
+            .HasOne(p => p.Vacancy)
+            .WithMany()
+            .HasForeignKey(p => p.VacancyId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(p => p.UserId);
+        builder.HasIndex(p => new { p.BaseCvId, p.VacancyId }).IsUnique();
         builder.Property(p => p.Personal).HasJsonbConversion();
         builder.Property(p => p.Content).HasJsonbConversion();
         builder.Property(p => p.TemplateId).HasMaxLength(50);

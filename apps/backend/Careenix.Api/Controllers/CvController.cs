@@ -30,6 +30,22 @@ public class CvController(ICvService cvService) : ApiControllerBase
         return Ok(result);
     }
 
+    [HttpGet("base")]
+    public async Task<ActionResult<BaseCvSummary[]>> GetBaseList()
+    {
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var result = await cvService.GetBaseListAsync(userId!);
+        return Ok(result);
+    }
+
+    [HttpGet("optimized")]
+    public async Task<ActionResult<OptimizedCvSummary[]>> GetOptimizedList()
+    {
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var result = await cvService.GetOptimizedListAsync(userId!);
+        return Ok(result);
+    }
+
     [HttpDelete]
     public async Task<ActionResult> Delete()
     {

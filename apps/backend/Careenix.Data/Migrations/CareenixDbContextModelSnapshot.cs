@@ -114,6 +114,9 @@ namespace Careenix.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("BaseCvId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -122,6 +125,15 @@ namespace Careenix.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MatchPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
 
                     b.Property<string>("Personal")
                         .IsRequired()
@@ -139,9 +151,16 @@ namespace Careenix.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("VacancyId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VacancyId");
+
+                    b.HasIndex("BaseCvId", "VacancyId")
                         .IsUnique();
 
                     b.ToTable("Cv");
@@ -781,13 +800,27 @@ namespace Careenix.Data.Migrations
 
             modelBuilder.Entity("Careenix.Data.Entities.Cv", b =>
                 {
+                    b.HasOne("Careenix.Data.Entities.Cv", "BaseCv")
+                        .WithMany("OptimizedCvs")
+                        .HasForeignKey("BaseCvId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Careenix.Data.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Careenix.Data.Entities.Vacancy", "Vacancy")
+                        .WithMany()
+                        .HasForeignKey("VacancyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("BaseCv");
+
                     b.Navigation("User");
+
+                    b.Navigation("Vacancy");
                 });
 
             modelBuilder.Entity("Careenix.Data.Entities.RefreshToken", b =>
@@ -873,6 +906,11 @@ namespace Careenix.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Careenix.Data.Entities.Cv", b =>
+                {
+                    b.Navigation("OptimizedCvs");
                 });
 
             modelBuilder.Entity("Careenix.Data.Entities.VacancySource", b =>

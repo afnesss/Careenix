@@ -2,13 +2,27 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
 import { http } from '@/shared/api/client'
-import type { Cv } from './types'
+import type { BaseCvSummary, Cv, OptimizedCvSummary, SavedCv } from './types'
 
-const CV_QUERY_KEY = ['cv']
+const cvKeys = {
+  base: ['cv', 'base'],
+  optimized: ['cv', 'optimized'],
+  detail: (id: string) => ['cv', 'detail', id],
+}
 
-const getCv = async () => {
+const getBaseCvs = async () => {
+  const res = await http.get<BaseCvSummary[]>('/cv/base')
+  return res.data
+}
+
+const getOptimizedCvs = async () => {
+  const res = await http.get<OptimizedCvSummary[]>('/cv/optimized')
+  return res.data
+}
+
+const getCv = async (id: string) => {
   try {
-    const res = await http.get<Cv>('/cv')
+    const res = await http.get<SavedCv>(`/cv/${id}`)
     return res.data
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 404) return null
@@ -16,21 +30,50 @@ const getCv = async () => {
   }
 }
 
-const saveCv = async (body: Cv) => {
-  const res = await http.put<Cv>('/cv', body)
+const createCv = async (body: Cv) => {
+  const res = await http.post<SavedCv>('/cv', body)
   return res.data
 }
 
-const deleteCv = async () => {
-  await http.delete('/cv')
+const saveCv = async ({ id, ...body }: SavedCv) => {
+  const res = await http.put<SavedCv>(`/cv/${id}`, body)
+  return res.data
 }
 
-export const useCv = () =>
+const deleteCv = async (id: string) => {
+  await http.delete(`/cv/${id}`)
+}
+
+export const useBaseCvs = () =>
   useQuery({
-    queryKey: CV_QUERY_KEY,
-    queryFn: getCv,
+    queryKey: cvKeys.base,
+    queryFn: getBaseCvs,
+  })
+
+export const useOptimizedCvs = () =>
+  useQuery({
+    queryKey: cvKeys.optimized,
+    queryFn: getOptimizedCvs,
+  })
+
+export const useCv = (id: string) =>
+  useQuery({
+    queryKey: cvKeys.detail(id),
+    queryFn: () => getCv(id),
     staleTime: Infinity,
   })
+
+export const useCreateCv = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createCv,
+    onSuccess: (cv) => {
+      queryClient.setQueryData(cvKeys.detail(cv.id), cv)
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+    },
+  })
+}
 
 export const useSaveCv = () => {
   const queryClient = useQueryClient()
@@ -38,7 +81,9 @@ export const useSaveCv = () => {
   return useMutation({
     mutationFn: saveCv,
     onSuccess: (cv) => {
-      queryClient.setQueryData(CV_QUERY_KEY, cv)
+      queryClient.setQueryData(cvKeys.detail(cv.id), cv)
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+      queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
     },
   })
 }
@@ -48,8 +93,10 @@ export const useDeleteCv = () => {
 
   return useMutation({
     mutationFn: deleteCv,
-    onSuccess: () => {
-      queryClient.setQueryData(CV_QUERY_KEY, null)
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({ queryKey: cvKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+      queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
     },
   })
 }

@@ -119,6 +119,7 @@ export const cvContentSchema = z.object({
 })
 
 export const cvSchema = z.object({
+  name: z.string().trim().nullable(),
   personal: cvPersonalSchema,
   content: cvContentSchema,
   templateId: z.string().min(1).max(50),
@@ -137,3 +138,29 @@ export type CvTitledItem = z.infer<typeof cvTitledItemSchema>
 export type CvCustomSection = z.infer<typeof cvCustomSectionSchema>
 export type CvContent = z.infer<typeof cvContentSchema>
 export type Cv = z.infer<typeof cvSchema>
+export type SavedCv = Cv & { id: string }
+
+export type BaseCvSummary = {
+  id: string
+  name: string | null
+  createdAt: string
+  lastModifiedAt: string
+  optimizedCount: number
+}
+
+export type CvReference = {
+  id: string
+  name: string | null
+  createdAt: string
+}
+
+export type OptimizedCvSummary = {
+  id: string
+  name: string | null
+  vacancyId: string | null
+  vacancyTitle: string | null
+  company: string | null
+  matchPercent: number | null
+  baseCv: CvReference | null
+  lastModifiedAt: string
+}

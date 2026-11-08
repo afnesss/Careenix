@@ -9,9 +9,9 @@ namespace Careenix.Business.Services.Implementations;
 public sealed class CvService(CareenixDbContext db) : ICvService
 {
 
-    public async Task<CvModel?> GetAsync(string userId)
+    public async Task<CvModel?> GetAsync(string userId, Guid id)
     {
-        var cv = await db.Cv.FirstOrDefaultAsync(cv => cv.UserId == userId);
+        var cv = await FindAsync(userId, id);
 
         if (cv is null)
         {
@@ -21,15 +21,25 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         return ToModel(cv);
     }
 
-    public async Task<CvModel> UpsertAsync(string userId, CvModel cvModel)
+    public async Task<CvModel> CreateAsync(string userId, CvModel cvModel)
     {
-        var existing = await db.Cv.FirstOrDefaultAsync(cv => cv.UserId == userId);
+        var cv = new Cv { UserId = userId, Kind = CvKind.Base };
+        ApplyTo(cv, cvModel);
+        db.Cv.Add(cv);
+
+        await db.SaveChangesAsync();
+        return ToModel(cv);
+    }
+
+    public async Task<CvModel?> UpdateAsync(string userId, Guid id, CvModel cvModel)
+    {
+        var existing = await FindAsync(userId, id);
 
         if (existing is null)
         {
-            existing = new Cv { UserId = userId };
-            db.Cv.Add(existing);
+            return null;
         }
+
         existing.UpdatedAt = DateTime.UtcNow;
         ApplyTo(existing, cvModel);
 
@@ -37,17 +47,18 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         return ToModel(existing);
     }
 
-    public async Task DeleteAsync(string userId)
+    public async Task<bool> DeleteAsync(string userId, Guid id)
     {
-        var existing = await db.Cv.FirstOrDefaultAsync(cv => cv.UserId == userId);
+        var existing = await FindAsync(userId, id);
 
         if (existing is null)
         {
-            return;
+            return false;
         }
 
         db.Cv.Remove(existing);
         await db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<BaseCvSummary[]> GetBaseListAsync(string userId)
@@ -80,8 +91,13 @@ public sealed class CvService(CareenixDbContext db) : ICvService
                 cv.UpdatedAt ?? cv.CreatedAt))
             .ToArrayAsync();
     }
+    private Task<Cv?> FindAsync(string userId, Guid id) =>
+        db.Cv.FirstOrDefaultAsync(cv => cv.Id == id && cv.UserId == userId);
+
     private static CvModel ToModel(Cv entity) => new()
     {
+        Id = entity.Id,
+        Name = entity.Name,
         Personal = entity.Personal,
         Content = entity.Content,
         TemplateId = entity.TemplateId
@@ -89,6 +105,9 @@ public sealed class CvService(CareenixDbContext db) : ICvService
 
     private static void ApplyTo(Cv cv, CvModel cvModel)
     {
+        cv.Name = string.IsNullOrWhiteSpace(cvModel.Name)
+            ? (cv.CreatedAt == default ? DateTime.UtcNow : cv.CreatedAt).ToString("dd.MM.yyyy")
+            : cvModel.Name.Trim();
         cv.Content = cvModel.Content;
         cv.Personal = cvModel.Personal;
         cv.TemplateId = cvModel.TemplateId;

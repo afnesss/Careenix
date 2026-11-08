@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
+import { useFuzzyItems } from '@/shared/lib/useFuzzyItems'
 import {
   Combobox,
   ComboboxContent,
@@ -34,9 +36,22 @@ function SingleCombobox({
   'aria-label': ariaLabel,
 }: SingleComboboxProps) {
   const { t } = useTranslation()
+  const [query, setQuery] = useState('')
+  const isSelectedLabel = value !== null && query === getLabel(value)
+  const filteredItems = useFuzzyItems(
+    items.map((item) => ({ value: item, searchTexts: [getLabel(item)] })),
+    isSelectedLabel ? '' : query,
+  )
 
   return (
-    <Combobox items={items} value={value} onValueChange={onChange} itemToStringLabel={getLabel}>
+    <Combobox
+      items={filteredItems}
+      filter={null}
+      onInputValueChange={setQuery}
+      value={value}
+      onValueChange={onChange}
+      itemToStringLabel={getLabel}
+    >
       <ComboboxInput
         id={id}
         aria-label={ariaLabel}

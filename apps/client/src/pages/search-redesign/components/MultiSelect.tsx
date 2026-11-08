@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useFuzzyItems } from '@/shared/lib/useFuzzyItems'
 import {
   Combobox,
   ComboboxChip,
@@ -18,6 +20,7 @@ type Option = {
   value: string
   label: string
   count?: number
+  aliases?: string[]
 }
 
 type MultiSelectProps = {
@@ -32,13 +35,20 @@ type MultiSelectProps = {
 function MultiSelect({ options, value, onChange, placeholder, id, size = 'default' }: MultiSelectProps) {
   const { t } = useTranslation()
   const anchor = useComboboxAnchor()
+  const [query, setQuery] = useState('')
   const byValue = new Map(options.map((option) => [option.value, option]))
   const getLabel = (item: string) => byValue.get(item)?.label ?? item
+  const items = useFuzzyItems(
+    options.map((option) => ({ value: option.value, searchTexts: [option.label, ...(option.aliases ?? [])] })),
+    query,
+  )
 
   return (
     <Combobox
-      items={options.map((option) => option.value)}
+      items={items}
       multiple
+      filter={null}
+      onInputValueChange={setQuery}
       value={value}
       onValueChange={onChange}
       itemToStringLabel={getLabel}

@@ -182,7 +182,7 @@ function FiltersPanel({
             <PreferenceField label={t('search.panel.cities')} htmlFor="rd-cities">
               <MultiSelect
                 id="rd-cities"
-                options={cities.map((c) => ({ value: c.name, label: c.label, count: c.vacancyCount }))}
+                options={cities.map((c) => ({ value: c.name, label: c.label, count: c.vacancyCount, aliases: c.aliases }))}
                 value={selectedFilters.city}
                 onChange={(next) => onUpdate('city', next)}
                 placeholder={t('search.panel.anyCity')}

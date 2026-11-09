@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { createBrowserRouter, Outlet, RouterProvider } from 'react-router'
 import { AuthDialog } from '@/features/auth/components/AuthDialog'
 import HomePage from './pages/home/HomePage'
 import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
@@ -7,24 +7,35 @@ import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
 
-function App() {
+function RootLayout() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route index element={<HomePage />} />
-        <Route path="/confirm-email" element={<ConfirmEmailPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/ui-preview" element={<UiPreviewPage />} />
-
-        <Route element={<ProtectedRoute />}>
-
-          <Route path="/search-redesign" element={<SearchJobsPage />} />
-        </Route>
-      </Routes>
-
+    <>
+      <Outlet />
       <AuthDialog />
-    </BrowserRouter>
+    </>
   )
+}
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: '/confirm-email', element: <ConfirmEmailPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/ui-preview', element: <UiPreviewPage /> },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: '/search-redesign', element: <SearchJobsPage /> },
+        ],
+      },
+    ],
+  },
+])
+
+function App() {
+  return <RouterProvider router={router} />
 }
 
 export default App

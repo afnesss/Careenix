@@ -156,6 +156,8 @@ public static class ServiceCollectionExtensions
   public static IServiceCollection AddCareenixCvServices(this IServiceCollection services)
   {
     services.AddScoped<ICvService, CvService>();
+    services.AddScoped<ICvTextExtractor, CvTextExtractor>();
+    services.AddScoped<ICvParser, CvParser>();
 
     return services;
   }

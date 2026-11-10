@@ -1,0 +1,8 @@
+using Careenix.Data.ValueObjects;
+
+namespace Careenix.Business.Services;
+
+public interface ICvParser
+{
+    Task<CvParseResult> ParseAsync(string text);
+}

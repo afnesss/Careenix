@@ -27,4 +27,12 @@ public static class ErrorCodes
         public const string SendFailed = "EMAIL_SEND_FAILED";
     }
 
+    public static class Cv
+    {
+        public const string FileTooLarge = "CV_FILE_TOO_LARGE";
+        public const string InvalidFileType = "CV_INVALID_FILE_TYPE";
+        public const string TooManyPages = "CV_TOO_MANY_PAGES";
+        public const string ScannedPdf = "CV_SCANNED_PDF";
+    }
+
 }

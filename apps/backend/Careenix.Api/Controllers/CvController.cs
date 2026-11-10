@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
+using Careenix.Business.Errors;
+using Careenix.Business.Exceptions;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -7,8 +9,10 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
-public class CvController(ICvService cvService) : ApiControllerBase
+public class CvController(ICvService cvService, ICvTextExtractor textExtractor) : ApiControllerBase
 {
+    private const long MaxFileSize = 5 * 1024 * 1024;
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CvModel>> Get(Guid id)
     {
@@ -68,5 +72,18 @@ public class CvController(ICvService cvService) : ApiControllerBase
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.GetOptimizedListAsync(userId!);
         return Ok(result);
+    }
+
+    [HttpPost("extract-text")]
+    [Consumes("multipart/form-data")]
+    public ActionResult<string> ExtractText(IFormFile file)
+    {
+        if (file.Length > MaxFileSize)
+        {
+            throw new HandledException(ErrorCodes.Cv.FileTooLarge);
+        }
+
+        using var stream = file.OpenReadStream();
+        return Ok(textExtractor.Extract(stream));
     }
 }

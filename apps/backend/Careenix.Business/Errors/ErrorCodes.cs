@@ -33,6 +33,7 @@ public static class ErrorCodes
         public const string InvalidFileType = "CV_INVALID_FILE_TYPE";
         public const string TooManyPages = "CV_TOO_MANY_PAGES";
         public const string ScannedPdf = "CV_SCANNED_PDF";
+        public const string NotEnoughText = "CV_NOT_ENOUGH_TEXT";
     }
 
 }

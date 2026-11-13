@@ -34,15 +34,17 @@ public sealed class CvTextExtractor : ICvTextExtractor
             throw new HandledException(ErrorCodes.Cv.TooManyPages);
         }
         List<string> pages = [];
+        var hasImages = false;
         foreach (var page in document.GetPages())
         {
             pages.Add(ContentOrderTextExtractor.GetText(page));
+            hasImages = hasImages || page.GetImages().Any();
         }
         string text = string.Join("\n\n", pages);
 
         if (text.Trim().Length < MinTextLength)
         {
-            throw new HandledException(ErrorCodes.Cv.ScannedPdf);
+            throw new HandledException(hasImages ? ErrorCodes.Cv.ScannedPdf : ErrorCodes.Cv.NotEnoughText);
         }
         return text;
     }

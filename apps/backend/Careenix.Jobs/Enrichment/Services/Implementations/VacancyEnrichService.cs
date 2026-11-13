@@ -49,6 +49,9 @@ public class VacancyEnrichService(
 
         var options = new ChatCompletionOptions
         {
+#pragma warning disable OPENAI001
+            ReasoningEffortLevel = ChatReasoningEffortLevel.Low,
+#pragma warning restore OPENAI001
             ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat
             (
                 jsonSchemaFormatName: "vacancy_enrichment",

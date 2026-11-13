@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using OpenAI.Chat;
 using OpenAI.Embeddings;
 
 namespace Careenix.Api.Extentions;
@@ -129,6 +130,12 @@ public static class ServiceCollectionExtensions
     {
       var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
       return new EmbeddingClient(options.EmbeddingModel, options.ApiKey);
+    });
+
+    services.AddSingleton(serviceProvider =>
+    {
+      var options = serviceProvider.GetRequiredService<IOptions<OpenAiOptions>>().Value;
+      return new ChatClient(options.CvParseModel, options.ApiKey);
     });
 
     return services;

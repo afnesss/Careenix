@@ -11,4 +11,7 @@ public class OpenAiOptions
 
   [Required]
   public string ApiKey { get; set; } = default!;
+
+  [Required]
+  public string CvParseModel { get; set; } = default!;
 }

@@ -6,6 +6,7 @@ import ResetPasswordPage from './pages/reset-password/ResetPasswordPage'
 import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
+import NotFoundPage from './pages/not-found/NotFoundPage'
 
 function RootLayout() {
   return (
@@ -27,9 +28,10 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          { path: '/search-redesign', element: <SearchJobsPage /> },
+          { path: '/search', element: <SearchJobsPage /> },
         ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

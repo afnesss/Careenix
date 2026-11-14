@@ -483,5 +483,18 @@
       "seniorityLevel": "Seniorita {{label}}, úroveň {{from}} z {{segments}}",
       "seniorityRange": "Seniorita {{label}}, úroveň {{from}} až {{to}} z {{segments}}"
     }
+  },
+  "notFound": {
+    "oops": "Jejda…",
+    "title": "Stránka nenalezena",
+    "description": "Odkaz může být nefunkční, nebo byla stránka přesunuta či odstraněna. Zkontrolujte adresu, nebo se vraťte tam, kde jste byli.",
+    "goBack": "Zpět",
+    "searchJobs": "Hledat práci",
+    "stamp": "Nenalezeno",
+    "listing": {
+      "noCriteria": "Žádná shoda pro tuto adresu",
+      "location": "Nikde",
+      "status": "Nenalezeno"
+    }
   }
 }

@@ -20,9 +20,8 @@ const navLinkClasses = cn(
 const NAV_LINKS = [
   { labelKey: 'header.nav.features', href: '#features' },
   { labelKey: 'header.nav.howItHelps', href: '#how-it-helps' },
-  { labelKey: 'header.nav.components', href: '/ui-preview' },
-  { labelKey: 'header.nav.search', href: '/dashboard' },
-  { labelKey: 'header.nav.redesign', href: '/search-redesign' },
+  // { labelKey: 'header.nav.components', href: '/ui-preview' },
+  { labelKey: 'header.nav.redesign', href: '/search' },
 ]
 
 const logoClasses = cn(

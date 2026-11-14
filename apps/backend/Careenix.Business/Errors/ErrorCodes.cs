@@ -34,6 +34,7 @@ public static class ErrorCodes
         public const string TooManyPages = "CV_TOO_MANY_PAGES";
         public const string ScannedPdf = "CV_SCANNED_PDF";
         public const string NotEnoughText = "CV_NOT_ENOUGH_TEXT";
+        public const string ParseFailed = "CV_PARSE_FAILED";
     }
 
 }

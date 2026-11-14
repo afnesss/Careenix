@@ -5,11 +5,15 @@ namespace Careenix.Business.Models;
 
 public sealed class CvModel
 {
-    public Guid Id { get; init; }
     public string? Name { get; init; }
-    public CvPersonal Personal { get; init; } = default!;
-    public CvContent Content { get; init; } = default!;
 
+    [Required]
+    public CvPersonal? Personal { get; init; }
+
+    [Required]
+    public CvContent? Content { get; init; }
+
+    [Required]
     [MaxLength(50)]
-    public string TemplateId { get; init; } = default!;
+    public string? TemplateId { get; init; }
 }

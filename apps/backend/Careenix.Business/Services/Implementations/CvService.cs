@@ -9,7 +9,7 @@ namespace Careenix.Business.Services.Implementations;
 public sealed class CvService(CareenixDbContext db) : ICvService
 {
 
-    public async Task<CvModel?> GetAsync(string userId, Guid id)
+    public async Task<CvResponse?> GetAsync(string userId, Guid id)
     {
         var cv = await FindAsync(userId, id);
 
@@ -18,20 +18,20 @@ public sealed class CvService(CareenixDbContext db) : ICvService
             return null;
         }
 
-        return ToModel(cv);
+        return ToResponse(cv);
     }
 
-    public async Task<CvModel> CreateAsync(string userId, CvModel cvModel)
+    public async Task<CvResponse> CreateAsync(string userId, CvModel cvModel)
     {
-        var cv = new Cv { UserId = userId, Kind = CvKind.Base };
+        var cv = new Cv { Id = Guid.CreateVersion7(), UserId = userId, Kind = CvKind.Base };
         ApplyTo(cv, cvModel);
         db.Cv.Add(cv);
 
         await db.SaveChangesAsync();
-        return ToModel(cv);
+        return ToResponse(cv);
     }
 
-    public async Task<CvModel?> UpdateAsync(string userId, Guid id, CvModel cvModel)
+    public async Task<CvResponse?> UpdateAsync(string userId, Guid id, CvModel cvModel)
     {
         var existing = await FindAsync(userId, id);
 
@@ -44,7 +44,7 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         ApplyTo(existing, cvModel);
 
         await db.SaveChangesAsync();
-        return ToModel(existing);
+        return ToResponse(existing);
     }
 
     public async Task<bool> DeleteAsync(string userId, Guid id)
@@ -94,7 +94,7 @@ public sealed class CvService(CareenixDbContext db) : ICvService
     private Task<Cv?> FindAsync(string userId, Guid id) =>
         db.Cv.FirstOrDefaultAsync(cv => cv.Id == id && cv.UserId == userId);
 
-    private static CvModel ToModel(Cv entity) => new()
+    private static CvResponse ToResponse(Cv entity) => new()
     {
         Id = entity.Id,
         Name = entity.Name,
@@ -108,8 +108,8 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         cv.Name = string.IsNullOrWhiteSpace(cvModel.Name)
             ? (cv.CreatedAt == default ? DateTime.UtcNow : cv.CreatedAt).ToString("dd.MM.yyyy")
             : cvModel.Name.Trim();
-        cv.Content = cvModel.Content;
-        cv.Personal = cvModel.Personal;
-        cv.TemplateId = cvModel.TemplateId;
+        cv.Content = cvModel.Content!;
+        cv.Personal = cvModel.Personal!;
+        cv.TemplateId = cvModel.TemplateId!;
     }
 }

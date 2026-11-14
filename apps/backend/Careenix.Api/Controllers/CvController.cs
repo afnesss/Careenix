@@ -1,20 +1,25 @@
 using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
+using Careenix.Api.DTO.Cv;
 using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
+using Careenix.Data.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
-public class CvController(ICvService cvService, ICvTextExtractor textExtractor) : ApiControllerBase
+public class CvController(
+    ICvService cvService,
+    ICvTextExtractor textExtractor,
+    ICvParser cvParser) : ApiControllerBase
 {
     private const long MaxFileSize = 5 * 1024 * 1024;
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<CvModel>> Get(Guid id)
+    public async Task<ActionResult<CvResponse>> Get(Guid id)
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.GetAsync(userId!, id);
@@ -26,7 +31,7 @@ public class CvController(ICvService cvService, ICvTextExtractor textExtractor) 
     }
 
     [HttpPost]
-    public async Task<ActionResult<CvModel>> Create(CvModel cvModel)
+    public async Task<ActionResult<CvResponse>> Create(CvModel cvModel)
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.CreateAsync(userId!, cvModel);
@@ -35,7 +40,7 @@ public class CvController(ICvService cvService, ICvTextExtractor textExtractor) 
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<CvModel>> Update(Guid id, CvModel cvModel)
+    public async Task<ActionResult<CvResponse>> Update(Guid id, CvModel cvModel)
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.UpdateAsync(userId!, id, cvModel);
@@ -74,16 +79,32 @@ public class CvController(ICvService cvService, ICvTextExtractor textExtractor) 
         return Ok(result);
     }
 
-    [HttpPost("extract-text")]
+    [HttpPost("import")]
     [Consumes("multipart/form-data")]
-    public ActionResult<string> ExtractText(IFormFile file)
+    //asp net pro kazdy request vytvori CancellationTokenSource a jeho token da do HttpContext.RequestAborted a v CancellationToken ct bude toto
+    public async Task<ActionResult<CvResponse>> ImportCv([FromForm] CreateCvRequest request, CancellationToken ct)
     {
-        if (file.Length > MaxFileSize)
+        if (request.File!.Length > MaxFileSize)
         {
             throw new HandledException(ErrorCodes.Cv.FileTooLarge);
         }
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        using var stream = file.OpenReadStream();
-        return Ok(textExtractor.Extract(stream));
+        using var stream = request.File!.OpenReadStream();
+        CvParseResult parsed = await cvParser.ParseAsync(textExtractor.Extract(stream), ct);
+
+        var cvName = string.IsNullOrWhiteSpace(request.Name)
+            ? Path.GetFileNameWithoutExtension(request.File!.FileName)
+            : request.Name;
+
+        var result = await cvService.CreateAsync(userId!, new CvModel
+        {
+            Name = cvName,
+            Personal = parsed.Personal,
+            Content = parsed.Content,
+            TemplateId = request.TemplateId
+        });
+
+        return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
 }

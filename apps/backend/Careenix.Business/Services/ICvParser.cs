@@ -4,5 +4,5 @@ namespace Careenix.Business.Services;
 
 public interface ICvParser
 {
-    Task<CvParseResult> ParseAsync(string text);
+    Task<CvParseResult> ParseAsync(string text, CancellationToken ct);
 }

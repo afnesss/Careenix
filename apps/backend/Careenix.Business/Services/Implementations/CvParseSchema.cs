@@ -9,11 +9,11 @@ public static class CvParseSchema
 {
     public static readonly JsonSerializerOptions SerializerOptions = JsonSerializerOptions.Web;
 
-    public static readonly JsonNode Schema = Build();
+    public static readonly JsonNode Schema = Build(typeof(CvParseResult));
 
-    private static JsonNode Build()
+    private static JsonNode Build(Type type)
     {
-        return JsonSchemaExporter.GetJsonSchemaAsNode(SerializerOptions, typeof(CvParseResult), new JsonSchemaExporterOptions
+        return JsonSchemaExporter.GetJsonSchemaAsNode(SerializerOptions, type, new JsonSchemaExporterOptions
         {
             TreatNullObliviousAsNonNullable = true,
             TransformSchemaNode = TransformNode
@@ -22,10 +22,16 @@ public static class CvParseSchema
 
     private static JsonNode TransformNode(JsonSchemaExporterContext context, JsonNode node)
     {
+        if (node is JsonObject refObj && refObj.ContainsKey("$ref"))
+        {
+            return Build(context.TypeInfo.Type);
+        }
+
         if (node is not JsonObject obj || obj["properties"] is not JsonObject properties)
         {
             return node;
         }
+
         var required = new JsonArray();
         foreach (var property in properties)
         {

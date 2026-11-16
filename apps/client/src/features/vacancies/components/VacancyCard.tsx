@@ -15,7 +15,10 @@ import {
 } from '../lib/format'
 import { criterionLabel, matchTone } from '../lib/match'
 import { seniorityMeter } from '../lib/seniority'
-import { Chip, CompanyAvatar, SeniorityProgress, SourceTag } from './cardAtoms'
+import { Chip } from './Chip'
+import { CompanyAvatar } from './CompanyAvatar'
+import { SeniorityProgress } from './SeniorityProgress'
+import { SourceTag } from './SourceTag'
 
 function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps) {
   const { t } = useTranslation()

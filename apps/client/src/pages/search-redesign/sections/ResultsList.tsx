@@ -2,7 +2,7 @@ import { FileUp, SearchIcon, SearchX, SlidersHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { VacancyCard } from '@/features/vacancies/components/VacancyCard'
+import { VacancyCard } from '@/features/vacancies/components'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
 

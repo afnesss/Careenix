@@ -87,7 +87,10 @@ public sealed class CvService(CareenixDbContext db) : ICvService
                 cv.Name,
                 cv.CreatedAt,
                 cv.UpdatedAt ?? cv.CreatedAt,
-                cv.OptimizedCvs.Count))
+                cv.OptimizedCvs.Count,
+                cv.Personal,
+                cv.Content,
+                cv.TemplateId))
             .ToArrayAsync();
     }
 
@@ -104,9 +107,13 @@ public sealed class CvService(CareenixDbContext db) : ICvService
                 cv.Vacancy == null ? null : cv.Vacancy.Company,
                 cv.MatchPercent,
                 cv.BaseCv == null ? null : new CvReference(cv.BaseCv.Id, cv.BaseCv.Name, cv.BaseCv.CreatedAt),
-                cv.UpdatedAt ?? cv.CreatedAt))
+                cv.UpdatedAt ?? cv.CreatedAt,
+                cv.Personal,
+                cv.Content,
+                cv.TemplateId))
             .ToArrayAsync();
     }
+
     private Task<Cv?> FindAsync(string userId, Guid id) =>
         db.Cv.FirstOrDefaultAsync(cv => cv.Id == id && cv.UserId == userId);
 

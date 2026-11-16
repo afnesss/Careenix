@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Container } from '@/shared/ui/container'
 import { Button } from '@/shared/ui/button'
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
-import { VacancyCard } from '@/features/vacancies/components/VacancyCard'
+import { VacancyCard } from '@/features/vacancies/components'
 import { DAY_MS } from '@/features/vacancies/constants'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 

@@ -140,13 +140,15 @@ export type CvContent = z.infer<typeof cvContentSchema>
 export type Cv = z.infer<typeof cvSchema>
 export type SavedCv = Cv & { id: string }
 
+export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>
+
 export type BaseCvSummary = {
   id: string
   name: string | null
   createdAt: string
   lastModifiedAt: string
   optimizedCount: number
-}
+} & CvPreviewData
 
 export type CvReference = {
   id: string
@@ -163,4 +165,4 @@ export type OptimizedCvSummary = {
   matchPercent: number | null
   baseCv: CvReference | null
   lastModifiedAt: string
-}
+} & CvPreviewData

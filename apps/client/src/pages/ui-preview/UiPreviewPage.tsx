@@ -2,7 +2,7 @@
 import { Container } from '@/shared/ui/container'
 import { ThemeToggle } from '@/widgets/ThemeToggle'
 import { MOCK_VACANCIES } from '../../features/vacancies/mockVacancies'
-import { VacancyCard } from '../../features/vacancies/components/VacancyCard'
+import { VacancyCard } from '@/features/vacancies/components'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Input } from '@/shared/ui/input'
 import { Switch } from '@/shared/ui/switch'

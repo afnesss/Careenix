@@ -1,3 +1,5 @@
+using Careenix.Data.ValueObjects;
+
 namespace Careenix.Business.Models;
 
 public record BaseCvSummary(
@@ -5,7 +7,10 @@ public record BaseCvSummary(
     string? Name,
     DateTime CreatedAt,
     DateTime LastModifiedAt,
-    int OptimizedCount);
+    int OptimizedCount,
+    CvPersonal Personal,
+    CvContent Content,
+    string TemplateId);
 
 public record OptimizedCvSummary(
     Guid Id,
@@ -15,6 +20,9 @@ public record OptimizedCvSummary(
     string? Company,
     int? MatchPercent,
     CvReference? BaseCv,
-    DateTime LastModifiedAt);
+    DateTime LastModifiedAt,
+    CvPersonal Personal,
+    CvContent Content,
+    string TemplateId);
 
 public record CvReference(Guid Id, string? Name, DateTime CreatedAt);

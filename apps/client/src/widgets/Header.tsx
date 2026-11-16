@@ -1,17 +1,20 @@
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
+import { useSession } from '@/features/auth/session'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
+import { AppHeader } from './AppHeader'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { NavIndicator, useNavIndicator } from './NavIndicator'
 import { ThemeToggle } from './ThemeToggle'
 
 const navLinkClasses = cn(
-  'rounded-lg text-sm text-text-body transition-colors duration-150',
+  'rounded-lg text-sm text-text-body transition-colors duration-100',
   'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:underline-gold-ink',
   'motion-reduce:transition-none',
   ' hover:text-soft-ink active:text-soft-ink',
@@ -24,6 +27,35 @@ const NAV_LINKS = [
   { labelKey: 'header.nav.redesign', href: '/search' },
 ]
 
+const SECTION_IDS = NAV_LINKS.filter((link) => link.href.startsWith('#')).map((link) =>
+  link.href.slice(1),
+)
+
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id)
+          else setActive((current) => (current === entry.target.id ? null : current))
+        }
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+
+    for (const id of ids) {
+      const section = document.getElementById(id)
+      if (section) observer.observe(section)
+    }
+
+    return () => observer.disconnect()
+  }, [ids])
+
+  return active
+}
+
 const logoClasses = cn(
   'rounded-lg text-lg font-semibold tracking-tight text-text-body',
   'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-ink',
@@ -33,6 +65,11 @@ function Header({ minimal = false }: { minimal?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
+  const { data: user } = useSession()
+  const activeSection = useActiveSection(SECTION_IDS)
+  const { position, register } = useNavIndicator(activeSection && `#${activeSection}`)
+
+  if (user) return <AppHeader user={user} />
 
   return (
     <>
@@ -50,12 +87,25 @@ function Header({ minimal = false }: { minimal?: boolean }) {
             )}
 
             {!minimal && (
-              <nav aria-label={t('header.sectionNav')} className="hidden items-center gap-8 md:flex">
+              <nav
+                aria-label={t('header.sectionNav')}
+                className="relative hidden items-center gap-8 md:flex"
+              >
                 {NAV_LINKS.map((link) => (
-                  <a key={link.href} href={link.href} className={navLinkClasses}>
+                  <a
+                    key={link.href}
+                    ref={register(link.href)}
+                    href={link.href}
+                    className={cn(
+                      navLinkClasses,
+                      link.href === `#${activeSection}` && 'text-soft-ink',
+                    )}
+                  >
                     {t(link.labelKey)}
                   </a>
                 ))}
+
+                <NavIndicator position={position} />
               </nav>
             )}
 

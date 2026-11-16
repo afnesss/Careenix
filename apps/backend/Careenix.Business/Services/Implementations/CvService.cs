@@ -47,6 +47,22 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         return ToResponse(existing);
     }
 
+    public async Task<bool> RenameAsync(string userId, Guid id, string? name)
+    {
+        var existing = await FindAsync(userId, id);
+
+        if (existing is null)
+        {
+            return false;
+        }
+
+        existing.Name = ResolveName(existing, name);
+        existing.UpdatedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(string userId, Guid id)
     {
         var existing = await FindAsync(userId, id);
@@ -105,11 +121,14 @@ public sealed class CvService(CareenixDbContext db) : ICvService
 
     private static void ApplyTo(Cv cv, CvModel cvModel)
     {
-        cv.Name = string.IsNullOrWhiteSpace(cvModel.Name)
-            ? (cv.CreatedAt == default ? DateTime.UtcNow : cv.CreatedAt).ToString("dd.MM.yyyy")
-            : cvModel.Name.Trim();
+        cv.Name = ResolveName(cv, cvModel.Name);
         cv.Content = cvModel.Content!;
         cv.Personal = cvModel.Personal!;
         cv.TemplateId = cvModel.TemplateId!;
     }
+
+    private static string ResolveName(Cv cv, string? name) =>
+        string.IsNullOrWhiteSpace(name)
+            ? (cv.CreatedAt == default ? DateTime.UtcNow : cv.CreatedAt).ToString("dd.MM.yyyy")
+            : name.Trim();
 }

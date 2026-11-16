@@ -11,7 +11,11 @@
     "logIn": "Log in",
     "getStarted": "Get started",
     "backToCareenix": "Back to Careenix",
-    "somethingWentWrong": "Something went wrong. Please try again."
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "cancel": "Cancel",
+    "save": "Save"
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "language": {
     "label": "Language"
@@ -29,8 +33,14 @@
       "howItHelps": "How it helps",
       "components": "Components",
       "search": "Search",
-      "redesign": "Redesign"
-    }
+      "redesign": "Redesign",
+      "cv": "CV"
+    },
+    "appNav": "Main",
+    "accountMenu": "Account menu",
+    "logout": "Log out",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits"
   },
   "footer": {
     "tagline": "An AI job-search assistant for the Czech IT market. Vacancies from several sources, ranked against your CV.",

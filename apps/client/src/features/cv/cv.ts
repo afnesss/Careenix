@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import { toast } from 'sonner'
 
 import { http } from '@/shared/api/client'
+import { i18n } from '@/shared/i18n'
 import type { BaseCvSummary, Cv, OptimizedCvSummary, SavedCv } from './types'
 
 const cvKeys = {
@@ -40,6 +42,10 @@ const saveCv = async ({ id, ...body }: SavedCv) => {
   return res.data
 }
 
+const renameCv = async ({ id, name }: { id: string; name: string | null }) => {
+  await http.patch(`/cv/${id}`, { name })
+}
+
 const deleteCv = async (id: string) => {
   await http.delete(`/cv/${id}`)
 }
@@ -56,11 +62,12 @@ export const useOptimizedCvs = () =>
     queryFn: getOptimizedCvs,
   })
 
-export const useCv = (id: string) =>
+export const useCv = (id: string, enabled = true) =>
   useQuery({
     queryKey: cvKeys.detail(id),
     queryFn: () => getCv(id),
     staleTime: Infinity,
+    enabled,
   })
 
 export const useCreateCv = () => {
@@ -97,6 +104,22 @@ export const useDeleteCv = () => {
       queryClient.removeQueries({ queryKey: cvKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: cvKeys.base })
       queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
+    },
+    onError: () => {
+      toast.error(i18n.t('cv.delete.error'))
+    },
+  })
+}
+
+export const useRenameCv = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: renameCv,
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+      queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
+      return queryClient.invalidateQueries({ queryKey: cvKeys.detail(id) })
     },
   })
 }

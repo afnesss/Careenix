@@ -190,7 +190,7 @@ public class AuthController : ApiControllerBase
 
       Response.AppendRefreshTokenCookie(result.RefreshToken, _jwtOptions.RefreshTokenDays);
 
-      return Redirect($"{_clientUrl}/dashboard?googleLogin=success");
+      return Redirect($"{_clientUrl}/search?googleLogin=success");
     }
     finally
     {

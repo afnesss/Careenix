@@ -16,7 +16,7 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       retry: (failureCount, error) => {
         const status = (error as AxiosError).response?.status
-        if (status && status < 500) return false
+        if (status && (status < 500 || status === 401)) return false
         return failureCount < 2
       }
     }

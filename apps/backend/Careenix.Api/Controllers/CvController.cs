@@ -51,6 +51,18 @@ public class CvController(
         return Ok(result);
     }
 
+    [HttpPatch("{id:guid}")]
+    public async Task<ActionResult> Rename(Guid id, RenameCvRequest request)
+    {
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var renamed = await cvService.RenameAsync(userId!, id, request.Name);
+        if (!renamed)
+        {
+            return NotFound();
+        }
+        return NoContent();
+    }
+
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id)
     {

@@ -11,7 +11,9 @@
     "logIn": "Přihlásit se",
     "getStarted": "Začít",
     "backToCareenix": "Zpět na Careenix",
-    "somethingWentWrong": "Něco se pokazilo. Zkuste to prosím znovu."
+    "somethingWentWrong": "Něco se pokazilo. Zkuste to prosím znovu.",
+    "cancel": "Zrušit",
+    "save": "Uložit"
   },
   "language": {
     "label": "Jazyk"
@@ -29,8 +31,15 @@
       "howItHelps": "Jak to pomáhá",
       "components": "Komponenty",
       "search": "Hledání",
-      "redesign": "Redesign"
-    }
+      "redesign": "Redesign",
+      "cv": "CV"
+    },
+    "appNav": "Hlavní",
+    "accountMenu": "Nabídka účtu",
+    "logout": "Odhlásit se",
+    "credits_one": "{{count}} kredit",
+    "credits_few": "{{count}} kredity",
+    "credits_other": "{{count}} kreditů"
   },
   "footer": {
     "tagline": "AI asistent pro hledání práce na českém IT trhu. Nabídky z několika zdrojů seřazené podle vašeho životopisu.",

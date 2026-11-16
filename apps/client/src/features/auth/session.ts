@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { http } from '@/shared/api/client'
@@ -17,6 +18,10 @@ const refresh = async () => {
   return res.data
 }
 
+const logout = async () => {
+  await http.post('/auth/logout')
+}
+
 const getCurrentUser = async () => {
   const res = await http.get<AuthUser>('/auth/me')
   return res.data
@@ -24,6 +29,7 @@ const getCurrentUser = async () => {
 
 export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => void }) => {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   return useMutation({
     mutationFn: login,
@@ -31,6 +37,7 @@ export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => vo
       setAccessToken(data.accessToken)
       queryClient.setQueryData(['me'], data.user)
       toast.success(i18n.t('auth.toast.loggedIn'))
+      navigate('/search', { replace: true })
     },
     onError: (error, variables) => {
       if (getApiProblem(error)?.code === 'email_confirmation_required') {
@@ -57,3 +64,18 @@ export const useSession = () =>
     retry: false,
     staleTime: Infinity,
   })
+
+export const useLogout = () => {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  return useMutation({
+    mutationFn: logout,
+    onSettled: () => {
+      navigate('/', { replace: true })
+      setAccessToken(null)
+      queryClient.clear()
+      queryClient.setQueryData(['me'], null)
+    },
+  })
+}

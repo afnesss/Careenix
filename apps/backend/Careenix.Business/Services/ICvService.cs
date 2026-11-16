@@ -7,6 +7,7 @@ public interface ICvService
     Task<CvResponse?> GetAsync(string userId, Guid id);
     Task<CvResponse> CreateAsync(string userId, CvModel cv);
     Task<CvResponse?> UpdateAsync(string userId, Guid id, CvModel cv);
+    Task<bool> RenameAsync(string userId, Guid id, string? name);
     Task<bool> DeleteAsync(string userId, Guid id);
     Task<BaseCvSummary[]> GetBaseListAsync(string userId);
     Task<OptimizedCvSummary[]> GetOptimizedListAsync(string userId);

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet } from 'react-router'
 
+import { AppHeader } from '@/widgets/AppHeader'
 import { useGoogleLoginCallback } from '../hooks/useGoogleLoginCallback'
 import { useSession } from '../session'
 import { Loader2 } from 'lucide-react'
@@ -26,7 +27,12 @@ function ProtectedRoute() {
     return <Navigate to="/?auth=login" replace />
   }
 
-  return <Outlet />
+  return (
+    <>
+      <AppHeader user={user} />
+      <Outlet />
+    </>
+  )
 }
 
 export { ProtectedRoute }

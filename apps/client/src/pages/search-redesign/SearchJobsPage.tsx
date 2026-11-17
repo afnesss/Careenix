@@ -7,7 +7,6 @@ import { EMPTY_PREFERENCES, type PreferencesForm } from '@/features/preferences/
 import { useMatchedVacancies } from '@/features/vacancies/matches'
 import { cn } from '@/shared/lib/cn'
 import { Container } from '@/shared/ui/container'
-import { Header } from '@/widgets/Header'
 import { getActiveFilters, type UpdatePreference } from './lib/filters'
 import { FiltersPanel } from './sections/FiltersPanel'
 import { ResultsHeader } from './sections/ResultsHeader'
@@ -64,8 +63,6 @@ function SearchJobsPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text-body lg:h-dvh lg:overflow-hidden">
-      <Header minimal />
-
       <main id="main" className="flex flex-1 flex-col pt-14 lg:min-h-0">
         <h1 className="sr-only">{t('search.title')}</h1>
 

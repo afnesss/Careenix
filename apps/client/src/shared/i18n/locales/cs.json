@@ -13,7 +13,8 @@
     "backToCareenix": "Zpět na Careenix",
     "somethingWentWrong": "Něco se pokazilo. Zkuste to prosím znovu.",
     "cancel": "Zrušit",
-    "save": "Uložit"
+    "save": "Uložit",
+    "clear": "Vymazat"
   },
   "language": {
     "label": "Jazyk"
@@ -507,6 +508,20 @@
     }
   },
   "cv": {
+    "list": {
+      "createManually": "Vytvořit",
+      "upload": "Nahrát CV",
+      "baseTitle": "Základní CV",
+      "baseEmpty": "Zatím žádné základní CV. Nahrajte ho, nebo ho vytvořte ručně.",
+      "optimizedTitle": "Upravená CV",
+      "optimizedEmpty": "Otevřete nabídku a upravte pro ni své CV. Upravená kopie se objeví tady.",
+      "goToSearch": "Přejít na hledání",
+      "searchLabel": "Hledat CV",
+      "searchPlaceholder": "Hledat podle názvu",
+      "noMatches": "Žádné CV neodpovídá „{{query}}“.",
+      "emptyTitle": "Zatím žádné CV",
+      "emptyDescription": "Nahrajte své CV a my ho přečteme za vás, nebo ho vyplňte ručně."
+    },
     "card": {
       "rename": "Přejmenovat {{name}}",
       "renameShort": "Přejmenovat",
@@ -516,6 +531,16 @@
       "downloadShort": "Stáhnout",
       "preview": "Náhled {{name}}",
       "previewShort": "Náhled",
+      "edited": "Upraveno: {{when}}",
+      "optimizedCount_one": "{{count}} upravené",
+      "optimizedCount_few": "{{count}} upravená",
+      "optimizedCount_other": "{{count}} upravených",
+      "notOptimized": "zatím neupraveno",
+      "match": "{{percent}}% shoda",
+      "from": "Z „{{name}}“",
+      "baseDeleted": "Základní CV smazáno",
+      "vacancyRemoved": "Nabídka už není dostupná",
+      "untitled": "CV bez názvu",
       "nameLabel": "Název CV",
       "namePlaceholder": "Prázdné: datum vytvoření",
       "saveName": "Uložit název",

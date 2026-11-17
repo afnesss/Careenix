@@ -13,7 +13,8 @@
     "backToCareenix": "Back to Careenix",
     "somethingWentWrong": "Something went wrong. Please try again.",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "clear": "Clear"
   },
   "language": {
     "label": "Language"
@@ -499,6 +500,20 @@
     }
   },
   "cv": {
+    "list": {
+      "createManually": "Create",
+      "upload": "Upload CV",
+      "baseTitle": "Base CVs",
+      "baseEmpty": "No base CVs yet. Upload one or create it manually.",
+      "optimizedTitle": "Tailored CVs",
+      "optimizedEmpty": "Open a vacancy and tailor your CV to it. The tailored copy will appear here.",
+      "goToSearch": "Go to search",
+      "searchLabel": "Search CVs",
+      "searchPlaceholder": "Search by name",
+      "noMatches": "No CVs match “{{query}}”.",
+      "emptyTitle": "No CVs yet",
+      "emptyDescription": "Upload your CV and we will read it for you, or fill one in by hand."
+    },
     "card": {
       "rename": "Rename {{name}}",
       "renameShort": "Rename",
@@ -508,6 +523,15 @@
       "downloadShort": "Download",
       "preview": "Preview {{name}}",
       "previewShort": "Preview",
+      "edited": "Edited: {{when}}",
+      "optimizedCount_one": "{{count}} tailored",
+      "optimizedCount_other": "{{count}} tailored",
+      "notOptimized": "not tailored yet",
+      "match": "{{percent}}% match",
+      "from": "From “{{name}}”",
+      "baseDeleted": "Base CV deleted",
+      "vacancyRemoved": "Vacancy no longer available",
+      "untitled": "Untitled CV",
       "nameLabel": "CV name",
       "namePlaceholder": "Empty: use creation date",
       "saveName": "Save name",

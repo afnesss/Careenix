@@ -7,6 +7,7 @@ import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
+import CvListPage from './pages/cv/CvListPage'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 
 function RootLayout() {
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { path: '/search', element: <SearchJobsPage /> },
+          { path: '/cv', element: <CvListPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

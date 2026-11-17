@@ -161,7 +161,9 @@ export type OptimizedCvSummary = {
   name: string | null
   vacancyId: string | null
   vacancyTitle: string | null
+  vacancyUrl: string | null
   company: string | null
+  companyLogoUrl: string | null
   matchPercent: number | null
   baseCv: CvReference | null
   lastModifiedAt: string

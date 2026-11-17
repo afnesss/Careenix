@@ -1,5 +1,6 @@
-import { Copy, Download, Ellipsis, Pencil, Trash2, type LucideIcon } from 'lucide-react'
+import { Ellipsis, type LucideIcon } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
@@ -7,11 +8,8 @@ import { Button } from '@/shared/ui/button'
 
 type CvCardMenuProps = {
   displayName: string
-  onRename: () => void
-  onDuplicate?: () => void
-  onDownload?: () => void
-  onDelete: () => void
   className?: string
+  children: ReactNode
 }
 
 function MenuItem({
@@ -40,14 +38,11 @@ function MenuItem({
   )
 }
 
-function CvCardMenu({
-  displayName,
-  onRename,
-  onDuplicate,
-  onDownload,
-  onDelete,
-  className,
-}: CvCardMenuProps) {
+function MenuSeparator() {
+  return <DropdownMenu.Separator className="bg-border-ui mx-1.5 my-1 h-px" />
+}
+
+function CvCardMenu({ displayName, className, children }: CvCardMenuProps) {
   const { t } = useTranslation()
 
   return (
@@ -75,17 +70,11 @@ function CvCardMenu({
             'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           )}
         >
-          <MenuItem icon={Pencil} label={t('cv.card.renameShort')} onSelect={onRename} />
-          <MenuItem icon={Copy} label={t('cv.card.duplicateShort')} onSelect={onDuplicate} />
-          <MenuItem icon={Download} label={t('cv.card.downloadShort')} onSelect={onDownload} />
-
-          <DropdownMenu.Separator className="bg-border-ui mx-1.5 my-1 h-px" />
-
-          <MenuItem icon={Trash2} label={t('cv.card.deleteShort')} onSelect={onDelete} danger />
+          {children}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
 }
 
-export { CvCardMenu }
+export { CvCardMenu, MenuItem, MenuSeparator }

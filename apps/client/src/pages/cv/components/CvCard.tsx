@@ -1,14 +1,13 @@
 import { Copy, Download, Eye, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import type { CvPreviewData } from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Tooltip } from '@/shared/ui/tooltip'
-import { CvCardMenu } from './CvCardMenu'
-import { CvNameForm } from './CvNameForm'
+import { CvCardMenu, MenuItem, MenuSeparator } from './CvCardMenu'
+import { CvCardTitle } from './CvCardTitle'
 import { CvPreview } from './CvPreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
 
@@ -71,34 +70,13 @@ function CvCard({
 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-start gap-3">
-          {isRenaming ? (
-            <div className="min-w-0 flex-1">
-              <CvNameForm id={id} name={name} onDone={() => setIsRenaming(false)} />
-            </div>
-          ) : (
-            <div className="flex min-w-0 flex-1 items-center gap-1 pt-1">
-              <h3 className="font-display min-w-0 truncate text-lg leading-tight font-semibold">
-                <Link
-                  to={`/cv/${id}`}
-                  className="focus-visible:after:outline-gold-ink outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
-                >
-                  {displayName}
-                </Link>
-              </h3>
-              <Tooltip content={t('cv.card.renameShort')}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('cv.card.rename', { name: displayName })}
-                  className="text-accent hover:text-accent hover:bg-accent/5 relative z-10 hidden size-6 shrink-0 sm:inline-flex"
-                  onClick={() => setIsRenaming(true)}
-                >
-                  <Pencil aria-hidden="true" className="size-3.5" />
-                </Button>
-              </Tooltip>
-            </div>
-          )}
+          <CvCardTitle
+            id={id}
+            name={name}
+            displayName={displayName}
+            isRenaming={isRenaming}
+            onRenamingChange={setIsRenaming}
+          />
 
           <div className="relative z-10 -mt-1 -mr-1 flex shrink-0 gap-0.5">
             <Tooltip content={t('cv.card.duplicateShort')}>
@@ -108,16 +86,6 @@ function CvCard({
                 size="icon-sm"
                 icon={Copy}
                 aria-label={t('cv.card.duplicate', { name: displayName })}
-                className=" hidden sm:inline-flex"
-              />
-            </Tooltip>
-            <Tooltip content={t('cv.card.downloadShort')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                icon={Download}
-                aria-label={t('cv.card.download', { name: displayName })}
                 className=" hidden sm:inline-flex"
               />
             </Tooltip>
@@ -132,12 +100,17 @@ function CvCard({
                 onClick={onDelete}
               />
             </Tooltip>
-            <CvCardMenu
-              displayName={displayName}
-              onRename={() => setIsRenaming(true)}
-              onDelete={onDelete}
-              className="sm:hidden"
-            />
+            <CvCardMenu displayName={displayName} className="sm:hidden">
+              <MenuItem
+                icon={Pencil}
+                label={t('cv.card.renameShort')}
+                onSelect={() => setIsRenaming(true)}
+              />
+              <MenuItem icon={Copy} label={t('cv.card.duplicateShort')} />
+              <MenuItem icon={Download} label={t('cv.card.downloadShort')} />
+              <MenuSeparator />
+              <MenuItem icon={Trash2} label={t('cv.card.deleteShort')} onSelect={onDelete} danger />
+            </CvCardMenu>
           </div>
         </div>
 

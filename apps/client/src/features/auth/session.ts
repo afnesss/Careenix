@@ -2,19 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
-import { http } from '@/shared/api/client'
+import { http, refreshAccessToken } from '@/shared/api/client'
 import { i18n } from '@/shared/i18n'
 import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
 import { getAccessToken, setAccessToken } from '@/shared/api/tokenStorage'
-import type { AuthResponse, AuthUser, LoginRequest, RefreshTokenResponse } from './types'
+import type { AuthResponse, AuthUser, LoginRequest } from './types'
 
 const login = async (body: LoginRequest) => {
   const res = await http.post<AuthResponse>('/auth/login', body)
-  return res.data
-}
-
-const refresh = async () => {
-  const res = await http.post<RefreshTokenResponse>('/auth/refresh')
   return res.data
 }
 
@@ -55,8 +50,7 @@ export const useSession = () =>
     queryKey: ['me'],
     queryFn: async () => {
       if (!getAccessToken()) {
-        const { accessToken } = await refresh()
-        setAccessToken(accessToken)
+        await refreshAccessToken()
       }
 
       return getCurrentUser()

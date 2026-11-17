@@ -2,7 +2,11 @@ import axios from 'axios'
 
 import { getAccessToken, setAccessToken } from './tokenStorage'
 import { queryClient } from './queryClient'
-import type { RefreshTokenResponse } from '@/features/auth/types'
+
+export type RefreshTokenResponse = {
+  accessToken: string
+  expiresIn: number
+}
 
 export const http = axios.create({
   baseURL: '/api',
@@ -21,8 +25,25 @@ http.interceptors.response.use(response => {
   if (error.response.status === 401 && error.config.url !== "/auth/refresh") {
     setAccessToken(null)
     queryClient.setQueryData(['me'], null)
-    const res: RefreshTokenResponse = await http.post('/auth/refresh');
-    setAccessToken(res.accessToken);
+    await refreshAccessToken()
   }
   return Promise.reject(error);
 });
+
+let refreshPromise: Promise<string> | null = null
+
+export function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = http
+      .post<RefreshTokenResponse>('/auth/refresh')
+      .then((res) => {
+        setAccessToken(res.data.accessToken)
+        return res.data.accessToken
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+
+  return refreshPromise
+}

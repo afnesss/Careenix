@@ -14,8 +14,6 @@
     "somethingWentWrong": "Something went wrong. Please try again.",
     "cancel": "Cancel",
     "save": "Save"
-    "cancel": "Cancel",
-    "save": "Save"
   },
   "language": {
     "label": "Language"
@@ -498,6 +496,53 @@
       "noCriteria": "No match for this address",
       "location": "Nowhere",
       "status": "Not found"
+    }
+  },
+  "cv": {
+    "card": {
+      "rename": "Rename {{name}}",
+      "renameShort": "Rename",
+      "delete": "Delete {{name}}",
+      "deleteShort": "Delete",
+      "download": "Download {{name}}",
+      "downloadShort": "Download",
+      "preview": "Preview {{name}}",
+      "previewShort": "Preview",
+      "nameLabel": "CV name",
+      "namePlaceholder": "Empty: use creation date",
+      "saveName": "Save name",
+      "menu": "Actions for {{name}}",
+      "menuShort": "Actions",
+      "duplicate": "Duplicate {{name}}",
+      "duplicateShort": "Duplicate"
+    },
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "keepsOptimized_one": "The {{count}} tailored CV made from it will stay.",
+      "keepsOptimized_other": "The {{count}} tailored CVs made from it will stay.",
+      "irreversible": "This cannot be undone.",
+      "confirm": "Delete",
+      "success": "Cv “{{name}}” deleted",
+      "error": "Couldn’t delete the CV. Please try again."
+    },
+    "editor": {
+      "fullPreview": "Full preview",
+      "fields": {
+        "fullName": "Full name"
+      }
+    },
+    "preview": {
+      "summary": "Summary",
+      "experience": "Experience",
+      "education": "Education",
+      "projects": "Projects",
+      "skills": "Skills",
+      "languages": "Languages",
+      "present": "Present"
+    },
+    "rename": {
+      "success": "CV renamed",
+      "error": "Couldn’t rename the CV. Please try again."
     }
   }
 }

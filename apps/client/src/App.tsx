@@ -7,13 +7,14 @@ import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 
 function RootLayout() {
   return (
-    <>
+    <TooltipProvider>
       <Outlet />
       <AuthDialog />
-    </>
+    </TooltipProvider>
   )
 }
 

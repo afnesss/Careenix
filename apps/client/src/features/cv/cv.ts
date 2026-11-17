@@ -117,9 +117,13 @@ export const useRenameCv = () => {
   return useMutation({
     mutationFn: renameCv,
     onSuccess: (_, { id }) => {
+      toast.success(i18n.t('cv.rename.success'))
       queryClient.invalidateQueries({ queryKey: cvKeys.base })
       queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
       return queryClient.invalidateQueries({ queryKey: cvKeys.detail(id) })
+    },
+    onError: () => {
+      toast.error(i18n.t('cv.rename.error'))
     },
   })
 }

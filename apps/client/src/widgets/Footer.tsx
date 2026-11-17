@@ -27,7 +27,7 @@ function Footer() {
               <h2 className="text-sm font-semibold text-text-body">{t('footer.contact')}</h2>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <a href="mailto:hello@careenix.com" className={cn(linkClasses, 'inline-flex items-center gap-2')}>
+                  <a href="mailto:support@careenix.com" className={cn(linkClasses, 'inline-flex items-center gap-2')}>
                     <Mail aria-hidden="true" className="size-4" />
                     support@careenix.com
                   </a>

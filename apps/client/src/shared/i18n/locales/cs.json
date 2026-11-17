@@ -505,5 +505,53 @@
       "location": "Nikde",
       "status": "Nenalezeno"
     }
+  },
+  "cv": {
+    "card": {
+      "rename": "Přejmenovat {{name}}",
+      "renameShort": "Přejmenovat",
+      "delete": "Smazat {{name}}",
+      "deleteShort": "Smazat",
+      "download": "Stáhnout {{name}}",
+      "downloadShort": "Stáhnout",
+      "preview": "Náhled {{name}}",
+      "previewShort": "Náhled",
+      "nameLabel": "Název CV",
+      "namePlaceholder": "Prázdné: datum vytvoření",
+      "saveName": "Uložit název",
+      "menu": "Akce pro {{name}}",
+      "menuShort": "Akce",
+      "duplicate": "Duplikovat {{name}}",
+      "duplicateShort": "Duplikovat"
+    },
+    "delete": {
+      "title": "Smazat „{{name}}“?",
+      "keepsOptimized_one": "{{count}} upravené CV vytvořené z něj zůstane.",
+      "keepsOptimized_few": "{{count}} upravená CV vytvořená z něj zůstanou.",
+      "keepsOptimized_other": "{{count}} upravených CV vytvořených z něj zůstane.",
+      "irreversible": "Tuto akci nelze vrátit.",
+      "confirm": "Smazat",
+      "success": "Cv „{{name}}“ bylo smazáno",
+      "error": "CV se nepodařilo smazat. Zkuste to znovu."
+    },
+    "editor": {
+      "fullPreview": "Celý náhled",
+      "fields": {
+        "fullName": "Celé jméno"
+      }
+    },
+    "preview": {
+      "summary": "Shrnutí",
+      "experience": "Praxe",
+      "education": "Vzdělání",
+      "projects": "Projekty",
+      "skills": "Dovednosti",
+      "languages": "Jazyky",
+      "present": "Současnost"
+    },
+    "rename": {
+      "success": "CV přejmenováno",
+      "error": "CV se nepodařilo přejmenovat. Zkuste to znovu."
+    }
   }
 }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LanguagesField } from '@/features/preferences/components/LanguagesField'
 import { PreferenceField } from '@/features/preferences/components/PreferenceField'
-import { SingleCombobox } from '@/features/preferences/components/SingleCombobox'
+import { SingleCombobox } from '@/shared/ui/single-combobox'
 import {
   CURRENCY_OPTIONS,
   EDUCATION_LEVELS,

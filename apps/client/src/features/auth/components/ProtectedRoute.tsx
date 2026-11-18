@@ -23,7 +23,7 @@ function ProtectedRoute() {
     )
   }
 
-  if (isError || !user) {
+  if (!user) {
     return <Navigate to="/?auth=login" replace />
   }
 

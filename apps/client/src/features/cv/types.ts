@@ -16,7 +16,7 @@ export const cvLinkSchema = z.object({
 
 export const cvPersonalSchema = z.object({
   fullName: requiredText,
-  email: optionalText,
+  email: z.email('cv.validation.email').nullable(),
   phone: optionalText,
   city: optionalText,
   countryCode: countryCodeSchema,

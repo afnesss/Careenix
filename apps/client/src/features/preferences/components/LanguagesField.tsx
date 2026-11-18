@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import { LANGUAGE_CODES, LANGUAGE_LEVELS } from '../mockOptions'
 import type { LanguageLevel, LanguagePreference } from '../types'
-import { SingleCombobox } from './SingleCombobox'
+import { SingleCombobox } from '@/shared/ui/single-combobox'
 
 type LanguagesFieldProps = {
   value: LanguagePreference[]
@@ -50,7 +50,7 @@ function LanguagesField({ value, onChange }: LanguagesFieldProps) {
               items={LANGUAGE_LEVELS}
               value={row.level || null}
               onChange={(level) => updateRow(index, { level: (level as LanguageLevel | null) ?? '' })}
-              getLabel={(level) => t(`languageLevel.${level}`)}
+              getLabel={(level) => t(`languageLevel.${level.toLowerCase()}`)}
               placeholder={t('search.panel.level')}
             />
             <Button

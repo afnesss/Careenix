@@ -135,7 +135,7 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
                 .map((language) =>
                   [
                     t(`languageName.${language.code}`, { defaultValue: language.code }),
-                    language.level && t(`languageLevel.${language.level}`),
+                    language.level && t(`languageLevel.${language.level.toLowerCase()}`),
                   ]
                     .filter(Boolean)
                     .join(' — '),

@@ -501,18 +501,24 @@
   },
   "cv": {
     "list": {
+      "title": "My CVs",
       "createManually": "Create",
       "upload": "Upload CV",
       "baseTitle": "Base CVs",
+      "baseHint": "Uploaded or created by you.",
       "baseEmpty": "No base CVs yet. Upload one or create it manually.",
       "optimizedTitle": "Tailored CVs",
-      "optimizedEmpty": "Open a vacancy and tailor your CV to it. The tailored copy will appear here.",
+      "optimizedHint": "One copy per vacancy, adapted to what the job asks for.",
+      "optimizedEmptyTitle": "No tailored copies yet",
+      "optimizedEmpty": "Open a vacancy and press “Tailor my CV”. The new copy lands here, linked to the job and to the base CV it came from.",
       "goToSearch": "Go to search",
       "searchLabel": "Search CVs",
       "searchPlaceholder": "Search by name",
       "noMatches": "No CVs match “{{query}}”.",
       "emptyTitle": "No CVs yet",
-      "emptyDescription": "Upload your CV and we will read it for you, or fill one in by hand."
+      "emptyDescription": "Upload your CV and we will read it for you, or fill one in by hand.",
+      "eyebrow": "Your documents",
+      "subtitle": "Keep a base CV up to date and tailor copies to the vacancies you apply for."
     },
     "card": {
       "rename": "Rename {{name}}",
@@ -538,7 +544,10 @@
       "menu": "Actions for {{name}}",
       "menuShort": "Actions",
       "duplicate": "Duplicate {{name}}",
-      "duplicateShort": "Duplicate"
+      "duplicateShort": "Duplicate",
+      "openVacancy": "Open vacancy",
+      "setAsBase": "Set as base CV",
+      "baseLabel": "Base CV"
     },
     "delete": {
       "title": "Delete “{{name}}”?",

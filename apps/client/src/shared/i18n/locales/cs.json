@@ -509,18 +509,24 @@
   },
   "cv": {
     "list": {
+      "title": "Moje CV",
       "createManually": "Vytvořit",
       "upload": "Nahrát CV",
       "baseTitle": "Základní CV",
+      "baseHint": "Nahraná nebo vytvořená vámi.",
       "baseEmpty": "Zatím žádné základní CV. Nahrajte ho, nebo ho vytvořte ručně.",
       "optimizedTitle": "Upravená CV",
-      "optimizedEmpty": "Otevřete nabídku a upravte pro ni své CV. Upravená kopie se objeví tady.",
+      "optimizedHint": "Jedna kopie pro každou nabídku, upravená podle jejích požadavků.",
+      "optimizedEmptyTitle": "Zatím žádné upravené kopie",
+      "optimizedEmpty": "Otevřete nabídku a stiskněte „Upravit CV“. Nová kopie se objeví tady, propojená s nabídkou i se základním CV, ze kterého vznikla.",
       "goToSearch": "Přejít na hledání",
       "searchLabel": "Hledat CV",
       "searchPlaceholder": "Hledat podle názvu",
       "noMatches": "Žádné CV neodpovídá „{{query}}“.",
       "emptyTitle": "Zatím žádné CV",
-      "emptyDescription": "Nahrajte své CV a my ho přečteme za vás, nebo ho vyplňte ručně."
+      "emptyDescription": "Nahrajte své CV a my ho přečteme za vás, nebo ho vyplňte ručně.",
+      "eyebrow": "Vaše dokumenty",
+      "subtitle": "Udržujte základní CV aktuální a upravujte jeho kopie pro nabídky, na které se hlásíte."
     },
     "card": {
       "rename": "Přejmenovat {{name}}",
@@ -547,7 +553,10 @@
       "menu": "Akce pro {{name}}",
       "menuShort": "Akce",
       "duplicate": "Duplikovat {{name}}",
-      "duplicateShort": "Duplikovat"
+      "duplicateShort": "Duplikovat",
+      "openVacancy": "Otevřít inzerát",
+      "setAsBase": "Nastavit jako základní CV",
+      "baseLabel": "Základní CV"
     },
     "delete": {
       "title": "Smazat „{{name}}“?",

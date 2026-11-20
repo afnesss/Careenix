@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 
 import { getAccessToken, setAccessToken } from './tokenStorage'
 import { queryClient } from './queryClient'
@@ -19,16 +19,28 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-http.interceptors.response.use(response => {
-  return response;
-}, async error => {
-  if (error.response.status === 401 && error.config.url !== "/auth/refresh") {
-    setAccessToken(null)
-    queryClient.setQueryData(['me'], null)
-    await refreshAccessToken()
-  }
-  return Promise.reject(error);
-});
+http.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined
+
+    if (error.response?.status !== 401 || !config || config.url === '/auth/refresh' || config._retry) {
+      return Promise.reject(error)
+    }
+
+    config._retry = true
+
+    try {
+      await refreshAccessToken()
+    } catch {
+      setAccessToken(null)
+      queryClient.setQueryData(['me'], null)
+      return Promise.reject(error)
+    }
+
+    return http(config)
+  },
+)
 
 let refreshPromise: Promise<string> | null = null
 

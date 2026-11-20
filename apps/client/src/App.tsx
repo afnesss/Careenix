@@ -8,6 +8,7 @@ import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
 import CvListPage from './pages/cv/CvListPage'
+import CvEditorPage from './pages/cv/CvEditorPage'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 
 function RootLayout() {
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
         children: [
           { path: '/search', element: <SearchJobsPage /> },
           { path: '/cv', element: <CvListPage /> },
+          { path: '/cv/:id', element: <CvEditorPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

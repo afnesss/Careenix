@@ -500,6 +500,15 @@
     }
   },
   "cv": {
+    "overview": {
+      "baseTitle": "Base CVs",
+      "baseHint": "Uploaded or written by you",
+      "pickTitle": "Pick a vacancy",
+      "openSearch": "Open search",
+      "pickHint": "and choose a job to tailor for",
+      "tailoredTitle": "Tailored CVs",
+      "tailoredHint": "One per vacancy, ready to send"
+    },
     "list": {
       "title": "My CVs",
       "createManually": "Create",
@@ -558,11 +567,77 @@
       "success": "Cv “{{name}}” deleted",
       "error": "Couldn’t delete the CV. Please try again."
     },
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "two-column": "Two-column"
+    },
     "editor": {
+      "back": "My CVs",
+      "nameLabel": "CV name",
+      "namePlaceholder": "Untitled CV",
+      "newCv": "New CV",
       "fullPreview": "Full preview",
+      "view": "View",
+      "tabs": {
+        "edit": "Edit",
+        "preview": "Preview"
+      },
+      "templates": "Templates",
+      "status": {
+        "unsaved": "Unsaved changes",
+        "saved": "Saved",
+        "upToDate": "No changes yet",
+        "invalid": "Some fields need fixing"
+      },
+      "notFound": {
+        "title": "CV not found",
+        "description": "It may have been deleted, or the link is wrong."
+      },
+      "sections": {
+        "personal": "Personal info",
+        "summary": "Summary",
+        "experience": "Experience",
+        "education": "Education",
+        "skills": "Skills",
+        "languages": "Languages",
+        "projects": "Projects"
+      },
       "fields": {
-        "fullName": "Full name"
-      }
+        "fullName": "Full name",
+        "headline": "Headline",
+        "email": "Email",
+        "phone": "Phone",
+        "city": "City",
+        "countryCode": "Country",
+        "countryPlaceholder": "Start typing a country",
+        "summary": "Short summary",
+        "jobTitle": "Job title",
+        "company": "Company",
+        "startDate": "Start",
+        "endDate": "End",
+        "isCurrent": "I still work here",
+        "isStudying": "I still study here",
+        "description": "Description",
+        "highlights": "Achievements",
+        "highlight": "Achievement {{number}}",
+        "institution": "School",
+        "degree": "Degree",
+        "field": "Field of study",
+        "skill": "Skill",
+        "projectName": "Project name",
+        "url": "Link"
+      },
+      "datePlaceholder": "YYYY-MM",
+      "present": "Present",
+      "skillPlaceholder": "Add a skill and press Enter",
+      "addExperience": "Add experience",
+      "addEducation": "Add education",
+      "addProject": "Add project",
+      "addHighlight": "Add achievement",
+      "removeItem": "Remove",
+      "removeHighlight": "Remove achievement",
+      "export": "Export"
     },
     "preview": {
       "summary": "Summary",
@@ -572,6 +647,12 @@
       "skills": "Skills",
       "languages": "Languages",
       "present": "Present"
+    },
+    "validation": {
+      "required": "Required",
+      "dateFormat": "Use YYYY or YYYY-MM",
+      "email": "Enter a valid email",
+      "countryCode": "Use a 2-letter code"
     },
     "rename": {
       "success": "CV renamed",

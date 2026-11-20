@@ -508,6 +508,15 @@
     }
   },
   "cv": {
+    "overview": {
+      "baseTitle": "Základní CV",
+      "baseHint": "Nahraná nebo napsaná vámi",
+      "pickTitle": "Vyberte pozici",
+      "openSearch": "Otevřete hledání",
+      "pickHint": "a zvolte nabídku, pro kterou CV upravíte",
+      "tailoredTitle": "Upravená CV",
+      "tailoredHint": "Jedna pro každou pozici, připravená k odeslání"
+    },
     "list": {
       "title": "Moje CV",
       "createManually": "Vytvořit",
@@ -568,11 +577,77 @@
       "success": "Cv „{{name}}“ bylo smazáno",
       "error": "CV se nepodařilo smazat. Zkuste to znovu."
     },
+    "templates": {
+      "classic": "Klasická",
+      "modern": "Moderní",
+      "two-column": "Dvousloupcová"
+    },
     "editor": {
+      "back": "Moje CV",
+      "nameLabel": "Název CV",
+      "namePlaceholder": "CV bez názvu",
+      "newCv": "Nové CV",
       "fullPreview": "Celý náhled",
+      "view": "Zobrazení",
+      "tabs": {
+        "edit": "Úpravy",
+        "preview": "Náhled"
+      },
+      "templates": "Šablony",
+      "status": {
+        "unsaved": "Neuložené změny",
+        "saved": "Uloženo",
+        "upToDate": "Zatím žádné změny",
+        "invalid": "Některá pole je třeba opravit"
+      },
+      "notFound": {
+        "title": "CV nenalezeno",
+        "description": "Možná bylo smazáno, nebo je odkaz chybný."
+      },
+      "sections": {
+        "personal": "Osobní údaje",
+        "summary": "Shrnutí",
+        "experience": "Praxe",
+        "education": "Vzdělání",
+        "skills": "Dovednosti",
+        "languages": "Jazyky",
+        "projects": "Projekty"
+      },
       "fields": {
-        "fullName": "Celé jméno"
-      }
+        "fullName": "Celé jméno",
+        "headline": "Titulek",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "city": "Město",
+        "countryCode": "Země",
+        "countryPlaceholder": "Začněte psát název země",
+        "summary": "Krátké shrnutí",
+        "jobTitle": "Pozice",
+        "company": "Firma",
+        "startDate": "Od",
+        "endDate": "Do",
+        "isCurrent": "Stále tu pracuji",
+        "isStudying": "Stále tu studuji",
+        "description": "Popis",
+        "highlights": "Úspěchy",
+        "highlight": "Úspěch {{number}}",
+        "institution": "Škola",
+        "degree": "Titul",
+        "field": "Obor",
+        "skill": "Dovednost",
+        "projectName": "Název projektu",
+        "url": "Odkaz"
+      },
+      "datePlaceholder": "RRRR-MM",
+      "present": "Současnost",
+      "skillPlaceholder": "Přidejte dovednost a stiskněte Enter",
+      "addExperience": "Přidat praxi",
+      "addEducation": "Přidat vzdělání",
+      "addProject": "Přidat projekt",
+      "addHighlight": "Přidat úspěch",
+      "removeItem": "Odebrat",
+      "removeHighlight": "Odebrat úspěch",
+      "export": "Exportovat"
     },
     "preview": {
       "summary": "Shrnutí",
@@ -582,6 +657,12 @@
       "skills": "Dovednosti",
       "languages": "Jazyky",
       "present": "Současnost"
+    },
+    "validation": {
+      "required": "Povinné pole",
+      "dateFormat": "Použijte RRRR nebo RRRR-MM",
+      "email": "Zadejte platný e-mail",
+      "countryCode": "Použijte dvoupísmenný kód"
     },
     "rename": {
       "success": "CV přejmenováno",

@@ -10,6 +10,13 @@ public sealed class NotFoundException : AppException
     }
 }
 
+public sealed class ConflictException : AppException
+{
+    public ConflictException(string code) : base(code)
+    {
+    }
+}
+
 public sealed class ForbiddenException : AppException
 {
     public ForbiddenException(string code) : base(code)

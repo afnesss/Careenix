@@ -29,6 +29,8 @@ public static class ErrorCodes
 
     public static class Cv
     {
+        public const string NotFound = "CV_NOT_FOUND";
+        public const string AlreadyBase = "CV_ALREADY_BASE";
         public const string FileTooLarge = "CV_FILE_TOO_LARGE";
         public const string InvalidFileType = "CV_INVALID_FILE_TYPE";
         public const string TooManyPages = "CV_TOO_MANY_PAGES";

@@ -23,10 +23,6 @@ public class CvController(
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.GetAsync(userId!, id);
-        if (result is null)
-        {
-            return NotFound();
-        }
         return Ok(result);
     }
 
@@ -44,10 +40,6 @@ public class CvController(
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var result = await cvService.UpdateAsync(userId!, id, cvModel);
-        if (result is null)
-        {
-            return NotFound();
-        }
         return Ok(result);
     }
 
@@ -55,11 +47,7 @@ public class CvController(
     public async Task<ActionResult> Rename(Guid id, RenameCvRequest request)
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var renamed = await cvService.RenameAsync(userId!, id, request.Name);
-        if (!renamed)
-        {
-            return NotFound();
-        }
+        await cvService.RenameAsync(userId!, id, request.Name);
         return NoContent();
     }
 
@@ -67,11 +55,7 @@ public class CvController(
     public async Task<ActionResult> Delete(Guid id)
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var deleted = await cvService.DeleteAsync(userId!, id);
-        if (!deleted)
-        {
-            return NotFound();
-        }
+        await cvService.DeleteAsync(userId!, id);
         return NoContent();
     }
 

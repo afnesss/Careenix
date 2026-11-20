@@ -62,6 +62,7 @@ public sealed class GlobalExceptionHandler(
     return exception switch
     {
       NotFoundException or
+      ConflictException or
       HandledException or
       UnauthorizedException or
       ForbiddenException or
@@ -75,6 +76,7 @@ public sealed class GlobalExceptionHandler(
       {
         NotFoundException => (404, "Not Found", "https://httpstatuses.com/404"),
         HandledException => (400, "Bad Request", "https://httpstatuses.com/400"),
+        ConflictException => (409, "Conflict", "https://httpstatuses.com/409"),
         UnauthorizedException => (401, "Unauthorized", "https://httpstatuses.com/401"),
         ForbiddenException => (403, "Forbidden", "https://httpstatuses.com/403"),
         InternalServerErrorException => (500, "Internal Server Error", "https://httpstatuses.com/500"),

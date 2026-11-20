@@ -1,3 +1,5 @@
+using Careenix.Business.Errors;
+using Careenix.Business.Exceptions;
 using Careenix.Business.Models;
 using Careenix.Data;
 using Careenix.Data.Entities;
@@ -9,15 +11,9 @@ namespace Careenix.Business.Services.Implementations;
 public sealed class CvService(CareenixDbContext db) : ICvService
 {
 
-    public async Task<CvResponse?> GetAsync(string userId, Guid id)
+    public async Task<CvResponse> GetAsync(string userId, Guid id)
     {
-        var cv = await FindAsync(userId, id);
-
-        if (cv is null)
-        {
-            return null;
-        }
-
+        var cv = await GetOwnedAsync(userId, id);
         return ToResponse(cv);
     }
 
@@ -31,14 +27,9 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         return ToResponse(cv);
     }
 
-    public async Task<CvResponse?> UpdateAsync(string userId, Guid id, CvModel cvModel)
+    public async Task<CvResponse> UpdateAsync(string userId, Guid id, CvModel cvModel)
     {
-        var existing = await FindAsync(userId, id);
-
-        if (existing is null)
-        {
-            return null;
-        }
+        var existing = await GetOwnedAsync(userId, id);
 
         existing.UpdatedAt = DateTime.UtcNow;
         ApplyTo(existing, cvModel);
@@ -47,34 +38,22 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         return ToResponse(existing);
     }
 
-    public async Task<bool> RenameAsync(string userId, Guid id, string? name)
+    public async Task RenameAsync(string userId, Guid id, string? name)
     {
-        var existing = await FindAsync(userId, id);
-
-        if (existing is null)
-        {
-            return false;
-        }
+        var existing = await GetOwnedAsync(userId, id);
 
         existing.Name = ResolveName(existing, name);
         existing.UpdatedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
-        return true;
     }
 
-    public async Task<bool> DeleteAsync(string userId, Guid id)
+    public async Task DeleteAsync(string userId, Guid id)
     {
-        var existing = await FindAsync(userId, id);
-
-        if (existing is null)
-        {
-            return false;
-        }
+        var existing = await GetOwnedAsync(userId, id);
 
         db.Cv.Remove(existing);
         await db.SaveChangesAsync();
-        return true;
     }
 
     public async Task<BaseCvSummary[]> GetBaseListAsync(string userId)
@@ -116,8 +95,33 @@ public sealed class CvService(CareenixDbContext db) : ICvService
             .ToArrayAsync();
     }
 
-    private Task<Cv?> FindAsync(string userId, Guid id) =>
-        db.Cv.FirstOrDefaultAsync(cv => cv.Id == id && cv.UserId == userId);
+    public async Task<CvResponse> DuplicateAsync(string userId, Guid id, string language)
+    {
+        var existing = await GetOwnedAsync(userId, id);
+
+        var copy = new Cv
+        {
+            UserId = userId,
+            Kind = CvKind.Base,
+            Name = $"{existing.Name} ({(language == "cs" ? "kopie" : "copy")})",
+            Personal = existing.Personal,
+            Content = existing.Content,
+            TemplateId = existing.TemplateId,
+        };
+        db.Cv.Add(copy);
+
+        await db.SaveChangesAsync();
+        return ToResponse(copy);
+    }
+
+    public async Task SetAsBaseAsync(string userId, Guid id)
+    {
+        var existing = await GetOwnedAsync(userId, id);
+    }
+
+    private async Task<Cv> GetOwnedAsync(string userId, Guid id) =>
+        await db.Cv.FirstOrDefaultAsync(cv => cv.Id == id && cv.UserId == userId)
+            ?? throw new NotFoundException(ErrorCodes.Cv.NotFound);
 
     private static CvResponse ToResponse(Cv entity) => new()
     {

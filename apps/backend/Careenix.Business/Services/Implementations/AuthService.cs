@@ -31,6 +31,11 @@ public sealed class AuthService : IAuthService
     string userEmail = email.Trim();
     string? displayUserName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
 
+    if (await _userManager.FindByEmailAsync(userEmail) is not null)
+    {
+      throw new ConflictException(ErrorCodes.Auth.EmailAddressTaken);
+    }
+
     AppUser user = new()
     {
       UserName = userEmail,

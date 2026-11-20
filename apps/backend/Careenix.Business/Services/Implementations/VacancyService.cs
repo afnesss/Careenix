@@ -13,7 +13,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 {
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
-    private const int resultLimit = 20;
+    private const int resultLimit = 30;
     private const double minSimilarity = 0.45;
 
     public async Task<MatchedVacancy[]> GetBestVacancies(string? userId)

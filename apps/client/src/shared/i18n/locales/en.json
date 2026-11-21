@@ -657,6 +657,14 @@
     "rename": {
       "success": "CV renamed",
       "error": "Couldn’t rename the CV. Please try again."
+    },
+    "duplicate": {
+      "success": "CV duplicated",
+      "error": "Couldn’t duplicate the CV. Please try again."
+    },
+    "setAsBase": {
+      "success": "CV set as base",
+      "error": "Couldn’t set the CV as base. Please try again."
     }
   }
 }

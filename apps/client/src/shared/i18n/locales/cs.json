@@ -667,6 +667,14 @@
     "rename": {
       "success": "CV přejmenováno",
       "error": "CV se nepodařilo přejmenovat. Zkuste to znovu."
+    },
+    "duplicate": {
+      "success": "CV zduplikováno",
+      "error": "CV se nepodařilo zduplikovat. Zkuste to znovu."
+    },
+    "setAsBase": {
+      "success": "CV nastaveno jako základní",
+      "error": "CV se nepodařilo nastavit jako základní. Zkuste to znovu."
     }
   }
 }

@@ -50,6 +50,17 @@ const deleteCv = async (id: string) => {
   await http.delete(`/cv/${id}`)
 }
 
+const duplicateCv = async (id: string) => {
+  const res = await http.post<SavedCv>(`/cv/${id}/duplicate`, null, {
+    params: { language: i18n.resolvedLanguage },
+  })
+  return res.data
+}
+
+const setCvAsBase = async (id: string) => {
+  await http.post(`/cv/${id}/set-as-base`)
+}
+
 export const useBaseCvs = () =>
   useQuery({
     queryKey: cvKeys.base,
@@ -124,6 +135,39 @@ export const useRenameCv = () => {
     },
     onError: () => {
       toast.error(i18n.t('cv.rename.error'))
+    },
+  })
+}
+
+export const useDuplicateCv = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: duplicateCv,
+    onSuccess: (cv) => {
+      toast.success(i18n.t('cv.duplicate.success'))
+      queryClient.setQueryData(cvKeys.detail(cv.id), cv)
+      queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
+      return queryClient.invalidateQueries({ queryKey: cvKeys.base })
+    },
+    onError: () => {
+      toast.error(i18n.t('cv.duplicate.error'))
+    },
+  })
+}
+
+export const useSetCvAsBase = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: setCvAsBase,
+    onSuccess: () => {
+      toast.success(i18n.t('cv.setAsBase.success'))
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+      return queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
+    },
+    onError: () => {
+      toast.error(i18n.t('cv.setAsBase.error'))
     },
   })
 }

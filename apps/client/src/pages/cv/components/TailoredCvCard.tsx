@@ -2,6 +2,7 @@ import { Copy, Download, Eye, FileCheck, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useDuplicateCv, useSetCvAsBase } from '@/features/cv/cv'
 import type { OptimizedCvSummary } from '@/features/cv/types'
 import { CompanyAvatar } from '@/features/vacancies/components'
 import { Button } from '@/shared/ui/button'
@@ -21,6 +22,8 @@ function TailoredCvCard({ cv, displayName, meta, onDelete }: TailoredCvCardProps
   const { t } = useTranslation()
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
+  const { mutate: duplicateCv } = useDuplicateCv()
+  const { mutate: setCvAsBase } = useSetCvAsBase()
 
   const vacancy = [cv.vacancyTitle, cv.company].filter(Boolean).join(' · ')
 
@@ -51,8 +54,16 @@ function TailoredCvCard({ cv, displayName, meta, onDelete }: TailoredCvCardProps
               label={t('cv.card.renameShort')}
               onSelect={() => setIsRenaming(true)}
             />
-            <MenuItem icon={FileCheck} label={t('cv.card.setAsBase')} />
-            <MenuItem icon={Copy} label={t('cv.card.duplicateShort')} />
+            <MenuItem
+              icon={FileCheck}
+              label={t('cv.card.setAsBase')}
+              onSelect={() => setCvAsBase(cv.id)}
+            />
+            <MenuItem
+              icon={Copy}
+              label={t('cv.card.duplicateShort')}
+              onSelect={() => duplicateCv(cv.id)}
+            />
             <MenuSeparator />
             <MenuItem icon={Trash2} label={t('cv.card.deleteShort')} onSelect={onDelete} danger />
           </CvCardMenu>

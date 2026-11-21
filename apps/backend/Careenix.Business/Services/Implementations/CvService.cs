@@ -102,7 +102,8 @@ public sealed class CvService(CareenixDbContext db) : ICvService
         var copy = new Cv
         {
             UserId = userId,
-            Kind = CvKind.Base,
+            Kind = existing.Kind,
+            BaseCvId = existing.BaseCvId,
             Name = $"{existing.Name} ({(language == "cs" ? "kopie" : "copy")})",
             Personal = existing.Personal,
             Content = existing.Content,
@@ -117,6 +118,11 @@ public sealed class CvService(CareenixDbContext db) : ICvService
     public async Task SetAsBaseAsync(string userId, Guid id)
     {
         var existing = await GetOwnedAsync(userId, id);
+        if (existing.Kind == CvKind.Base) throw new ConflictException(ErrorCodes.Cv.AlreadyBase);
+        existing.Kind = CvKind.Base;
+        existing.BaseCvId = null;
+
+        await db.SaveChangesAsync();
     }
 
     private async Task<Cv> GetOwnedAsync(string userId, Guid id) =>

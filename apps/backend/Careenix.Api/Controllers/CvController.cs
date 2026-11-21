@@ -59,6 +59,23 @@ public class CvController(
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/duplicate")]
+    public async Task<ActionResult<CvResponse>> Duplicate(Guid id, [FromQuery] string language)
+    {
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var result = await cvService.DuplicateAsync(userId!, id, language);
+
+        return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
+    }
+
+    [HttpPost("{id:guid}/set-as-base")]
+    public async Task<ActionResult> SetAsBase(Guid id)
+    {
+        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        await cvService.SetAsBaseAsync(userId!, id);
+        return NoContent();
+    }
+
     [HttpGet("base")]
     public async Task<ActionResult<BaseCvSummary[]>> GetBaseList()
     {

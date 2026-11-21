@@ -2,6 +2,7 @@ import { Copy, Download, Eye, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useDuplicateCv } from '@/features/cv/cv'
 import type { CvPreviewData } from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -33,6 +34,7 @@ function CvCard({
   const { t } = useTranslation()
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
+  const { mutate: duplicateCv, isPending: isDuplicating } = useDuplicateCv()
 
   const cv = { name, ...preview }
 
@@ -87,6 +89,8 @@ function CvCard({
                 icon={Copy}
                 aria-label={t('cv.card.duplicate', { name: displayName })}
                 className=" hidden sm:inline-flex"
+                loading={isDuplicating}
+                onClick={() => duplicateCv(id)}
               />
             </Tooltip>
             <Tooltip content={t('cv.card.deleteShort')}>
@@ -106,7 +110,11 @@ function CvCard({
                 label={t('cv.card.renameShort')}
                 onSelect={() => setIsRenaming(true)}
               />
-              <MenuItem icon={Copy} label={t('cv.card.duplicateShort')} />
+              <MenuItem
+                icon={Copy}
+                label={t('cv.card.duplicateShort')}
+                onSelect={() => duplicateCv(id)}
+              />
               <MenuItem icon={Download} label={t('cv.card.downloadShort')} />
               <MenuSeparator />
               <MenuItem icon={Trash2} label={t('cv.card.deleteShort')} onSelect={onDelete} danger />

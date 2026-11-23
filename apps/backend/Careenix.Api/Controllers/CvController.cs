@@ -17,6 +17,7 @@ public class CvController(
     ICvParser cvParser) : ApiControllerBase
 {
     private const long MaxFileSize = 5 * 1024 * 1024;
+    private const string DefaultTemplateId = "classic";
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CvResponse>> Get(Guid id)
@@ -115,7 +116,7 @@ public class CvController(
             Name = cvName,
             Personal = parsed.Personal,
             Content = parsed.Content,
-            TemplateId = request.TemplateId
+            TemplateId = DefaultTemplateId
         });
 
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);

@@ -9,10 +9,6 @@ public sealed class CreateCvRequest
 
     [MaxLength(100)]
     public string? Name { get; set; }
-
-    [Required]
-    [MaxLength(50)]
-    public string? TemplateId { get; set; }
 }
 
 public sealed class RenameCvRequest

@@ -8,12 +8,12 @@ import {
   Upload,
   type LucideIcon,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { useSession } from '@/features/auth/session'
-import { useBaseCvs, useCreateCv, useOptimizedCvs } from '@/features/cv/cv'
+import { useBaseCvs, useCreateCv, useImportCv, useOptimizedCvs } from '@/features/cv/cv'
 import { formatCvDate } from '@/features/cv/lib/format'
 import type { BaseCvSummary, CvReference, OptimizedCvSummary } from '@/features/cv/types'
 import { formatPostedAt } from '@/features/vacancies/lib/format'
@@ -84,10 +84,12 @@ const CvListPage = () => {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { data: user } = useSession()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const baseCvs = useBaseCvs()
   const optimizedCvs = useOptimizedCvs()
   const createCv = useCreateCv()
+  const importCv = useImportCv()
 
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
@@ -110,6 +112,13 @@ const CvListPage = () => {
   const openDelete = (target: DeleteTarget) => {
     setDeleteTarget(target)
     setIsDeleteOpen(true)
+  }
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    if (!file) return
+    await importCv.mutateAsync(file, { onSuccess: (cv) => navigate(`/cv/${cv.id}`) })
   }
 
   const edited = (iso: string) => t('cv.card.edited', { when: formatPostedAt(iso, t) ?? '—' })
@@ -151,7 +160,7 @@ const CvListPage = () => {
       >
         {t('cv.list.createManually')}
       </Button>
-      <Button size="lg" icon={Upload}>
+      <Button size="lg" icon={Upload} onClick={() => fileInputRef.current?.click()}>
         {t('cv.list.upload')}
       </Button>
     </div>
@@ -174,6 +183,7 @@ const CvListPage = () => {
       <Button
         size="lg"
         icon={Upload}
+        onClick={() => fileInputRef.current?.click()}
         aria-label={t('cv.list.upload')}
       >
         {t('cv.list.upload')}
@@ -340,6 +350,12 @@ const CvListPage = () => {
       </main>
 
       <Footer />
+      <input
+        ref={fileInputRef}
+        type='file'
+        accept="application/pdf"
+        hidden
+        onChange={handleFileChange} />
 
       <DeleteCvDialog target={deleteTarget} open={isDeleteOpen} onOpenChange={setIsDeleteOpen} />
       {previewBase && (

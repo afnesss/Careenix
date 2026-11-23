@@ -675,6 +675,18 @@
     "setAsBase": {
       "success": "CV nastaveno jako základní",
       "error": "CV se nepodařilo nastavit jako základní. Zkuste to znovu."
+    },
+    "import": {
+      "success": "CV importováno",
+      "error": "CV se nepodařilo importovat. Zkuste to znovu.",
+      "errors": {
+        "CV_FILE_TOO_LARGE": "Soubor je příliš velký. Maximální velikost je 5 MB.",
+        "CV_INVALID_FILE_TYPE": "Podporovány jsou pouze soubory PDF.",
+        "CV_TOO_MANY_PAGES": "CV je příliš dlouhé. Maximum je 5 stran.",
+        "CV_SCANNED_PDF": "Toto PDF vypadá jako sken. Nahrajte PDF s označitelným textem.",
+        "CV_NOT_ENOUGH_TEXT": "V tomto souboru jsme nenašli dostatek textu.",
+        "CV_PARSE_FAILED": "Toto CV se nepodařilo přečíst. Zkuste jiný soubor."
+      }
     }
   }
 }

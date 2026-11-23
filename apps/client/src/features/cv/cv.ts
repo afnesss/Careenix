@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios'
 import { toast } from 'sonner'
 
 import { http } from '@/shared/api/client'
+import { getApiProblem } from '@/shared/api/errors'
 import { i18n } from '@/shared/i18n'
 import type { BaseCvSummary, Cv, OptimizedCvSummary, SavedCv } from './types'
 
@@ -57,6 +58,13 @@ const duplicateCv = async (id: string) => {
   return res.data
 }
 
+const importCv = async (file: File) => {
+  const form = new FormData()
+  form.append("File", file)
+  const res = await http.post<SavedCv>(`/cv/import`, form)
+  return res.data
+}
+
 const setCvAsBase = async (id: string) => {
   await http.post(`/cv/${id}/set-as-base`)
 }
@@ -80,6 +88,24 @@ export const useCv = (id: string, enabled = true) =>
     staleTime: Infinity,
     enabled,
   })
+
+export const useImportCv = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: importCv,
+    onSuccess: (cv) => {
+      toast.success(i18n.t('cv.import.success'))
+      queryClient.setQueryData(cvKeys.detail(cv.id), cv)
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+    },
+    onError: (error) => {
+      const code = getApiProblem(error)?.code
+      toast.error(
+        i18n.t(`cv.import.errors.${code}`, { defaultValue: i18n.t('cv.import.error') }),
+      )
+    },
+  })
+}
 
 export const useCreateCv = () => {
   const queryClient = useQueryClient()

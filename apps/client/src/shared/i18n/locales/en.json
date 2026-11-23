@@ -665,6 +665,18 @@
     "setAsBase": {
       "success": "CV set as base",
       "error": "Couldn’t set the CV as base. Please try again."
+    },
+    "import": {
+      "success": "CV imported",
+      "error": "Couldn’t import the CV. Please try again.",
+      "errors": {
+        "CV_FILE_TOO_LARGE": "The file is too large. Maximum size is 5 MB.",
+        "CV_INVALID_FILE_TYPE": "Only PDF files are supported.",
+        "CV_TOO_MANY_PAGES": "The CV is too long. Maximum is 5 pages.",
+        "CV_SCANNED_PDF": "This PDF looks scanned. Upload a PDF with selectable text.",
+        "CV_NOT_ENOUGH_TEXT": "We couldn’t find enough text in this file.",
+        "CV_PARSE_FAILED": "We couldn’t read this CV. Please try another file."
+      }
     }
   }
 }

@@ -55,13 +55,13 @@ public class CvSectionTitle
 
 public class CvTextItem
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Text { get; set; } = default!;
 }
 
 public class CvExperience
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Title { get; set; } = default!;
     public string Company { get; set; } = default!;
     public string? City { get; set; }
@@ -86,7 +86,7 @@ public class CvExperience
 
 public class CvEducation
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Institution { get; set; } = default!;
     public string? City { get; set; }
 
@@ -111,14 +111,13 @@ public class CvEducation
 
 public class CvSkill
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = default!;
-    public string? Category { get; set; }
 }
 
 public class CvLanguage
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Code { get; set; } = default!;
 
     [AllowedValues("a1", "a2", "b1", "b2", "c1", "c2", "native", null)]
@@ -127,7 +126,7 @@ public class CvLanguage
 
 public class CvProject
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = default!;
     public string? Url { get; set; }
     public string? Description { get; set; }
@@ -138,7 +137,7 @@ public class CvProject
 
 public class CvTitledItem
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = default!;
     public string? Issuer { get; set; }
 
@@ -151,7 +150,7 @@ public class CvTitledItem
 
 public class CvCustomSection
 {
-    public string Id { get; set; } = default!;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Title { get; set; } = default!;
     public List<CvTextItem> Items { get; set; } = [];
 }

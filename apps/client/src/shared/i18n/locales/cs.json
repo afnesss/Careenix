@@ -647,15 +647,12 @@
       "addHighlight": "Přidat úspěch",
       "removeItem": "Odebrat",
       "removeHighlight": "Odebrat úspěch",
-      "export": "Exportovat"
+      "export": "Exportovat",
+      "sectionTitle": "Název sekce",
+      "saveSectionTitle": "Uložit název sekce",
+      "renameSection": "Přejmenovat sekci {{section}}"
     },
     "preview": {
-      "summary": "Shrnutí",
-      "experience": "Praxe",
-      "education": "Vzdělání",
-      "projects": "Projekty",
-      "skills": "Dovednosti",
-      "languages": "Jazyky",
       "present": "Současnost"
     },
     "validation": {

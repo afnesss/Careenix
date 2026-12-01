@@ -223,7 +223,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                   type="button"
                   aria-label={t('cv.editor.fullPreview')}
                   onClick={() => setIsPreviewOpen(true)}
-                  className="focus-visible:outline-gold-ink relative block w-full cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
+                  className="focus-visible:outline-gold-ink relative block text-left w-full cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
                   <CvPreview cv={values} />
                 </button>

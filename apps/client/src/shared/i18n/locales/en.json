@@ -637,15 +637,12 @@
       "addHighlight": "Add achievement",
       "removeItem": "Remove",
       "removeHighlight": "Remove achievement",
-      "export": "Export"
+      "export": "Export",
+      "sectionTitle": "Section title",
+      "saveSectionTitle": "Save section title",
+      "renameSection": "Rename section {{section}}"
     },
     "preview": {
-      "summary": "Summary",
-      "experience": "Experience",
-      "education": "Education",
-      "projects": "Projects",
-      "skills": "Skills",
-      "languages": "Languages",
       "present": "Present"
     },
     "validation": {

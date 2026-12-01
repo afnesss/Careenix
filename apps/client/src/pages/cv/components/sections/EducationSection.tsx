@@ -41,7 +41,7 @@ function EducationSection() {
 
   return (
     <EditorSection
-      title={t('cv.editor.sections.education')}
+      section="education"
       icon={GraduationCap}
       count={fields.length}
     >

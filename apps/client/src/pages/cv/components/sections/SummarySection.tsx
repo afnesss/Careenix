@@ -15,7 +15,7 @@ function SummarySection() {
   } = useFormContext<Cv>()
 
   return (
-    <EditorSection title={t('cv.editor.sections.summary')} icon={AlignLeft}>
+    <EditorSection section="summary" icon={AlignLeft}>
       <TextAreaField
         label={t('cv.editor.fields.summary')}
         {...register('content.summary', nullable)}

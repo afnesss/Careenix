@@ -25,6 +25,10 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
     return [start, to].filter(Boolean).join(' – ')
   }
 
+  const sectionTitle = (section: string) =>
+    content.sectionTitles.find((item) => item.section === section)?.title ||
+    t(`cv.editor.sections.${section}`)
+
   const contacts = [
     personal.email,
     personal.phone,
@@ -51,13 +55,13 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
         </header>
 
         {content.summary && (
-          <PreviewSection title={t('cv.preview.summary')}>
+          <PreviewSection title={sectionTitle('summary')}>
             <p className="whitespace-pre-line">{content.summary}</p>
           </PreviewSection>
         )}
 
         {content.experience.length > 0 && (
-          <PreviewSection title={t('cv.preview.experience')}>
+          <PreviewSection title={sectionTitle('experience')}>
             {content.experience.map((item) => (
               <div key={item.id}>
                 <p className="font-semibold">
@@ -84,7 +88,7 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
         )}
 
         {content.education.length > 0 && (
-          <PreviewSection title={t('cv.preview.education')}>
+          <PreviewSection title={sectionTitle('education')}>
             {content.education.map((item) => (
               <div key={item.id}>
                 <p className="font-semibold">{item.institution}</p>
@@ -102,7 +106,7 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
         )}
 
         {content.projects.length > 0 && (
-          <PreviewSection title={t('cv.preview.projects')}>
+          <PreviewSection title={sectionTitle('projects')}>
             {content.projects.map((item) => (
               <div key={item.id}>
                 <p className="font-semibold">{item.name}</p>
@@ -123,13 +127,13 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
         )}
 
         {content.skills.length > 0 && (
-          <PreviewSection title={t('cv.preview.skills')}>
+          <PreviewSection title={sectionTitle('skills')}>
             <p>{content.skills.map((skill) => skill.name).join(', ')}</p>
           </PreviewSection>
         )}
 
         {content.languages.length > 0 && (
-          <PreviewSection title={t('cv.preview.languages')}>
+          <PreviewSection title={sectionTitle('languages')}>
             <p>
               {content.languages
                 .map((language) =>

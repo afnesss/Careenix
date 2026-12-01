@@ -45,7 +45,7 @@ function ExperienceSection() {
 
   return (
     <EditorSection
-      title={t('cv.editor.sections.experience')}
+      section="experience"
       icon={Briefcase}
       count={fields.length}
     >

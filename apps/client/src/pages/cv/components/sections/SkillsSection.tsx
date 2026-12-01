@@ -9,7 +9,7 @@ import { newId } from '../fields'
 
 function toSkills(names: string[], current: CvSkill[]): CvSkill[] {
   return names.map(
-    (name) => current.find((skill) => skill.name === name) ?? { id: newId(), name, category: null },
+    (name) => current.find((skill) => skill.name === name) ?? { id: newId(), name },
   )
 }
 
@@ -19,7 +19,7 @@ function SkillsSection() {
   const skills = useWatch({ control, name: 'content.skills' })
 
   return (
-    <EditorSection title={t('cv.editor.sections.skills')} icon={Sparkles} count={skills.length}>
+    <EditorSection section="skills" icon={Sparkles} count={skills.length}>
       <Controller
         control={control}
         name="content.skills"

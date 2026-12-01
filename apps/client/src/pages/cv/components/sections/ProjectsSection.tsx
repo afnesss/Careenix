@@ -37,7 +37,7 @@ function ProjectsSection() {
   })
 
   return (
-    <EditorSection title={t('cv.editor.sections.projects')} icon={FolderGit2} count={fields.length}>
+    <EditorSection section="projects" icon={FolderGit2} count={fields.length}>
       {fields.map((field, index) => {
         const itemErrors = errors.content?.projects?.[index]
 

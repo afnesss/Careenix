@@ -41,7 +41,7 @@ function LanguagesSection() {
 
   return (
     <EditorSection
-      title={t('cv.editor.sections.languages')}
+      section="languages"
       icon={Languages}
       count={rows.filter((row) => row.code).length}
     >

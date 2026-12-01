@@ -65,7 +65,6 @@ export const cvEducationSchema = z.object({
 export const cvSkillSchema = z.object({
   id: requiredText,
   name: requiredText,
-  category: optionalText,
 })
 
 export const cvLanguageSchema = z.object({

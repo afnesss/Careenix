@@ -173,4 +173,20 @@ public static class CvSections
     public const string Awards = "awards";
     public const string Publications = "publications";
     public const string Interests = "interests";
+    public const string CustomPrefix = "custom:";
+
+    public static readonly string[] All =
+    [
+        Summary,
+        Experience,
+        Volunteer,
+        Education,
+        Skills,
+        Languages,
+        Projects,
+        Certificates,
+        Awards,
+        Publications,
+        Interests,
+    ];
 }

@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using Careenix.Data.ValueObjects;
-using Microsoft.AspNetCore.StaticAssets;
 
 namespace Careenix.Business.Services.Implementations;
 
@@ -14,10 +13,10 @@ public static class CvParseSchema
     public static readonly JsonNode Schema = Build(typeof(CvParseResult));
 
     public static readonly JsonNode MainPart = BuildPart([
-        "personal", "language", "headline", "summary", "sectionOrder", "sectionTitles",
+        "personal", "language", "headline", "summary", "sectionTitles",
         "education", "skills", "languages", "certificates", "awards", "publications", "interests"]);
     public static readonly JsonNode ExperiencePart = BuildPart(["experience"]);
-    public static readonly JsonNode OtherPart = BuildPart(["volunteer", "projects", "customSections"]);
+    public static readonly JsonNode OtherPart = BuildPart(["volunteer", "projects", "customSections", "sectionOrder"]);
 
     private static JsonNode Build(Type type)
     {

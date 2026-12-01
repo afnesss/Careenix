@@ -27,6 +27,7 @@ public sealed class CvParser(
         Skills: one skill per entry, without proficiency levels or qualifiers (e.g. "JavaScript (базово)" → "JavaScript", "advanced Excel" → "Excel"). Technical skills (technologies, tools, frameworks, programming languages) follow the same naming rules as technologies above; other skills keep the CV wording.
         Language level: map the proficiency stated in the CV to a CEFR level (a1–c2) or "native", whatever language or wording the CV uses (e.g. "рідна" or "mother tongue" → native, "upper-intermediate" → b2). Use null if no level is stated.
         Section titles: the heading of each section as written in the CV, but in sentence case, not ALL CAPS (e.g. "PRACOVNÍ ZKUŠENOSTI" → "Pracovní zkušenosti").
+        Section order: the keys of all sections in the order they appear in the CV, using only these keys: {string.Join(", ", CvSections.All)}. For a custom section use "{CvSections.CustomPrefix}" followed by its zero-based index in customSections (e.g. "{CvSections.CustomPrefix}0"). Never use the section headings.
 
         Extract only the sections present in the schema
         """;
@@ -49,12 +50,26 @@ public sealed class CvParser(
         result.Content.Volunteer = othePart.Result.Content.Volunteer;
         result.Content.Projects = othePart.Result.Content.Projects;
         result.Content.CustomSections = othePart.Result.Content.CustomSections;
+        result.Content.SectionOrder = othePart.Result.Content.SectionOrder
+            .Select(key => ToSectionKey(key, result.Content.CustomSections))
+            .ToArray();
         stopwatch.Stop();
 
         logger.LogInformation("CV parsing finished in {ElapsedMs} ms. TextLength: {TextLength}",
             stopwatch.ElapsedMilliseconds, text.Length);
 
         return result;
+    }
+
+    private static string ToSectionKey(string key, List<CvCustomSection> customSections)
+    {
+        if (!key.StartsWith(CvSections.CustomPrefix)
+            || !int.TryParse(key[CvSections.CustomPrefix.Length..], out var index)
+            || index < 0 || index >= customSections.Count)
+        {
+            return key;
+        }
+        return CvSections.CustomPrefix + customSections[index].Id;
     }
 
     private async Task<CvParseResult> ParsePartAsync(string text, string partName, JsonNode schema, CancellationToken ct)

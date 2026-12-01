@@ -4,19 +4,12 @@ import { useRef, useState, type AnimationEvent, type KeyboardEvent, type ReactNo
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import type { Cv } from '@/features/cv/types'
+import type { Cv, CvSectionKey } from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { IconChip } from './IconChip'
 
-type EditorSectionKey =
-  | 'personal'
-  | 'summary'
-  | 'experience'
-  | 'education'
-  | 'skills'
-  | 'languages'
-  | 'projects'
+type EditorSectionKey = CvSectionKey | 'personal'
 
 function useSectionTitle(section: EditorSectionKey) {
   const { t } = useTranslation()
@@ -32,7 +25,7 @@ function useSectionTitle(section: EditorSectionKey) {
     const others = getValues('content.sectionTitles').filter((item) => item.section !== section)
     setValue(
       'content.sectionTitles',
-      trimmed && trimmed !== fallback ? [...others, { section, title: trimmed }] : others,
+      trimmed ? [...others, { section, title: trimmed }] : others,
       { shouldDirty: true },
     )
   }

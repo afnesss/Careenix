@@ -611,7 +611,12 @@
         "education": "Vzdělání",
         "skills": "Dovednosti",
         "languages": "Jazyky",
-        "projects": "Projekty"
+        "projects": "Projekty",
+        "volunteer": "Dobrovolnictví",
+        "certificates": "Certifikáty",
+        "awards": "Ocenění",
+        "publications": "Publikace",
+        "interests": "Zájmy"
       },
       "fields": {
         "fullName": "Celé jméno",
@@ -636,7 +641,14 @@
         "field": "Obor",
         "skill": "Dovednost",
         "projectName": "Název projektu",
-        "url": "Odkaz"
+        "url": "Odkaz",
+        "role": "Role",
+        "organization": "Organizace",
+        "name": "Název",
+        "issuer": "Vydavatel",
+        "date": "Datum",
+        "interest": "Zájem {{number}}",
+        "item": "Položka {{number}}"
       },
       "datePlaceholder": "RRRR-MM",
       "present": "Současnost",
@@ -644,6 +656,13 @@
       "addExperience": "Přidat praxi",
       "addEducation": "Přidat vzdělání",
       "addProject": "Přidat projekt",
+      "addVolunteer": "Přidat dobrovolnictví",
+      "addCertificate": "Přidat certifikát",
+      "addAward": "Přidat ocenění",
+      "addPublication": "Přidat publikaci",
+      "addInterest": "Přidat zájem",
+      "addItem": "Přidat položku",
+      "removeSection": "Odebrat sekci",
       "addHighlight": "Přidat úspěch",
       "removeItem": "Odebrat",
       "removeHighlight": "Odebrat úspěch",

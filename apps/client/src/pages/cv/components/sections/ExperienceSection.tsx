@@ -1,4 +1,4 @@
-import { Briefcase, Building2, MapPin, Plus } from 'lucide-react'
+import { Briefcase, Building2, HandHeart, MapPin, Plus } from 'lucide-react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,23 @@ import { newId, nullable, TextAreaField, useErrorText } from '../fields'
 import { DateRangeFields } from './DateRangeFields'
 import { HighlightsField } from './HighlightsField'
 import { ItemCard } from './ItemCard'
+
+type ExperienceSectionKey = 'experience' | 'volunteer'
+
+const config = {
+  experience: {
+    icon: Briefcase,
+    titleLabel: 'cv.editor.fields.jobTitle',
+    companyLabel: 'cv.editor.fields.company',
+    addLabel: 'cv.editor.addExperience',
+  },
+  volunteer: {
+    icon: HandHeart,
+    titleLabel: 'cv.editor.fields.role',
+    companyLabel: 'cv.editor.fields.organization',
+    addLabel: 'cv.editor.addVolunteer',
+  },
+}
 
 function emptyExperience(): CvExperience {
   return {
@@ -29,7 +46,7 @@ function emptyExperience(): CvExperience {
   }
 }
 
-function ExperienceSection() {
+function ExperienceSection({ section }: { section: ExperienceSectionKey }) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const {
@@ -39,18 +56,15 @@ function ExperienceSection() {
   } = useFormContext<Cv>()
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'content.experience',
+    name: `content.${section}`,
     keyName: 'key',
   })
+  const { icon, titleLabel, companyLabel, addLabel } = config[section]
 
   return (
-    <EditorSection
-      section="experience"
-      icon={Briefcase}
-      count={fields.length}
-    >
+    <EditorSection section={section} icon={icon} count={fields.length}>
       {fields.map((field, index) => {
-        const itemErrors = errors.content?.experience?.[index]
+        const itemErrors = errors.content?.[section]?.[index]
 
         return (
           <ItemCard
@@ -61,38 +75,38 @@ function ExperienceSection() {
           >
             <FormField
               size="default"
-              label={t('cv.editor.fields.jobTitle')}
-              icon={Briefcase}
-              {...register(`content.experience.${index}.title`)}
+              label={t(titleLabel)}
+              icon={icon}
+              {...register(`content.${section}.${index}.title`)}
               error={errorText(itemErrors?.title)}
             />
             <div className="grid gap-4 sm:grid-cols-2">
 
               <FormField
                 size="default"
-                label={t('cv.editor.fields.company')}
+                label={t(companyLabel)}
                 icon={Building2}
-                {...register(`content.experience.${index}.company`)}
+                {...register(`content.${section}.${index}.company`)}
                 error={errorText(itemErrors?.company)}
               />
               <FormField
                 size="default"
                 label={t('cv.editor.fields.city')}
                 icon={MapPin}
-                {...register(`content.experience.${index}.city`, nullable)}
+                {...register(`content.${section}.${index}.city`, nullable)}
                 error={errorText(itemErrors?.city)}
               />
             </div>
 
-            <DateRangeFields path={`content.experience.${index}`} />
+            <DateRangeFields path={`content.${section}.${index}`} />
 
             <TextAreaField
               label={t('cv.editor.fields.description')}
-              {...register(`content.experience.${index}.description`, nullable)}
+              {...register(`content.${section}.${index}.description`, nullable)}
               error={errorText(itemErrors?.description)}
             />
 
-            <HighlightsField path={`content.experience.${index}`} />
+            <HighlightsField path={`content.${section}.${index}`} />
           </ItemCard>
         )
       })}
@@ -105,7 +119,7 @@ function ExperienceSection() {
         className="self-start"
         onClick={() => append(emptyExperience())}
       >
-        {t('cv.editor.addExperience')}
+        {t(addLabel)}
       </Button>
     </EditorSection>
   )

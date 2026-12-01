@@ -601,7 +601,12 @@
         "education": "Education",
         "skills": "Skills",
         "languages": "Languages",
-        "projects": "Projects"
+        "projects": "Projects",
+        "volunteer": "Volunteering",
+        "certificates": "Certificates",
+        "awards": "Awards",
+        "publications": "Publications",
+        "interests": "Interests"
       },
       "fields": {
         "fullName": "Full name",
@@ -626,7 +631,14 @@
         "field": "Field of study",
         "skill": "Skill",
         "projectName": "Project name",
-        "url": "Link"
+        "url": "Link",
+        "role": "Role",
+        "organization": "Organization",
+        "name": "Name",
+        "issuer": "Issuer",
+        "date": "Date",
+        "interest": "Interest {{number}}",
+        "item": "Item {{number}}"
       },
       "datePlaceholder": "YYYY-MM",
       "present": "Present",
@@ -634,6 +646,13 @@
       "addExperience": "Add experience",
       "addEducation": "Add education",
       "addProject": "Add project",
+      "addVolunteer": "Add volunteering",
+      "addCertificate": "Add certificate",
+      "addAward": "Add award",
+      "addPublication": "Add publication",
+      "addInterest": "Add interest",
+      "addItem": "Add item",
+      "removeSection": "Remove section",
       "addHighlight": "Add achievement",
       "removeItem": "Remove",
       "removeHighlight": "Remove achievement",

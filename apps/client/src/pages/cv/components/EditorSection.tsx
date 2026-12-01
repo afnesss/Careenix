@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { Cv, CvSectionKey } from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { Tooltip } from '@/shared/ui/tooltip'
 import { IconChip } from './IconChip'
 
 type EditorSectionKey = CvSectionKey | 'personal'
@@ -33,22 +34,40 @@ function useSectionTitle(section: EditorSectionKey) {
   return { title, rename }
 }
 
-function EditorSection({
-  section,
-  icon,
-  count,
-  children,
-}: {
-  section: EditorSectionKey
+type EditorSectionCardProps = {
   icon: LucideIcon
   count?: number
   children: ReactNode
+}
+
+function EditorSection({
+  section,
+  ...props
+}: EditorSectionCardProps & { section: EditorSectionKey }) {
+  const { title, rename } = useSectionTitle(section)
+
+  return (
+    <EditorSectionCard
+      title={title}
+      onRename={section === 'personal' ? undefined : rename}
+      {...props}
+    />
+  )
+}
+
+function EditorSectionCard({
+  title,
+  onRename,
+  icon,
+  count,
+  children,
+}: EditorSectionCardProps & {
+  title: string
+  onRename?: (next: string) => void
 }) {
   const { t } = useTranslation()
-  const { title, rename } = useSectionTitle(section)
   const [draft, setDraft] = useState<string | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
-  const isRenamable = section !== 'personal'
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.animationName !== 'collapsible-down') return
@@ -56,7 +75,7 @@ function EditorSection({
   }
 
   function saveTitle() {
-    if (draft !== null) rename(draft)
+    if (draft !== null) onRename?.(draft)
     setDraft(null)
   }
 
@@ -97,29 +116,31 @@ function EditorSection({
               onKeyDown={handleTitleKeyDown}
               className="font-semibold"
             />
+            <Tooltip content={t('cv.editor.saveSectionTitle')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                icon={Check}
+                aria-label={t('cv.editor.saveSectionTitle')}
+                className="text-success hover:bg-success/10 hover:text-success shrink-0"
+                onClick={saveTitle}
+              />
+            </Tooltip>
+          </div>
+        )}
+        {onRename && draft === null && (
+          <Tooltip content={t('cv.editor.renameSection')}>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              icon={Check}
-              aria-label={t('cv.editor.saveSectionTitle')}
-              title={t('cv.editor.saveSectionTitle')}
-              className="text-success hover:bg-success/10 hover:text-success shrink-0"
-              onClick={saveTitle}
+              icon={Pencil}
+              aria-label={t('cv.editor.renameSection', { section: title })}
+              className="text-text-muted shrink-0"
+              onClick={() => setDraft(title)}
             />
-          </div>
-        )}
-        {isRenamable && draft === null && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            icon={Pencil}
-            aria-label={t('cv.editor.renameSection', { section: title })}
-            title={t('cv.editor.renameSection', { section: title })}
-            className="text-text-muted shrink-0"
-            onClick={() => setDraft(title)}
-          />
+          </Tooltip>
         )}
         <Collapsible.Trigger
           tabIndex={-1}
@@ -141,4 +162,4 @@ function EditorSection({
   )
 }
 
-export { EditorSection }
+export { EditorSection, EditorSectionCard }

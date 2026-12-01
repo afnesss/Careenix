@@ -1,30 +1,57 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, Download, Maximize2, Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState, type JSX } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
-import { cvSchema, type Cv, type CvSectionKey, type SavedCv } from '@/features/cv/types'
+import {
+  CUSTOM_SECTION_PREFIX,
+  cvSchema,
+  type Cv,
+  type CvSectionKey,
+  type SavedCv,
+} from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
 import { CvNameForm } from './CvNameForm'
 import { CvPreview } from './CvPreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
+import { CustomSection } from './sections/CustomSection'
 import { EducationSection } from './sections/EducationSection'
 import { ExperienceSection } from './sections/ExperienceSection'
+import { InterestsSection } from './sections/InterestsSection'
 import { LanguagesSection } from './sections/LanguagesSection'
 import { PersonalSection } from './sections/PersonalSection'
 import { ProjectsSection } from './sections/ProjectsSection'
 import { SkillsSection } from './sections/SkillsSection'
 import { SummarySection } from './sections/SummarySection'
+import { TitledItemsSection } from './sections/TitledItemsSection'
 import { TemplatePicker } from './TemplatePicker'
 
 type Tab = 'edit' | 'preview'
 
+const sections: Record<CvSectionKey, JSX.Element> = {
+  summary: <SummarySection />,
+  experience: <ExperienceSection section="experience" />,
+  volunteer: <ExperienceSection section="volunteer" />,
+  education: <EducationSection />,
+  skills: <SkillsSection />,
+  languages: <LanguagesSection />,
+  projects: <ProjectsSection />,
+  certificates: <TitledItemsSection section="certificates" />,
+  awards: <TitledItemsSection section="awards" />,
+  publications: <TitledItemsSection section="publications" />,
+  interests: <InterestsSection />,
+}
+
 const basicSections: CvSectionKey[] = ['summary', 'experience', 'education', 'skills']
+
+function isSectionKey(key: string): key is CvSectionKey {
+  return key in sections
+}
 
 function toFormValues({ name, personal, content, templateId }: SavedCv): Cv {
   return { name, personal, content, templateId }
@@ -55,6 +82,18 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
 
   const values = useWatch({ control }) as Cv
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0
+  const visibleSections = [
+    ...new Set([...values.content.sectionOrder, ...basicSections]),
+  ]
+
+  const renderSection = (key: string) => {
+    if (isSectionKey(key)) return <Fragment key={key}>{sections[key]}</Fragment>
+
+    const index = values.content.customSections.findIndex(
+      (section) => CUSTOM_SECTION_PREFIX + section.id === key, //vraci -1 kdyz nic nenasla
+    )
+    return index === -1 ? null : <CustomSection key={key} index={index} />
+  }
 
   const name = isDraft ? values.name : cv.name
   const displayName = name || (isDraft ? t('cv.editor.newCv') : t('cv.card.untitled'))
@@ -176,12 +215,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
             >
               <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-4">
                 <PersonalSection />
-                <SummarySection />
-                <ExperienceSection />
-                <EducationSection />
-                <SkillsSection />
-                <LanguagesSection />
-                <ProjectsSection />
+                {visibleSections.map(renderSection)}
               </div>
 
               <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-end gap-3 border-t py-3">

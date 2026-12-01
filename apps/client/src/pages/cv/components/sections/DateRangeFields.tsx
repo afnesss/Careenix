@@ -8,7 +8,10 @@ import { Label } from '@/shared/ui/label'
 import { Switch } from '@/shared/ui/switch'
 import { nullable, useErrorText } from '../fields'
 
-type DatePath = `content.experience.${number}` | `content.education.${number}`
+type DatePath =
+  | `content.experience.${number}`
+  | `content.volunteer.${number}`
+  | `content.education.${number}`
 
 function DateRangeFields({ path }: { path: DatePath }) {
   const { t } = useTranslation()

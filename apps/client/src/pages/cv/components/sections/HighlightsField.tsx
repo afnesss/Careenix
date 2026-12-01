@@ -6,9 +6,13 @@ import type { Cv } from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { Tooltip } from '@/shared/ui/tooltip'
 import { newId, useErrorText } from '../fields'
 
-type HighlightsPath = `content.experience.${number}` | `content.projects.${number}`
+type HighlightsPath =
+  | `content.experience.${number}`
+  | `content.volunteer.${number}`
+  | `content.projects.${number}`
 
 function HighlightsField({ path }: { path: HighlightsPath }) {
   const { t } = useTranslation()
@@ -35,14 +39,16 @@ function HighlightsField({ path }: { path: HighlightsPath }) {
                 aria-invalid={error ? true : undefined}
                 {...register(`${path}.highlights.${highlightIndex}.text`)}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                icon={X}
-                aria-label={t('cv.editor.removeHighlight')}
-                onClick={() => remove(highlightIndex)}
-              />
+              <Tooltip content={t('cv.editor.removeHighlight')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  icon={X}
+                  aria-label={t('cv.editor.removeHighlight')}
+                  onClick={() => remove(highlightIndex)}
+                />
+              </Tooltip>
             </div>
             {error && <p className="text-error text-xs">{errorText(error)}</p>}
           </div>

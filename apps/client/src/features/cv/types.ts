@@ -139,6 +139,8 @@ export type CvContent = z.infer<typeof cvContentSchema>
 export type Cv = z.infer<typeof cvSchema>
 export type SavedCv = Cv & { id: string }
 
+export const CUSTOM_SECTION_PREFIX = 'custom:'
+
 export type CvSectionKey =
   | 'summary'
   | 'experience'
@@ -146,6 +148,11 @@ export type CvSectionKey =
   | 'skills'
   | 'languages'
   | 'projects'
+  | 'volunteer'
+  | 'certificates'
+  | 'awards'
+  | 'publications'
+  | 'interests'
 
 export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>
 

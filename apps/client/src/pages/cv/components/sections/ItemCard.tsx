@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/shared/ui/button'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 function ItemCard({
   index,
@@ -23,16 +24,17 @@ function ItemCard({
         >
           {index + 1}
         </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          icon={Trash2}
-          aria-label={removeLabel}
-          title={removeLabel}
-          className="text-error hover:text-error -mr-2"
-          onClick={onRemove}
-        />
+        <Tooltip content={removeLabel}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            icon={Trash2}
+            aria-label={removeLabel}
+            className="text-error hover:text-error -mr-2"
+            onClick={onRemove}
+          />
+        </Tooltip>
       </div>
       {children}
     </div>

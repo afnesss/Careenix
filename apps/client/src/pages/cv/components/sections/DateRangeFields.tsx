@@ -1,12 +1,13 @@
 import { CalendarDays } from 'lucide-react'
+import { useId } from 'react'
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import type { Cv } from '@/features/cv/types'
 import { FormField } from '@/shared/ui/form-field'
 import { Label } from '@/shared/ui/label'
+import { MonthYearPicker } from '@/shared/ui/month-picker'
 import { Switch } from '@/shared/ui/switch'
-import { nullable, useErrorText } from '../fields'
 
 type DatePath =
   | `content.experience.${number}`
@@ -14,26 +15,39 @@ type DatePath =
   | `content.projects.${number}`
   | `content.education.${number}`
 
+function DateField({ name, label }: { name: `${DatePath}.startDate` | `${DatePath}.endDate`; label: string }) {
+  const { t } = useTranslation()
+  const { control } = useFormContext<Cv>()
+  const id = useId()
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} className="block">{label}</Label>
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <MonthYearPicker
+            id={id}
+            value={field.value}
+            onChange={field.onChange}
+            placeholder={t('cv.editor.datePlaceholder')}
+          />
+        )}
+      />
+    </div>
+  )
+}
+
 function DateRangeFields({ path }: { path: DatePath }) {
   const { t } = useTranslation()
-  const errorText = useErrorText()
-  const { register, control, getFieldState, formState, setValue } = useFormContext<Cv>()
+  const { control, setValue } = useFormContext<Cv>()
   const isCurrent = useWatch({ control, name: `${path}.isCurrent` })
-
-  const startError = getFieldState(`${path}.startDate`, formState).error
-  const endError = getFieldState(`${path}.endDate`, formState).error
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          size="default"
-          label={t('cv.editor.fields.startDate')}
-          icon={CalendarDays}
-          placeholder={t('cv.editor.datePlaceholder')}
-          {...register(`${path}.startDate`, nullable)}
-          error={errorText(startError)}
-        />
+        <DateField name={`${path}.startDate`} label={t('cv.editor.fields.startDate')} />
         {isCurrent ? (
           <FormField
             size="default"
@@ -44,14 +58,7 @@ function DateRangeFields({ path }: { path: DatePath }) {
             readOnly
           />
         ) : (
-          <FormField
-            size="default"
-            label={t('cv.editor.fields.endDate')}
-            icon={CalendarDays}
-            placeholder={t('cv.editor.datePlaceholder')}
-            {...register(`${path}.endDate`, nullable)}
-            error={errorText(endError)}
-          />
+          <DateField name={`${path}.endDate`} label={t('cv.editor.fields.endDate')} />
         )}
       </div>
 

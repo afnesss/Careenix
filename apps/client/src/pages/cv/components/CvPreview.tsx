@@ -110,7 +110,13 @@ function CvPreview({ cv, fitPage = false }: { cv: Cv; fitPage?: boolean }) {
             {content.projects.map((item) => (
               <div key={item.id}>
                 <p className="font-semibold">{item.name}</p>
-                {item.url && <p className="text-neutral-500">{item.url}</p>}
+                {(item.url || item.startDate) && (
+                  <p className="text-neutral-500">
+                    {[range(item.startDate, item.endDate, item.isCurrent), item.url]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
                 {item.description && (
                   <p className="mt-[0.2em] whitespace-pre-line">{item.description}</p>
                 )}

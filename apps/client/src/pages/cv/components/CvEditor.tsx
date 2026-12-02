@@ -86,8 +86,15 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
 
   const values = useWatch({ control }) as Cv
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0
+  const filledSections = Object.keys(sections)
+    .filter(isSectionKey)
+    .filter((key) => {
+      const value = values.content[key]
+      return Array.isArray(value) ? value.length > 0 : Boolean(value)
+    })
+
   const visibleSections = [
-    ...new Set([...values.content.sectionOrder, ...BASIC_SECTIONS]),
+    ...new Set([...values.content.sectionOrder, ...BASIC_SECTIONS, ...filledSections]),
   ]
   const missingSections = Object.keys(sections)
     .filter(isSectionKey)

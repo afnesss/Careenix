@@ -121,7 +121,7 @@ function EditorSectionCard({
     <Collapsible.Root
       ref={sectionRef}
       defaultOpen
-      className="group border-border-ui bg-surface shrink-0 overflow-hidden rounded-2xl border shadow-sm"
+      className="group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none"
     >
       <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">
         {draft === null ? (

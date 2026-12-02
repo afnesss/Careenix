@@ -11,6 +11,7 @@ import { nullable, useErrorText } from '../fields'
 type DatePath =
   | `content.experience.${number}`
   | `content.volunteer.${number}`
+  | `content.projects.${number}`
   | `content.education.${number}`
 
 function DateRangeFields({ path }: { path: DatePath }) {
@@ -66,11 +67,7 @@ function DateRangeFields({ path }: { path: DatePath }) {
                 if (checked) setValue(`${path}.endDate`, null, { shouldDirty: true })
               }}
             />
-            {t(
-              path.startsWith('content.education')
-                ? 'cv.editor.fields.isStudying'
-                : 'cv.editor.fields.isCurrent',
-            )}
+            {t('cv.editor.fields.isCurrent')}
           </Label>
         )}
       />

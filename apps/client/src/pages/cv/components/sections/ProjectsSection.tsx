@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { EditorSection } from '../EditorSection'
 import { newId, nullable, TextAreaField, useErrorText } from '../fields'
+import { DateRangeFields } from './DateRangeFields'
 import { HighlightsField } from './HighlightsField'
 import { ItemCard } from './ItemCard'
 
@@ -15,6 +16,9 @@ function emptyProject(): CvProject {
     id: newId(),
     name: '',
     url: null,
+    startDate: null,
+    endDate: null,
+    isCurrent: false,
     description: null,
     highlights: [],
     technologies: [],
@@ -66,6 +70,7 @@ function ProjectsSection() {
                 error={errorText(itemErrors?.url)}
               />
             </div>
+            <DateRangeFields path={`content.projects.${index}`} />
             <TextAreaField
               label={t('cv.editor.fields.description')}
               {...register(`content.projects.${index}.description`, nullable)}

@@ -154,6 +154,10 @@ export type CvSectionKey =
   | 'publications'
   | 'interests'
 
+export const BASIC_SECTIONS = ['summary', 'experience'] as const satisfies readonly CvSectionKey[]
+
+export type RemovableSectionKey = Exclude<CvSectionKey, (typeof BASIC_SECTIONS)[number]>
+
 export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>
 
 export type BaseCvSummary = {

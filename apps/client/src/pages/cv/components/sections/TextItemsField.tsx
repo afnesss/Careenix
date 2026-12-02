@@ -1,11 +1,10 @@
 import { Plus, X } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import type { Cv } from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { Textarea } from '@/shared/ui/textarea'
 import { Tooltip } from '@/shared/ui/tooltip'
 import { newId, useErrorText } from '../fields'
 
@@ -21,15 +20,13 @@ function TextItemsField({
   itemLabel,
   addLabel,
   removeLabel,
-  addVariant = 'secondary',
-  actions,
+  addVariant = 'underlined',
 }: {
   path: TextItemsPath
   itemLabel: (number: number) => string
   addLabel: string
   removeLabel: string
   addVariant?: 'secondary' | 'underlined'
-  actions?: ReactNode
 }) {
   const errorText = useErrorText()
   const { control, register, getFieldState, formState } = useFormContext<Cv>()
@@ -43,9 +40,14 @@ function TextItemsField({
         return (
           <div key={field.key} className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <Input
+              <Textarea
+                rows={1}
                 aria-label={itemLabel(index + 1)}
                 aria-invalid={error ? true : undefined}
+                className="border-border-ui bg-surface min-h-9 resize-none rounded-xl px-3 shadow-sm"
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault()
+                }}
                 {...register(`${path}.${index}.text`)}
               />
               <Tooltip content={removeLabel}>
@@ -64,19 +66,16 @@ function TextItemsField({
         )
       })}
 
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          variant={addVariant}
-          size="sm"
-          icon={Plus}
-          className={cn(addVariant === 'underlined' && 'px-0')}
-          onClick={() => append({ id: newId(), text: '' })}
-        >
-          {addLabel}
-        </Button>
-        {actions}
-      </div>
+      <Button
+        type="button"
+        variant={addVariant}
+        size="sm"
+        icon={Plus}
+        className={cn('self-start', addVariant === 'underlined' && 'px-0')}
+        onClick={() => append({ id: newId(), text: '' })}
+      >
+        {addLabel}
+      </Button>
     </div>
   )
 }

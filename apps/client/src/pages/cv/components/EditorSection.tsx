@@ -1,10 +1,15 @@
-import { Check, ChevronDown, Pencil, type LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { Collapsible } from 'radix-ui'
 import { useRef, useState, type AnimationEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import type { Cv, CvSectionKey } from '@/features/cv/types'
+import {
+  BASIC_SECTIONS,
+  type Cv,
+  type CvSectionKey,
+  type RemovableSectionKey,
+} from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tooltip } from '@/shared/ui/tooltip'
@@ -34,6 +39,27 @@ function useSectionTitle(section: EditorSectionKey) {
   return { title, rename }
 }
 
+function isRemovable(section: EditorSectionKey): section is RemovableSectionKey {
+  return section !== 'personal' && !BASIC_SECTIONS.some((basic) => basic === section)
+}
+function useRemoveSection() {
+  const { getValues, setValue } = useFormContext<Cv>()
+
+  return (section: RemovableSectionKey) => {
+    setValue(`content.${section}`, [], { shouldDirty: true })
+    setValue(
+      'content.sectionOrder',
+      getValues('content.sectionOrder').filter((key) => key !== section),
+      { shouldDirty: true },
+    )
+    setValue(
+      'content.sectionTitles',
+      getValues('content.sectionTitles').filter((item) => item.section !== section),
+      { shouldDirty: true },
+    )
+  }
+}
+
 type EditorSectionCardProps = {
   icon: LucideIcon
   count?: number
@@ -45,11 +71,13 @@ function EditorSection({
   ...props
 }: EditorSectionCardProps & { section: EditorSectionKey }) {
   const { title, rename } = useSectionTitle(section)
+  const removeSection = useRemoveSection()
 
   return (
     <EditorSectionCard
       title={title}
       onRename={section === 'personal' ? undefined : rename}
+      onRemove={isRemovable(section) ? () => removeSection(section) : undefined}
       {...props}
     />
   )
@@ -58,12 +86,14 @@ function EditorSection({
 function EditorSectionCard({
   title,
   onRename,
+  onRemove,
   icon,
   count,
   children,
 }: EditorSectionCardProps & {
   title: string
   onRename?: (next: string) => void
+  onRemove?: () => void
 }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
@@ -139,6 +169,19 @@ function EditorSectionCard({
               aria-label={t('cv.editor.renameSection', { section: title })}
               className="text-text-muted shrink-0"
               onClick={() => setDraft(title)}
+            />
+          </Tooltip>
+        )}
+        {onRemove && draft === null && (
+          <Tooltip content={t('cv.editor.removeSection')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              icon={Trash2}
+              aria-label={t('cv.editor.removeSection')}
+              className="text-error hover:text-error hover:bg-error/5 shrink-0"
+              onClick={onRemove}
             />
           </Tooltip>
         )}

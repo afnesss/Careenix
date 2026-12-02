@@ -91,4 +91,4 @@ function ProjectsSection() {
   )
 }
 
-export { ProjectsSection }
+export { emptyProject, ProjectsSection }

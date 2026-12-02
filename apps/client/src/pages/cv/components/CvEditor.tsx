@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, Download, Maximize2, Pencil } from 'lucide-react'
-import { Fragment, useState, type JSX } from 'react'
-import { FormProvider, useForm, useWatch } from 'react-hook-form'
+import { Fragment, useEffect, useRef, useState, type JSX } from 'react'
+import { FormProvider, useForm, useWatch, type FieldPath } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import {
+  BASIC_SECTIONS,
   CUSTOM_SECTION_PREFIX,
   cvSchema,
   type Cv,
@@ -16,19 +17,21 @@ import {
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
+import { AddSectionMenu } from './AddSectionMenu'
 import { CvNameForm } from './CvNameForm'
 import { CvPreview } from './CvPreview'
+import { newId } from './fields'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { CustomSection } from './sections/CustomSection'
 import { EducationSection } from './sections/EducationSection'
-import { ExperienceSection } from './sections/ExperienceSection'
+import { emptyExperience, ExperienceSection } from './sections/ExperienceSection'
 import { InterestsSection } from './sections/InterestsSection'
 import { LanguagesSection } from './sections/LanguagesSection'
 import { PersonalSection } from './sections/PersonalSection'
-import { ProjectsSection } from './sections/ProjectsSection'
+import { emptyProject, ProjectsSection } from './sections/ProjectsSection'
 import { SkillsSection } from './sections/SkillsSection'
 import { SummarySection } from './sections/SummarySection'
-import { TitledItemsSection } from './sections/TitledItemsSection'
+import { emptyTitledItem, TitledItemsSection } from './sections/TitledItemsSection'
 import { TemplatePicker } from './TemplatePicker'
 
 type Tab = 'edit' | 'preview'
@@ -47,7 +50,6 @@ const sections: Record<CvSectionKey, JSX.Element> = {
   interests: <InterestsSection />,
 }
 
-const basicSections: CvSectionKey[] = ['summary', 'experience', 'education', 'skills']
 
 function isSectionKey(key: string): key is CvSectionKey {
   return key in sections
@@ -76,15 +78,73 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     control,
     handleSubmit,
     reset,
+    getValues,
     setValue,
     formState: { isDirty, errors, submitCount },
   } = form
+  const pendingFocus = useRef<FieldPath<Cv> | null>(null) //FieldPath jaka koliv spravna cesta v CV
 
   const values = useWatch({ control }) as Cv
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0
   const visibleSections = [
-    ...new Set([...values.content.sectionOrder, ...basicSections]),
+    ...new Set([...values.content.sectionOrder, ...BASIC_SECTIONS]),
   ]
+  const missingSections = Object.keys(sections)
+    .filter(isSectionKey)
+    .filter((key) => !visibleSections.includes(key))
+
+  const appendToOrder = (key: string) => {
+    setValue('content.sectionOrder', [...visibleSections, key], { shouldDirty: true })
+  }
+
+  const addSection = (key: CvSectionKey) => {
+    appendToOrder(key)
+
+    switch (key) {
+      case 'experience':
+      case 'volunteer':
+        setValue(`content.${key}`, [emptyExperience()], { shouldDirty: true })
+        pendingFocus.current = `content.${key}.0.title`
+        break
+      case 'projects':
+        setValue('content.projects', [emptyProject()], { shouldDirty: true })
+        pendingFocus.current = 'content.projects.0.name'
+        break
+      case 'certificates':
+      case 'awards':
+      case 'publications':
+        setValue(`content.${key}`, [emptyTitledItem()], { shouldDirty: true })
+        pendingFocus.current = `content.${key}.0.name`
+        break
+      case 'interests':
+        setValue('content.interests', [{ id: newId(), text: '' }], { shouldDirty: true })
+        pendingFocus.current = 'content.interests.0.text'
+        break
+    }
+  }
+
+  const addCustomSection = () => {
+    const id = newId()
+    const customSections = getValues('content.customSections')
+    setValue(
+      'content.customSections',
+      [...customSections, { id, title: t('cv.editor.newSection'), items: [{ id: newId(), text: '' }] }],
+      { shouldDirty: true },
+    )
+    appendToOrder(CUSTOM_SECTION_PREFIX + id)
+    pendingFocus.current = `content.customSections.${customSections.length}.items.0.text`
+  }
+
+  useEffect(() => {
+    if (!pendingFocus.current) return
+    const fieldPath = pendingFocus.current
+
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    const field = document.getElementsByName(fieldPath)[0]
+    field?.scrollIntoView({ behavior, block: 'center' })
+    field?.focus({ preventScroll: true })
+    pendingFocus.current = null
+  })
 
   const renderSection = (key: string) => {
     if (isSectionKey(key)) return <Fragment key={key}>{sections[key]}</Fragment>
@@ -218,21 +278,28 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                 {visibleSections.map(renderSection)}
               </div>
 
-              <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-end gap-3 border-t py-3">
-                <p
-                  role="status"
-                  className={cn('text-sm', hasErrors ? 'text-error' : 'text-text-muted')}
-                >
-                  {status}
-                </p>
-                <Button
-                  type="submit"
-                  size="lg"
-                  loading={saveCv.isPending || createCv.isPending}
-                  disabled={!isDirty && !isDraft}
-                >
-                  {t('common.save')}
-                </Button>
+              <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-between border-t py-3">
+                <AddSectionMenu
+                  missingSections={missingSections}
+                  onAddSection={addSection}
+                  onAddCustomSection={addCustomSection}
+                />
+                <div className='flex items-center gap-3 '>
+                  <p
+                    role="status"
+                    className={cn('text-sm', hasErrors ? 'text-error' : 'text-text-muted')}
+                  >
+                    {status}
+                  </p>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    loading={saveCv.isPending || createCv.isPending}
+                    disabled={!isDirty && !isDraft}
+                  >
+                    {t('common.save')}
+                  </Button>
+                </div>
               </div>
             </div>
 

@@ -125,4 +125,4 @@ function ExperienceSection({ section }: { section: ExperienceSectionKey }) {
   )
 }
 
-export { ExperienceSection }
+export { emptyExperience, ExperienceSection }

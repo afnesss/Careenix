@@ -111,4 +111,4 @@ function TitledItemsSection({ section }: { section: TitledItemsSectionKey }) {
   )
 }
 
-export { TitledItemsSection }
+export { emptyTitledItem, TitledItemsSection }

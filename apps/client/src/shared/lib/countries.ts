@@ -28,3 +28,11 @@ export const COUNTRY_CODES = [
   'YE',
   'ZA', 'ZM', 'ZW',
 ]
+
+export function countryName(code: string, locale: string) {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}

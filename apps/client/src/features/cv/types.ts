@@ -153,6 +153,16 @@ export type SavedCv = Cv & { id: string }
 
 export const CUSTOM_SECTION_PREFIX = 'custom:'
 
+export function isSectionFilled(content: CvContent, key: string) {
+  if (key.startsWith(CUSTOM_SECTION_PREFIX)) {
+    return content.customSections.some(
+      (section) => CUSTOM_SECTION_PREFIX + section.id === key && section.items.length > 0,
+    )
+  }
+  const value = content[key as CvSectionKey]
+  return Array.isArray(value) ? value.length > 0 : Boolean(value)
+}
+
 export type CvSectionKey =
   | 'summary'
   | 'experience'

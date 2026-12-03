@@ -9,6 +9,7 @@ import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import {
   CUSTOM_SECTION_PREFIX,
   cvSchema,
+  isSectionFilled,
   type Cv,
   type CvSectionKey,
   type SavedCv,
@@ -19,6 +20,7 @@ import { SegmentedControl } from '@/shared/ui/segmented-control'
 import { AddSectionMenu } from './AddSectionMenu'
 import { CvNameForm } from './CvNameForm'
 import { CvPreview } from './CvPreview'
+import { NewSectionContext } from './EditorSection'
 import { newId } from './fields'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { CustomSection } from './sections/CustomSection'
@@ -64,6 +66,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
   const [tab, setTab] = useState<Tab>('edit')
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
+  const [addedSection, setAddedSection] = useState<string | null>(null)
   const [hasSaved, setHasSaved] = useState(false)
   const saveCv = useSaveCv()
   const createCv = useCreateCv()
@@ -87,10 +90,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
   const hasErrors = submitCount > 0 && Object.keys(errors).length > 0
   const filledSections = Object.keys(sections)
     .filter(isSectionKey)
-    .filter((key) => {
-      const value = values.content[key]
-      return Array.isArray(value) ? value.length > 0 : Boolean(value)
-    })
+    .filter((key) => isSectionFilled(values.content, key))
 
   const visibleSections = [
     ...new Set([...values.content.sectionOrder, ...filledSections]),
@@ -101,6 +101,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
 
   const appendToOrder = (key: string) => {
     setValue('content.sectionOrder', [...visibleSections, key], { shouldDirty: true })
+    setAddedSection(key)
   }
 
   const addSection = (key: CvSectionKey) => {
@@ -266,7 +267,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
             className="lg:hidden"
           />
 
-          <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row">
+          <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row lg:[container-type:size]">
             <TemplatePicker
               value={values.templateId}
               onChange={(id) => setValue('templateId', id, { shouldDirty: true })}
@@ -279,9 +280,11 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                 tab === 'preview' && 'max-lg:hidden',
               )}
             >
-              <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-4">
+              <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
                 <PersonalSection />
-                {visibleSections.map(renderSection)}
+                <NewSectionContext value={addedSection}>
+                  {visibleSections.map(renderSection)}
+                </NewSectionContext>
               </div>
 
               <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-between border-t py-3">
@@ -311,7 +314,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
 
             <div
               className={cn(
-                'min-w-0 flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-4',
+                'min-w-0 flex-1 lg:w-[calc(100cqh*210/297)] lg:max-w-1/2 lg:min-h-0 lg:flex-none lg:overflow-y-auto lg:overscroll-contain g:@container-size',
                 tab === 'edit' && 'max-lg:hidden',
               )}
             >
@@ -328,7 +331,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                   type="button"
                   aria-label={t('cv.editor.fullPreview')}
                   onClick={() => setIsPreviewOpen(true)}
-                  className="focus-visible:outline-gold-ink relative block text-left w-full cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
+                  className="focus-visible:outline-gold-ink relative block text-left w-full lg:mx-auto lg:w-[min(100cqw,100cqh*210/297)] cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
                   <CvPreview cv={values} />
                 </button>

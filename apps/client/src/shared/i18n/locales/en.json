@@ -675,7 +675,8 @@
       "dateFormat": "Use YYYY or YYYY-MM",
       "email": "Enter a valid email",
       "countryCode": "Use a 2-letter code",
-      "phone": "Enter a valid phone number"
+      "phone": "Enter a valid phone number",
+      "emptySection": "Add at least one item or remove this section"
     },
     "save": {
       "success": "CV saved"

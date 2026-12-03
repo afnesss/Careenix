@@ -127,7 +127,13 @@ export const cvContentSchema = z.object({
   publications: z.array(cvTitledItemSchema),
   interests: z.array(cvTextItemSchema),
   customSections: z.array(cvCustomSectionSchema),
-})
+}).superRefine((content, ctx) => {
+  content.sectionOrder.forEach((key, index) => {
+    if (!isSectionFilled(content, key)) {
+      ctx.addIssue({ code: 'custom', path: ['sectionOrder', index], message: 'cv.validation.emptySection' })
+    }
+  })
+})//jde i pres refine ale refine potrebuje type of isSectionFilled a super refine ne
 
 export const cvSchema = z.object({
   name: z.string().trim().nullable(),
@@ -178,7 +184,7 @@ export type CvSectionKey =
 
 export const BASIC_SECTIONS = ['summary', 'experience'] as const satisfies readonly CvSectionKey[]
 
-export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>
+export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>// vybira z cv sekce personal content.. ostatni vynecha
 
 export type BaseCvSummary = {
   id: string

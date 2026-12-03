@@ -1,10 +1,18 @@
 import { Check, ChevronDown, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { Collapsible } from 'radix-ui'
-import { useRef, useState, type AnimationEvent, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import type { Cv, CvSectionKey } from '@/features/cv/types'
+import { isSectionFilled, type Cv, type CvSectionKey } from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tooltip } from '@/shared/ui/tooltip'
@@ -12,6 +20,8 @@ import { CvCardMenu, MenuItem } from './CvCardMenu'
 import { IconChip } from './IconChip'
 
 type EditorSectionKey = CvSectionKey | 'personal'
+
+const NewSectionContext = createContext<string | null>(null) //context instead of props drilling
 
 function useSectionTitle(section: EditorSectionKey) {
   const { t } = useTranslation()
@@ -61,6 +71,7 @@ type EditorSectionCardProps = {
   icon: LucideIcon
   count?: number
   defaultOpen?: boolean
+  sectionKey?: string
   children: ReactNode
 }
 
@@ -76,6 +87,7 @@ function EditorSection({
       title={title}
       onRename={section === 'personal' ? undefined : rename}
       onRemove={isRemovable(section) ? () => removeSection(section) : undefined}
+      sectionKey={section}
       {...props}
     />
   )
@@ -88,6 +100,7 @@ function EditorSectionCard({
   icon,
   count,
   defaultOpen = false,
+  sectionKey,
   children,
 }: EditorSectionCardProps & {
   title: string
@@ -97,6 +110,17 @@ function EditorSectionCard({
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
+  const isNew = useContext(NewSectionContext) === sectionKey
+  const {
+    control,
+    formState: { submitCount },
+  } = useFormContext<Cv>()
+  const content = useWatch({ control, name: 'content' })
+  const isEmpty =
+    submitCount > 0 &&
+    sectionKey !== undefined &&
+    content.sectionOrder.includes(sectionKey) &&
+    !isSectionFilled(content, sectionKey)//empty section is not allowed
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.animationName !== 'collapsible-down') return
@@ -119,7 +143,7 @@ function EditorSectionCard({
   return (
     <Collapsible.Root
       ref={sectionRef}
-      defaultOpen={defaultOpen}
+      defaultOpen={defaultOpen || isNew}
       className="group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none"
     >
       <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">
@@ -176,6 +200,7 @@ function EditorSectionCard({
           <ChevronDown className="text-text-muted size-4 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </Collapsible.Trigger>
       </div>
+      {isEmpty && <p className="text-error px-4 pb-3 text-xs">{t('cv.validation.emptySection')}</p>}
       <Collapsible.Content
         className="overflow-hidden data-[state=open]:animate-collapsible-down
         data-[state=closed]:animate-collapsible-up motion-reduce:animate-none "
@@ -188,4 +213,4 @@ function EditorSectionCard({
   )
 }
 
-export { EditorSection, EditorSectionCard }
+export { EditorSection, EditorSectionCard, NewSectionContext }

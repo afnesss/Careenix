@@ -685,7 +685,8 @@
       "dateFormat": "Použijte RRRR nebo RRRR-MM",
       "email": "Zadejte platný e-mail",
       "countryCode": "Použijte dvoupísmenný kód",
-      "phone": "Zadejte platné telefonní číslo"
+      "phone": "Zadejte platné telefonní číslo",
+      "emptySection": "Přidejte alespoň jednu položku nebo sekci odeberte"
     },
     "save": {
       "success": "CV uloženo"

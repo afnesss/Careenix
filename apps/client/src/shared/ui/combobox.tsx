@@ -56,14 +56,16 @@ function ComboboxInput({
   showTrigger = true,
   showClear = false,
   size = 'default',
+  groupRef,
   ...props
 }: Omit<ComboboxPrimitive.Input.Props, 'size'> & {
   showTrigger?: boolean
   showClear?: boolean
   size?: React.ComponentProps<typeof InputGroup>['size']
+  groupRef?: React.Ref<HTMLDivElement>
 }) {
   return (
-    <InputGroup size={size} className={cn("w-auto", className)}>
+    <InputGroup ref={groupRef} size={size} className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}

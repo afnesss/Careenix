@@ -1,6 +1,6 @@
 import { CalendarDays } from 'lucide-react'
 import { useId } from 'react'
-import { Controller, useFormContext, useWatch } from 'react-hook-form'
+import { Controller, useFormContext, useWatch, type FieldPathByValue } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import type { Cv } from '@/features/cv/types'
@@ -15,7 +15,7 @@ type DatePath =
   | `content.projects.${number}`
   | `content.education.${number}`
 
-function DateField({ name, label }: { name: `${DatePath}.startDate` | `${DatePath}.endDate`; label: string }) {
+function DateField({ name, label }: { name: FieldPathByValue<Cv, string | null>; label: string }) {
   const { t } = useTranslation()
   const { control } = useFormContext<Cv>()
   const id = useId()
@@ -82,4 +82,4 @@ function DateRangeFields({ path }: { path: DatePath }) {
   )
 }
 
-export { DateRangeFields }
+export { DateField, DateRangeFields }

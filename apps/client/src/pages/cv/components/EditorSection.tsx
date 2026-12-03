@@ -4,15 +4,11 @@ import { useRef, useState, type AnimationEvent, type KeyboardEvent, type ReactNo
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import {
-  BASIC_SECTIONS,
-  type Cv,
-  type CvSectionKey,
-  type RemovableSectionKey,
-} from '@/features/cv/types'
+import type { Cv, CvSectionKey } from '@/features/cv/types'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tooltip } from '@/shared/ui/tooltip'
+import { CvCardMenu, MenuItem } from './CvCardMenu'
 import { IconChip } from './IconChip'
 
 type EditorSectionKey = CvSectionKey | 'personal'
@@ -39,14 +35,15 @@ function useSectionTitle(section: EditorSectionKey) {
   return { title, rename }
 }
 
-function isRemovable(section: EditorSectionKey): section is RemovableSectionKey {
-  return section !== 'personal' && !BASIC_SECTIONS.some((basic) => basic === section)
+function isRemovable(section: EditorSectionKey): section is CvSectionKey {
+  return section !== 'personal'
 }
 function useRemoveSection() {
   const { getValues, setValue } = useFormContext<Cv>()
 
-  return (section: RemovableSectionKey) => {
-    setValue(`content.${section}`, [], { shouldDirty: true })
+  return (section: CvSectionKey) => {
+    if (section === 'summary') setValue('content.summary', null, { shouldDirty: true })
+    else setValue(`content.${section}`, [], { shouldDirty: true })
     setValue(
       'content.sectionOrder',
       getValues('content.sectionOrder').filter((key) => key !== section),
@@ -63,6 +60,7 @@ function useRemoveSection() {
 type EditorSectionCardProps = {
   icon: LucideIcon
   count?: number
+  defaultOpen?: boolean
   children: ReactNode
 }
 
@@ -89,6 +87,7 @@ function EditorSectionCard({
   onRemove,
   icon,
   count,
+  defaultOpen = false,
   children,
 }: EditorSectionCardProps & {
   title: string
@@ -120,7 +119,7 @@ function EditorSectionCard({
   return (
     <Collapsible.Root
       ref={sectionRef}
-      defaultOpen
+      defaultOpen={defaultOpen}
       className="group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none"
     >
       <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">
@@ -159,31 +158,15 @@ function EditorSectionCard({
             </Tooltip>
           </div>
         )}
-        {onRename && draft === null && (
-          <Tooltip content={t('cv.editor.renameSection')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              icon={Pencil}
-              aria-label={t('cv.editor.renameSection', { section: title })}
-              className="text-text-muted shrink-0"
-              onClick={() => setDraft(title)}
-            />
-          </Tooltip>
-        )}
-        {onRemove && draft === null && (
-          <Tooltip content={t('cv.editor.removeSection')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              icon={Trash2}
-              aria-label={t('cv.editor.removeSection')}
-              className="text-error hover:text-error hover:bg-error/5 shrink-0"
-              onClick={onRemove}
-            />
-          </Tooltip>
+        {(onRename || onRemove) && draft === null && (
+          <CvCardMenu displayName={title} className="text-text-muted shrink-0">
+            {onRename && (
+              <MenuItem icon={Pencil} label={t('cv.card.renameShort')} onSelect={() => setDraft(title)} />
+            )}
+            {onRemove && (
+              <MenuItem icon={Trash2} label={t('cv.editor.removeSection')} onSelect={onRemove} danger />
+            )}
+          </CvCardMenu>
         )}
         <Collapsible.Trigger
           tabIndex={-1}

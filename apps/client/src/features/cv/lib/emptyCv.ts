@@ -1,5 +1,5 @@
 import type { AuthUser } from '@/features/auth/types'
-import type { Cv } from '../types'
+import { BASIC_SECTIONS, type Cv } from '../types'
 import { DEFAULT_TEMPLATE_ID } from './templates'
 
 function emptyCv(user: AuthUser, language: string): Cv {
@@ -17,7 +17,7 @@ function emptyCv(user: AuthUser, language: string): Cv {
       language,
       headline: null,
       summary: null,
-      sectionOrder: [],
+      sectionOrder: [...BASIC_SECTIONS],
       sectionTitles: [],
       experience: [],
       volunteer: [],

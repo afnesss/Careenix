@@ -11,6 +11,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  useComboboxAnchor,
 } from '@/shared/ui/combobox'
 import { InputGroupAddon } from '@/shared/ui/input-group'
 
@@ -48,6 +49,7 @@ function SingleCombobox({
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
+  const anchor = useComboboxAnchor()
   const isSelectedLabel = value !== null && query === getLabel(value)
   const filteredItems = useFuzzyItems(
     items.map((item) => ({ value: item, searchTexts: [getLabel(item)] })),
@@ -66,12 +68,14 @@ function SingleCombobox({
       itemToStringLabel={getLabel}
     >
       <ComboboxInput
+        groupRef={anchor}
         id={id}
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         placeholder={placeholder}
         showClear={clearable && value !== null}
+        showTrigger={openOnEmpty}
         className={cn('w-full', className)}
       >
         {Icon && (
@@ -80,7 +84,7 @@ function SingleCombobox({
           </InputGroupAddon>
         )}
       </ComboboxInput>
-      <ComboboxContent>
+      <ComboboxContent anchor={anchor}>
         <ComboboxEmpty>{t('common.noResults')}</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (

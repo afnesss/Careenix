@@ -7,7 +7,6 @@ import { Link, useNavigate } from 'react-router'
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import {
-  BASIC_SECTIONS,
   CUSTOM_SECTION_PREFIX,
   cvSchema,
   type Cv,
@@ -94,7 +93,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     })
 
   const visibleSections = [
-    ...new Set([...values.content.sectionOrder, ...BASIC_SECTIONS, ...filledSections]),
+    ...new Set([...values.content.sectionOrder, ...filledSections]),
   ]
   const missingSections = Object.keys(sections)
     .filter(isSectionKey)

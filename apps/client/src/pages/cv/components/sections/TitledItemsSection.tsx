@@ -1,4 +1,4 @@
-import { Award, BadgeCheck, BookOpen, Building2, CalendarDays, Link2, Plus } from 'lucide-react'
+import { Award, BadgeCheck, BookOpen, Building2, Link2, Plus } from 'lucide-react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { EditorSection } from '../EditorSection'
 import { newId, nullable, TextAreaField, useErrorText } from '../fields'
+import { DateField } from './DateRangeFields'
 import { ItemCard } from './ItemCard'
 
 type TitledItemsSectionKey = 'certificates' | 'awards' | 'publications'
@@ -70,13 +71,9 @@ function TitledItemsSection({ section }: { section: TitledItemsSectionKey }) {
                 {...register(`content.${section}.${index}.issuer`, nullable)}
                 error={errorText(itemErrors?.issuer)}
               />
-              <FormField
-                size="default"
+              <DateField
+                name={`content.${section}.${index}.date`}
                 label={t('cv.editor.fields.date')}
-                icon={CalendarDays}
-                placeholder={t('cv.editor.datePlaceholder')}
-                {...register(`content.${section}.${index}.date`, nullable)}
-                error={errorText(itemErrors?.date)}
               />
             </div>
             <FormField

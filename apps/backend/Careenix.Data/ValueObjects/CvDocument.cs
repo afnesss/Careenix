@@ -113,6 +113,9 @@ public class CvSkill
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = default!;
+
+    [AllowedValues("technology", "methodology", "competency")]
+    public string Category { get; set; } = "competency";
 }
 
 public class CvLanguage

@@ -162,7 +162,7 @@ function MonthYearPicker({ id, value, onChange, placeholder }: MonthYearPickerPr
                     type="button"
                     variant="social"
                     icon={CalendarDays}
-                    className={cn("w-full justify-start font-normal capitalize hover:scale-100", !label && "text-text-muted")}
+                    className={cn("w-full justify-start gap-2.5 px-3.5 font-normal capitalize hover:scale-100 [&_svg]:text-text-muted", !label && "text-text-muted")}
                 >
                     {label || placeholder}
                 </Button>

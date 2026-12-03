@@ -32,7 +32,7 @@ function PersonalSection() {
   const countryCode = useWatch({ control, name: 'personal.countryCode' })
 
   return (
-    <EditorSection section="personal" icon={UserRound}>
+    <EditorSection section="personal" icon={UserRound} defaultOpen>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           size="default"

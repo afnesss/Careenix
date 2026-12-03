@@ -641,7 +641,7 @@
       },
       "datePlaceholder": "YYYY-MM",
       "present": "Present",
-      "skillPlaceholder": "Add a skill and press Enter",
+      "skillPlaceholder": "Type and press Enter",
       "addExperience": "Add experience",
       "addEducation": "Add education",
       "addProject": "Add project",
@@ -660,8 +660,12 @@
       "removeHighlight": "Remove achievement",
       "export": "Export",
       "sectionTitle": "Section title",
-      "saveSectionTitle": "Save section title",
-      "renameSection": "Rename section {{section}}"
+      "saveSectionTitle": "Save section title"
+    },
+    "skillCategories": {
+      "technology": "Technologies",
+      "methodology": "Methods & standards",
+      "competency": "Professional skills"
     },
     "preview": {
       "present": "Present"

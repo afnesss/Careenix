@@ -62,10 +62,15 @@ export const cvEducationSchema = z.object({
   isCurrent: z.boolean(),
 })
 
+export const SKILL_CATEGORIES = ['technology', 'methodology', 'competency'] as const
+
 export const cvSkillSchema = z.object({
   id: requiredText,
   name: requiredText,
+  category: z.enum(SKILL_CATEGORIES),
 })
+
+export type SkillCategory = (typeof SKILL_CATEGORIES)[number]
 
 export const cvLanguageSchema = z.object({
   id: requiredText,
@@ -158,8 +163,6 @@ export type CvSectionKey =
   | 'interests'
 
 export const BASIC_SECTIONS = ['summary', 'experience'] as const satisfies readonly CvSectionKey[]
-
-export type RemovableSectionKey = Exclude<CvSectionKey, (typeof BASIC_SECTIONS)[number]>
 
 export type CvPreviewData = Pick<Cv, 'personal' | 'content' | 'templateId'>
 

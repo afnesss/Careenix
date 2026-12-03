@@ -651,7 +651,7 @@
       },
       "datePlaceholder": "RRRR-MM",
       "present": "Současnost",
-      "skillPlaceholder": "Přidejte dovednost a stiskněte Enter",
+      "skillPlaceholder": "Napište a stiskněte Enter",
       "addExperience": "Přidat praxi",
       "addEducation": "Přidat vzdělání",
       "addProject": "Přidat projekt",
@@ -670,8 +670,12 @@
       "removeHighlight": "Odebrat úspěch",
       "export": "Exportovat",
       "sectionTitle": "Název sekce",
-      "saveSectionTitle": "Uložit název sekce",
-      "renameSection": "Přejmenovat sekci {{section}}"
+      "saveSectionTitle": "Uložit název sekce"
+    },
+    "skillCategories": {
+      "technology": "Technologie",
+      "methodology": "Metodiky a standardy",
+      "competency": "Odborné dovednosti"
     },
     "preview": {
       "present": "Současnost"

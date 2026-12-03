@@ -37,7 +37,7 @@ public class CvContent
     public List<CvExperience> Experience { get; set; } = [];
     public List<CvExperience> Volunteer { get; set; } = [];
     public List<CvEducation> Education { get; set; } = [];
-    public List<CvSkill> Skills { get; set; } = [];
+    public List<CvSkillGroup> Skills { get; set; } = [];
     public List<CvLanguage> Languages { get; set; } = [];
     public List<CvProject> Projects { get; set; } = [];
     public List<CvTitledItem> Certificates { get; set; } = [];
@@ -109,13 +109,11 @@ public class CvEducation
     public bool IsCurrent { get; set; }
 }
 
-public class CvSkill
+public class CvSkillGroup
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
-    public string Name { get; set; } = default!;
-
-    [AllowedValues("technology", "methodology", "competency")]
-    public string Category { get; set; } = "competency";
+    public string Title { get; set; } = default!;
+    public List<string> Skills { get; set; } = [];
 }
 
 public class CvLanguage

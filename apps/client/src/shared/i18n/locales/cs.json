@@ -14,7 +14,8 @@
     "somethingWentWrong": "Něco se pokazilo. Zkuste to prosím znovu.",
     "cancel": "Zrušit",
     "save": "Uložit",
-    "clear": "Vymazat"
+    "clear": "Vymazat",
+    "enterToAdd": "Enter pro přidání „{{value}}“"
   },
   "language": {
     "label": "Jazyk"
@@ -651,7 +652,13 @@
       },
       "datePlaceholder": "RRRR-MM",
       "present": "Současnost",
-      "skillPlaceholder": "Napište a stiskněte Enter",
+      "skillPlaceholder": "Začněte psát dovednost…",
+      "skillGroup": "Název skupiny",
+      "addSkillGroup": "Přidat skupinu",
+      "removeSkillGroup": "Odebrat skupinu",
+      "renameSkillGroup": "Přejmenovat skupinu",
+      "saveSkillGroup": "Uložit název skupiny",
+      "emptySkillGroup": "Zatím žádné dovednosti. Například: React, Figma",
       "addExperience": "Přidat praxi",
       "addEducation": "Přidat vzdělání",
       "addProject": "Přidat projekt",

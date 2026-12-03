@@ -1,11 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import {
-  findCustomSection,
-  formatRange,
-  joinParts,
-  skillGroups,
-} from '@/features/cv/lib/preview'
+import { findCustomSection, formatRange, joinParts } from '@/features/cv/lib/preview'
 import type { Cv } from '@/features/cv/types'
 import { formatMonthYear } from '@/shared/lib/date'
 import { languageName } from '@/shared/lib/languages'
@@ -81,23 +76,25 @@ function SectionBody({
       ))
 
     case 'skills':
-      return skillGroups(content.skills).map((group) => {
-        const label = t(`cv.skillCategories.${group.category}`)
-
-        return compact ? (
-          <div key={group.category}>
-            <p className="font-semibold text-(--cv-accent)">{label}</p>
-            {group.names.map((skill) => (
-              <p key={skill}>{skill}</p>
-            ))}
-          </div>
-        ) : (
-          <p key={group.category}>
-            <span className="font-semibold text-(--cv-accent)">{label}:</span>{' '}
-            {group.names.join(', ')}
-          </p>
+      return content.skills
+        .filter((group) => group.skills.length > 0)
+        .map((group) =>
+          compact ? (
+            <div key={group.id}>
+              {group.title && <p className="font-semibold text-(--cv-accent)">{group.title}</p>}
+              {group.skills.map((skill) => (
+                <p key={skill}>{skill}</p>
+              ))}
+            </div>
+          ) : (
+            <p key={group.id}>
+              {group.title && (
+                <span className="font-semibold text-(--cv-accent)">{group.title}: </span>
+              )}
+              {group.skills.join(', ')}
+            </p>
+          ),
         )
-      })
 
     case 'languages': {
       const lines = content.languages.map((language) =>

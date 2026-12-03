@@ -38,6 +38,11 @@ export const buttonVariants = cva(
           'active:bg-surface-tint active:shadow-sm',
           'hover:scale-100 active:scale-[0.99]',
         ],
+        dashed: [
+          'border-dashed border-border-ui bg-transparent text-text-muted',
+          'hover:border-accent hover:text-accent',
+          'hover:scale-100 active:scale-[0.99]',
+        ],
         underlined: [
           'rounded-md border-none text-accent transition-colors',
           'hover:text-soft-ink hover:underline',

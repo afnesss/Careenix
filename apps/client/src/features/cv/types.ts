@@ -68,13 +68,11 @@ export const cvEducationSchema = z.object({
 
 export const SKILL_CATEGORIES = ['technology', 'methodology', 'competency'] as const
 
-export const cvSkillSchema = z.object({
+export const cvSkillGroupSchema = z.object({
   id: requiredText,
-  name: requiredText,
-  category: z.enum(SKILL_CATEGORIES),
+  title: z.string(),
+  skills: z.array(z.string()),
 })
-
-export type SkillCategory = (typeof SKILL_CATEGORIES)[number]
 
 export const cvLanguageSchema = z.object({
   id: requiredText,
@@ -119,7 +117,7 @@ export const cvContentSchema = z.object({
   experience: z.array(cvExperienceSchema),
   volunteer: z.array(cvExperienceSchema),
   education: z.array(cvEducationSchema),
-  skills: z.array(cvSkillSchema),
+  skills: z.array(cvSkillGroupSchema),
   languages: z.array(cvLanguageSchema),
   projects: z.array(cvProjectSchema),
   certificates: z.array(cvTitledItemSchema),
@@ -148,7 +146,7 @@ export type CvTextItem = z.infer<typeof cvTextItemSchema>
 export type CvSectionTitle = z.infer<typeof cvSectionTitleSchema>
 export type CvExperience = z.infer<typeof cvExperienceSchema>
 export type CvEducation = z.infer<typeof cvEducationSchema>
-export type CvSkill = z.infer<typeof cvSkillSchema>
+export type CvSkillGroup = z.infer<typeof cvSkillGroupSchema>
 export type CvLanguage = z.infer<typeof cvLanguageSchema>
 export type CvProject = z.infer<typeof cvProjectSchema>
 export type CvTitledItem = z.infer<typeof cvTitledItemSchema>
@@ -165,6 +163,7 @@ export function isSectionFilled(content: CvContent, key: string) {
       (section) => CUSTOM_SECTION_PREFIX + section.id === key && section.items.length > 0,
     )
   }
+  if (key === 'skills') return content.skills.some((group) => group.skills.length > 0)
   const value = content[key as CvSectionKey]
   return Array.isArray(value) ? value.length > 0 : Boolean(value)
 }

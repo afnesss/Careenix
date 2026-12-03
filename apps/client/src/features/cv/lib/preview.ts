@@ -2,13 +2,7 @@ import type { TFunction } from 'i18next'
 
 import { formatMonthYear } from '@/shared/lib/date'
 
-import {
-  CUSTOM_SECTION_PREFIX,
-  isSectionFilled,
-  SKILL_CATEGORIES,
-  type CvContent,
-  type CvSkill,
-} from '../types'
+import { CUSTOM_SECTION_PREFIX, isSectionFilled, type CvContent } from '../types'
 
 function joinParts(parts: (string | null | undefined)[], separator = ' · ') {
   return parts.filter(Boolean).join(separator)
@@ -46,13 +40,6 @@ function sectionTitle(content: CvContent, key: string, t: TFunction) {
   )
 }
 
-function skillGroups(skills: CvSkill[]) {
-  return SKILL_CATEGORIES.map((category) => ({
-    category,
-    names: skills.filter((skill) => skill.category === category).map((skill) => skill.name),
-  })).filter((group) => group.names.length > 0)
-}
-
 function splitSections(sections: string[], sidebarKeys: string[]) {
   return {
     sidebar: sections.filter((key) => sidebarKeys.includes(key)),
@@ -66,6 +53,5 @@ export {
   getPreviewSections,
   joinParts,
   sectionTitle,
-  skillGroups,
   splitSections,
 }

@@ -70,11 +70,8 @@ const SAMPLE_CV: Cv = {
       },
     ],
     skills: [
-      { id: 'sample-skill-1', name: 'React', category: 'technology' },
-      { id: 'sample-skill-2', name: 'TypeScript', category: 'technology' },
-      { id: 'sample-skill-3', name: 'CSS', category: 'technology' },
-      { id: 'sample-skill-4', name: 'Scrum', category: 'methodology' },
-      { id: 'sample-skill-5', name: 'Mentoring', category: 'competency' },
+      { id: 'sample-skills-1', title: 'Technologies', skills: ['React', 'TypeScript', 'CSS'] },
+      { id: 'sample-skills-2', title: 'Soft skills', skills: ['Scrum', 'Mentoring'] },
     ],
     languages: [
       { id: 'sample-language-1', code: 'cs', level: 'native' },

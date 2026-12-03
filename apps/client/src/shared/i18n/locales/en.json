@@ -14,7 +14,8 @@
     "somethingWentWrong": "Something went wrong. Please try again.",
     "cancel": "Cancel",
     "save": "Save",
-    "clear": "Clear"
+    "clear": "Clear",
+    "enterToAdd": "Enter to add “{{value}}”"
   },
   "language": {
     "label": "Language"
@@ -641,7 +642,13 @@
       },
       "datePlaceholder": "YYYY-MM",
       "present": "Present",
-      "skillPlaceholder": "Type and press Enter",
+      "skillPlaceholder": "Start typing a skill…",
+      "skillGroup": "Group name",
+      "addSkillGroup": "Add group",
+      "removeSkillGroup": "Remove group",
+      "renameSkillGroup": "Rename group",
+      "saveSkillGroup": "Save group name",
+      "emptySkillGroup": "No skills yet. For example: React, Figma",
       "addExperience": "Add experience",
       "addEducation": "Add education",
       "addProject": "Add project",

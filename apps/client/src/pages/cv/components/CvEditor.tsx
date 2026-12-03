@@ -10,6 +10,7 @@ import {
   CUSTOM_SECTION_PREFIX,
   cvSchema,
   isSectionFilled,
+  SKILL_CATEGORIES,
   type Cv,
   type CvSectionKey,
   type SavedCv,
@@ -122,6 +123,17 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
       case 'publications':
         setValue(`content.${key}`, [emptyTitledItem()], { shouldDirty: true })
         pendingFocus.current = `content.${key}.0.name`
+        break
+      case 'skills':
+        setValue(
+          'content.skills',
+          SKILL_CATEGORIES.map((category) => ({
+            id: newId(),
+            title: t(`cv.skillCategories.${category}`),
+            skills: [],
+          })),
+          { shouldDirty: true },
+        )
         break
       case 'interests':
         setValue('content.interests', [{ id: newId(), text: '' }], { shouldDirty: true })

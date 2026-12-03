@@ -113,6 +113,7 @@ export const useCreateCv = () => {
   return useMutation({
     mutationFn: createCv,
     onSuccess: (cv) => {
+      toast.success(i18n.t('cv.save.success'))
       queryClient.setQueryData(cvKeys.detail(cv.id), cv)
       queryClient.invalidateQueries({ queryKey: cvKeys.base })
     },
@@ -125,6 +126,7 @@ export const useSaveCv = () => {
   return useMutation({
     mutationFn: saveCv,
     onSuccess: (cv) => {
+      toast.success(i18n.t('cv.save.success'))
       queryClient.setQueryData(cvKeys.detail(cv.id), cv)
       queryClient.invalidateQueries({ queryKey: cvKeys.base })
       queryClient.invalidateQueries({ queryKey: cvKeys.optimized })

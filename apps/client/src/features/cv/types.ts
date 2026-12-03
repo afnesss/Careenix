@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { educationSchema, languageLevelSchema } from '@/features/preferences/types'
+import { isPhoneValid } from '@/shared/lib/phone'
 
 const DATE_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$/
 
@@ -21,7 +22,10 @@ export const cvPersonalSchema = z.object({
   city: optionalText,
   countryCode: countryCodeSchema,
   links: z.array(cvLinkSchema),
-})
+}).refine(
+  (personal) => !personal.phone || isPhoneValid(personal.phone, personal.countryCode),
+  { path: ['phone'], message: 'cv.validation.phone' },
+)
 
 export const cvTextItemSchema = z.object({
   id: requiredText,

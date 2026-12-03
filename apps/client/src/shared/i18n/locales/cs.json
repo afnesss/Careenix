@@ -684,7 +684,11 @@
       "required": "Povinné pole",
       "dateFormat": "Použijte RRRR nebo RRRR-MM",
       "email": "Zadejte platný e-mail",
-      "countryCode": "Použijte dvoupísmenný kód"
+      "countryCode": "Použijte dvoupísmenný kód",
+      "phone": "Zadejte platné telefonní číslo"
+    },
+    "save": {
+      "success": "CV uloženo"
     },
     "rename": {
       "success": "CV přejmenováno",

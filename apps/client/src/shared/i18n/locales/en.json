@@ -674,7 +674,11 @@
       "required": "Required",
       "dateFormat": "Use YYYY or YYYY-MM",
       "email": "Enter a valid email",
-      "countryCode": "Use a 2-letter code"
+      "countryCode": "Use a 2-letter code",
+      "phone": "Enter a valid phone number"
+    },
+    "save": {
+      "success": "CV saved"
     },
     "rename": {
       "success": "CV renamed",

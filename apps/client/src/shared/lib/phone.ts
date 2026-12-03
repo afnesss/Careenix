@@ -25,4 +25,8 @@ function isPhoneTooLong(previous: string, next: string, country: string | null |
   )
 }
 
-export { formatPhone, isPhoneTooLong }
+function isPhoneValid(value: string, country: string | null | undefined) {
+  return isValidPhoneNumber(value, (country ?? DEFAULT_COUNTRY) as CountryCode)
+}
+
+export { formatPhone, isPhoneTooLong, isPhoneValid }

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { Cv, CvLanguage } from '@/features/cv/types'
 import { LanguagesField } from '@/features/preferences/components/LanguagesField'
 import type { LanguagePreference } from '@/features/preferences/types'
+import { LANGUAGE_CODES } from '@/shared/lib/languages'
 import { EditorSection } from '../EditorSection'
 import { newId } from '../fields'
 
@@ -45,7 +46,12 @@ function LanguagesSection() {
       icon={Languages}
       count={rows.filter((row) => row.code).length}
     >
-      <LanguagesField value={rows} onChange={handleChange} />
+      <LanguagesField
+        value={rows}
+        onChange={handleChange}
+        codes={LANGUAGE_CODES}
+        openOnEmpty={false}
+      />
     </EditorSection>
   )
 }

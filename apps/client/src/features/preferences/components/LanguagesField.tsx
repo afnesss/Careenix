@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { languageName } from '@/shared/lib/languages'
 import { Button } from '@/shared/ui/button'
 import { LANGUAGE_CODES, LANGUAGE_LEVELS } from '../mockOptions'
 import type { LanguageLevel, LanguagePreference } from '../types'
@@ -9,11 +10,18 @@ import { SingleCombobox } from '@/shared/ui/single-combobox'
 type LanguagesFieldProps = {
   value: LanguagePreference[]
   onChange: (value: LanguagePreference[]) => void
+  codes?: string[]
+  openOnEmpty?: boolean
 }
 
-function LanguagesField({ value, onChange }: LanguagesFieldProps) {
-  const { t } = useTranslation()
-  const isFull = value.length >= LANGUAGE_CODES.length
+function LanguagesField({
+  value,
+  onChange,
+  codes = LANGUAGE_CODES,
+  openOnEmpty = true,
+}: LanguagesFieldProps) {
+  const { t, i18n } = useTranslation()
+  const isFull = value.length >= codes.length
 
   function updateRow(index: number, patch: Partial<LanguagePreference>) {
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
@@ -32,7 +40,7 @@ function LanguagesField({ value, onChange }: LanguagesFieldProps) {
     <div className="flex flex-col items-start gap-2">
       {rows.map((row, index) => {
         const usedElsewhere = value.filter((_, i) => i !== index).map((other) => other.code)
-        const available = LANGUAGE_CODES.filter((code) => !usedElsewhere.includes(code))
+        const available = codes.filter((code) => !usedElsewhere.includes(code))
 
 
         return (
@@ -42,8 +50,9 @@ function LanguagesField({ value, onChange }: LanguagesFieldProps) {
               items={available}
               value={row.code || null}
               onChange={(code) => updateRow(index, { code: code ?? '' })}
-              getLabel={(code) => t(`languageName.${code}`, { defaultValue: code })}
+              getLabel={(code) => languageName(code, i18n.resolvedLanguage ?? 'en')}
               placeholder={t('search.panel.language')}
+              openOnEmpty={openOnEmpty}
             />
             <SingleCombobox
               aria-label={t('search.panel.level')}

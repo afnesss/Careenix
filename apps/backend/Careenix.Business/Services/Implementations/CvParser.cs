@@ -28,6 +28,7 @@ public sealed class CvParser(
         Skill category: "technology" for technologies, tools, platforms and languages (e.g. AWS, Kubernetes, SQL, Excel); "methodology" for methodologies, frameworks for working, standards and regulations (e.g. Scrum, ITIL, TOGAF, ISO/IEC 27001, GDPR); "competency" for everything else, such as professional and soft skills (e.g. risk management, team building, communication).
         Language level: map the proficiency stated in the CV to a CEFR level (a1–c2) or "native", whatever language or wording the CV uses (e.g. "рідна" or "mother tongue" → native, "upper-intermediate" → b2). Use null if no level is stated.
         Section titles: the heading of each section as written in the CV, but in sentence case, not ALL CAPS (e.g. "PRACOVNÍ ZKUŠENOSTI" → "Pracovní zkušenosti").
+        Custom sections: only for CV sections that do not correspond to any of these standard sections: {string.Join(", ", CvSections.All)}, even if that standard section is not part of the schema you were given (e.g. a profile, about me or professional summary section is "summary", never a custom section).
         Section order: the keys of all sections in the order they appear in the CV, using only these keys: {string.Join(", ", CvSections.All)}. For a custom section use "{CvSections.CustomPrefix}" followed by its zero-based index in customSections (e.g. "{CvSections.CustomPrefix}0"). Never use the section headings.
 
         Extract only the sections present in the schema

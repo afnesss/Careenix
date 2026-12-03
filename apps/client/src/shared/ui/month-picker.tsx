@@ -4,6 +4,7 @@ import { Button } from "./button";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn";
+import { formatMonthYear } from "../lib/date";
 
 type YearPickerProps = {
     value: number
@@ -134,10 +135,7 @@ function MonthYearPicker({ id, value, onChange, placeholder }: MonthYearPickerPr
     const year = selectedYear || new Date().getFullYear()
     const [viewYear, setViewYear] = useState(year)
 
-    const label = month
-        ? new Intl.DateTimeFormat(i18n.resolvedLanguage ?? "en", { month: "short", year: "numeric" })
-            .format(new Date(year, month - 1, 1))
-        : value
+    const label = value && formatMonthYear(value, i18n.resolvedLanguage ?? "en")
 
     const openChange = (next: boolean) => {
         if (next) setViewYear(year)

@@ -16,7 +16,7 @@ function ItemCard({
   children: ReactNode
 }) {
   return (
-    <div className="border-border-ui bg-bg flex flex-col gap-4 rounded-xl border p-4">
+    <div className=" bg-bg flex flex-col gap-4 rounded-xl p-4">
       <div className="flex items-center justify-between gap-3">
         <span
           aria-hidden="true"

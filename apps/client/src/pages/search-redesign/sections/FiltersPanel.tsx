@@ -19,7 +19,6 @@ import { REMOTE_TYPES } from '@/features/vacancies/constants'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { TagInput } from '@/shared/ui/tag-input'
 import { MultiSelect } from '@/shared/ui/multi-select'
 import { ChipToggleGroup } from '../components/ChipToggleGroup'
 import { FilterSection } from '../components/FilterSection'
@@ -135,14 +134,13 @@ function FiltersPanel({
       <div className="flex-1 divide-y divide-border-ui overflow-y-auto overscroll-contain px-4 py-4 lg:px-5">
         <div className="flex flex-col gap-4 pb-4">
           <PreferenceField label={t('search.panel.desiredRole')} htmlFor="rd-roles">
-            <TagInput
+            <MultiSelect
               id="rd-roles"
+              freeText
+              options={[]}
               value={selectedFilters.desiredRoles}
               onChange={(next) => onUpdate('desiredRoles', next)}
               placeholder={t('search.panel.desiredRolePlaceholder')}
-              addLabel={t('common.add')}
-              getRemoveLabel={(item) => t('common.removeItem', { item })}
-              max={5}
             />
           </PreferenceField>
 

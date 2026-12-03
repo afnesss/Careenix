@@ -15,6 +15,7 @@
     "cancel": "Zrušit",
     "save": "Uložit",
     "clear": "Vymazat",
+    "addValue": "Přidat „{{value}}“",
     "enterToAdd": "Enter pro přidání „{{value}}“"
   },
   "language": {
@@ -581,7 +582,8 @@
     "templates": {
       "classic": "Klasická",
       "modern": "Moderní",
-      "two-column": "Dvousloupcová"
+      "two-column": "Dvousloupcová",
+      "banner": "S hlavičkou"
     },
     "editor": {
       "back": "Moje CV",
@@ -626,6 +628,8 @@
         "phone": "Telefon",
         "city": "Město",
         "countryCode": "Země",
+        "links": "Odkazy",
+        "linkType": "Název",
         "countryPlaceholder": "Začněte psát název země",
         "summary": "Krátké shrnutí",
         "jobTitle": "Pozice",
@@ -668,6 +672,8 @@
       "addPublication": "Přidat publikaci",
       "addInterest": "Přidat zájem",
       "addItem": "Přidat položku",
+      "addLink": "Přidat odkaz",
+      "removeLink": "Odebrat odkaz",
       "addSection": "Přidat sekci",
       "customSection": "Vlastní sekce",
       "newSection": "Nová sekce",

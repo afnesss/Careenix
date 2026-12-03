@@ -21,7 +21,7 @@ function AddSectionMenu({
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <Button type="button" variant="secondary" icon={Plus} size="lg">
+        <Button type="button" variant="dashed" icon={Plus} size="lg">
           {t('cv.editor.addSection')}
         </Button>
       </DropdownMenu.Trigger>

@@ -74,7 +74,7 @@ function SingleCombobox({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         placeholder={placeholder}
-        showClear={clearable && value !== null}
+        showClear={clearable && openOnEmpty && value !== null}
         showTrigger={openOnEmpty}
         className={cn('w-full', className)}
       >

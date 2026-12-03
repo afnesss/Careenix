@@ -113,10 +113,9 @@ function ExperienceSection({ section }: { section: ExperienceSectionKey }) {
 
       <Button
         type="button"
-        variant="secondary"
-        size="sm"
+        variant="dashed"
         icon={Plus}
-        className="self-start"
+        className="w-full"
         onClick={() => append(emptyExperience())}
       >
         {t(addLabel)}

@@ -15,6 +15,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "clear": "Clear",
+    "addValue": "Add “{{value}}”",
     "enterToAdd": "Enter to add “{{value}}”"
   },
   "language": {
@@ -571,7 +572,8 @@
     "templates": {
       "classic": "Classic",
       "modern": "Modern",
-      "two-column": "Two-column"
+      "two-column": "Two-column",
+      "banner": "Banner"
     },
     "editor": {
       "back": "My CVs",
@@ -616,6 +618,8 @@
         "phone": "Phone",
         "city": "City",
         "countryCode": "Country",
+        "links": "Links",
+        "linkType": "Label",
         "countryPlaceholder": "Start typing a country",
         "summary": "Short summary",
         "jobTitle": "Job title",
@@ -658,6 +662,8 @@
       "addPublication": "Add publication",
       "addInterest": "Add interest",
       "addItem": "Add item",
+      "addLink": "Add link",
+      "removeLink": "Remove link",
       "addSection": "Add section",
       "customSection": "Custom section",
       "newSection": "New section",

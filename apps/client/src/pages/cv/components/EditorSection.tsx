@@ -109,8 +109,14 @@ function EditorSectionCard({
 }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
+
+
   const sectionRef = useRef<HTMLDivElement>(null)
   const isNew = useContext(NewSectionContext) === sectionKey
+  const [open, setOpen] = useState(defaultOpen || isNew)
+  const { getFieldState, formState } = useFormContext<Cv>()
+  const hasError = getFieldState('content.experience', formState).invalid
+
   const {
     control,
     formState: { submitCount },
@@ -121,6 +127,15 @@ function EditorSectionCard({
     sectionKey !== undefined &&
     content.sectionOrder.includes(sectionKey) &&
     !isSectionFilled(content, sectionKey)//empty section is not allowed
+
+
+  //pocet toho kolikrat clicked submit vs jeslti uz byla kontrola, kdyz ne - otevrit, kdyz ano a rucne zavreli - nechat,
+  //kdyz bude pristi kontrola tak otevrit zase
+  const [checkedSubmit, setCheckedSubmit] = useState(submitCount)
+  if (submitCount !== checkedSubmit) {
+    setCheckedSubmit(submitCount)
+    if (hasError || isEmpty) setOpen(true)
+  }
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.animationName !== 'collapsible-down') return
@@ -143,7 +158,8 @@ function EditorSectionCard({
   return (
     <Collapsible.Root
       ref={sectionRef}
-      defaultOpen={defaultOpen || isNew}
+      open={open}
+      onOpenChange={setOpen}
       className="group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none"
     >
       <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">

@@ -96,10 +96,9 @@ function TitledItemsSection({ section }: { section: TitledItemsSectionKey }) {
 
       <Button
         type="button"
-        variant="secondary"
-        size="sm"
+        variant="dashed"
         icon={Plus}
-        className="self-start"
+        className="w-full"
         onClick={() => append(emptyTitledItem())}
       >
         {t(addLabel)}

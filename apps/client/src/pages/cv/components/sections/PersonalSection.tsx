@@ -1,5 +1,5 @@
-import { BriefcaseBusiness, Globe, Mail, MapPin, Phone, UserRound } from 'lucide-react'
-import { Controller, useFormContext, useWatch } from 'react-hook-form'
+import { BriefcaseBusiness, Globe, Mail, MapPin, Phone, Plus, UserRound, X } from 'lucide-react'
+import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import type { Cv } from '@/features/cv/types'
@@ -11,6 +11,68 @@ import { COUNTRY_CODES } from '@/shared/lib/countries'
 import { Label } from '@/shared/ui/label'
 import { SingleCombobox } from '@/shared/ui/single-combobox'
 import { formatPhone, isPhoneTooLong } from '@/shared/lib/phone'
+import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
+import { Tooltip } from '@/shared/ui/tooltip'
+
+function LinksField() {
+  const { t } = useTranslation()
+  const errorText = useErrorText()
+  const { control, register, formState } = useFormContext<Cv>()
+  const { fields, append, remove } = useFieldArray({ control, name: 'personal.links', keyName: 'key' })
+  const linkErrors = formState.errors.personal?.links
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label>{t('cv.editor.fields.links')}</Label>
+      {fields.map((field, index) => {
+        const error = linkErrors?.[index]?.type ?? linkErrors?.[index]?.url
+
+        return (
+          <div key={field.key} className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Input
+                aria-label={t('cv.editor.fields.linkType')}
+                placeholder="LinkedIn"
+                aria-invalid={linkErrors?.[index]?.type ? true : undefined}
+                className="w-1/3"
+                {...register(`personal.links.${index}.type`)}
+              />
+              <Input
+                type="url"
+                aria-label={t('cv.editor.fields.url')}
+                placeholder="https://"
+                aria-invalid={linkErrors?.[index]?.url ? true : undefined}
+                {...register(`personal.links.${index}.url`)}
+              />
+              <Tooltip content={t('cv.editor.removeLink')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  icon={X}
+                  aria-label={t('cv.editor.removeLink')}
+                  onClick={() => remove(index)}
+                />
+              </Tooltip>
+            </div>
+            {error && <p className="text-error text-xs">{errorText(error)}</p>}
+          </div>
+        )
+      })}
+      <Button
+        type="button"
+        variant="underlined"
+        size="sm"
+        icon={Plus}
+        className="self-start px-0"
+        onClick={() => append({ type: '', url: '' })}
+      >
+        {t('cv.editor.addLink')}
+      </Button>
+    </div>
+  )
+}
 
 function PersonalSection() {
   const { t, i18n } = useTranslation()
@@ -113,6 +175,7 @@ function PersonalSection() {
           )}
         />
       </div>
+      <LinksField />
     </EditorSection>
   )
 }

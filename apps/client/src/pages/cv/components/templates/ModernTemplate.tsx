@@ -1,6 +1,6 @@
 import { CvHeader, cvTheme, TemplateSection, type TemplateProps } from './blocks'
 
-const TITLE = 'mb-[0.4em] text-[1.05em] font-bold text-(--cv-accent)'
+const TITLE = 'mb-[0.3em] text-[0.9em] font-bold text-(--cv-accent)'
 
 function ModernTemplate({ cv, t, sections, name }: TemplateProps) {
   return (

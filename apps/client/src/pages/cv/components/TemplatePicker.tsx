@@ -1,8 +1,10 @@
-import { Check, ImageIcon } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { SAMPLE_CV } from '@/features/cv/lib/sampleCv'
 import { CV_TEMPLATES } from '@/features/cv/lib/templates'
 import { cn } from '@/shared/lib/cn'
+import { CvPreview } from './CvPreview'
 
 function TemplatePicker({
   value,
@@ -43,11 +45,11 @@ function TemplatePicker({
             <span
               aria-hidden="true"
               className={cn(
-                'relative flex aspect-3/4 w-full items-center justify-center rounded-lg transition-colors duration-150',
-                isActive ? 'bg-soft text-soft-ink' : 'bg-surface-tint text-text-muted',
+                'pointer-events-none relative w-full rounded-lg transition-colors duration-150',
+                isActive ? 'bg-soft' : 'bg-surface-tint',
               )}
             >
-              <ImageIcon className="size-6" />
+              <CvPreview cv={{ ...SAMPLE_CV, templateId: id }} />
               {isActive && (
                 <span className="bg-gold text-chrome absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full shadow-md">
                   <Check className="size-3" />

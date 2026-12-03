@@ -4,7 +4,7 @@ import { CvHeader, cvTheme, TemplateSection, type TemplateProps } from './blocks
 const SIDEBAR_KEYS = ['skills', 'languages', 'education']
 
 const TITLE =
-  'mb-[0.5em] text-[0.8em] font-bold tracking-widest text-(--cv-accent) uppercase'
+  'mb-[0.5em] text-[0.9em] font-bold tracking-widest text-(--cv-accent) uppercase'
 
 function TwoColumnTemplate({ cv, t, sections, name }: TemplateProps) {
   const hasSummary = sections.includes('summary')
@@ -28,11 +28,11 @@ function TwoColumnTemplate({ cv, t, sections, name }: TemplateProps) {
       <div className="px-[4%] pt-[5%] pb-[1.2em] bg-gray-100">
         <CvHeader cv={cv} name={name} />
         {hasSummary && (
-          <p className="mt-[0.8em] whitespace-pre-line">{cv.content.summary}</p>
+          <p className="mt-[0.8em] text-[0.8em] whitespace-pre-line">{cv.content.summary}</p>
         )}
       </div>
       <div className="flex flex-1">
-        <aside className="flex w-1/3 flex-col gap-[1.2em] bg-slate-100 p-[4%] pr-[5%]">
+        <aside className="flex w-1/3 flex-col gap-[1.2em] bg-slate-100 p-[4%] pr-[3%]">
           {sidebar.map((key) => renderSection(key, true))}
         </aside>
         <main className="flex flex-1 flex-col gap-[1.2em] p-[4%] pr-[5%]">

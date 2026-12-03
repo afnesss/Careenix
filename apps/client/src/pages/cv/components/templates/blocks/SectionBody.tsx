@@ -33,8 +33,10 @@ function SectionBody({
       return content[sectionKey].map((item) => (
         <Entry
           key={item.id}
-          title={joinParts([item.title, item.company])}
-          meta={joinParts([formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language), item.city])}
+          compact={compact}
+          title={item.title}
+          date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
+          meta={joinParts([item.company, item.city])}
           description={item.description}
           highlights={item.highlights}
         />
@@ -44,11 +46,10 @@ function SectionBody({
       return content.education.map((item) => (
         <Entry
           key={item.id}
+          compact={compact}
           title={item.institution}
-          meta={joinParts([
-            joinParts([item.degree, item.field], ', '),
-            formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language),
-          ])}
+          date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
+          meta={joinParts([item.degree, item.field], ', ')}
         />
       ))
 
@@ -56,8 +57,10 @@ function SectionBody({
       return content.projects.map((item) => (
         <Entry
           key={item.id}
+          compact={compact}
           title={item.name}
-          meta={joinParts([formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language), item.url])}
+          date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
+          meta={item.url ?? undefined}
           description={item.description}
           highlights={item.highlights}
         />
@@ -69,8 +72,10 @@ function SectionBody({
       return content[sectionKey].map((item) => (
         <Entry
           key={item.id}
+          compact={compact}
           title={item.name}
-          meta={joinParts([item.issuer, item.date && formatMonthYear(item.date, content.language), item.url])}
+          date={item.date && formatMonthYear(item.date, content.language)}
+          meta={joinParts([item.issuer, item.url])}
           description={item.description}
         />
       ))

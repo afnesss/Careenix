@@ -20,7 +20,7 @@ function TemplateSection({
   return (
     <section>
       <h3 className={titleClassName}>{sectionTitle(cv.content, sectionKey, t)}</h3>
-      <div className="flex flex-col gap-[0.6em]">
+      <div className="flex flex-col gap-[0.6em] text-[0.8em]">
         <SectionBody cv={cv} t={t} sectionKey={sectionKey} compact={compact} />
       </div>
     </section>

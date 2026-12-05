@@ -2,11 +2,13 @@ using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
+[AllowAnonymous]
 public class VacanciesController(IVacancyService vacancyService, IFilterOptionsService filterOptionsService) : ApiControllerBase
 {
     [HttpGet("match")]
@@ -14,7 +16,9 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
     {
         var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        var response = await vacancyService.GetBestVacancies(userId);
+        var response = userId is null
+            ? await vacancyService.GetLatestVacancies()
+            : await vacancyService.GetBestVacancies(userId);
         return Ok(response);
     }
 

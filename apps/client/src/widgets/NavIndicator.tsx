@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-type IndicatorPosition = { left: number; top: number; width: number }
+import { cn } from '@/shared/lib/cn'
+
+type IndicatorPosition = { left: number; top: number; width: number; visible: boolean }
 
 function useNavIndicator(activeKey: string | null) {
   const { i18n } = useTranslation()
@@ -12,7 +14,7 @@ function useNavIndicator(activeKey: string | null) {
     const item = activeKey ? itemRefs.current[activeKey] : null
 
     if (!item) {
-      setPosition(null)
+      setPosition((prev) => prev && { ...prev, visible: false })
       return
     }
 
@@ -25,6 +27,7 @@ function useNavIndicator(activeKey: string | null) {
       left: item.offsetLeft + paddingLeft,
       top: item.offsetTop + item.offsetHeight - paddingBottom + 2,
       width: item.offsetWidth - paddingLeft - paddingRight,
+      visible: true,
     })
   }, [activeKey, i18n.language])
 
@@ -41,7 +44,11 @@ function NavIndicator({ position }: { position: IndicatorPosition | null }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-soft-ink pointer-events-none absolute top-0 left-0 h-0.5 rounded-full transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
+      className={cn(
+        'bg-soft-ink pointer-events-none absolute top-0 left-0 h-0.5 rounded-full',
+        'transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none',
+        !position.visible && 'opacity-0',
+      )}
       style={{
         width: position.width,
         transform: `translate(${position.left}px, ${position.top}px)`,

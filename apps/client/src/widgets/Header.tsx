@@ -1,14 +1,12 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
-import { useSession } from '@/features/auth/session'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
-import { AppHeader } from './AppHeader'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavIndicator, useNavIndicator } from './NavIndicator'
 import { ThemeToggle } from './ThemeToggle'
@@ -21,18 +19,37 @@ const navLinkClasses = cn(
 )
 
 const NAV_LINKS = [
-  { labelKey: 'header.nav.features', href: '#features' },
-  { labelKey: 'header.nav.howItHelps', href: '#how-it-helps' },
+  { labelKey: 'header.nav.features', href: '/#features' },
+  { labelKey: 'header.nav.howItHelps', href: '/#how-it-helps' },
   // { labelKey: 'header.nav.components', href: '/ui-preview' },
   { labelKey: 'header.nav.jobs', href: '/jobs' },
 ]
 
-const SECTION_IDS = NAV_LINKS.filter((link) => link.href.startsWith('#')).map((link) =>
-  link.href.slice(1),
-)
+const sectionOf = (href: string) => href.split('#')[1]
 
-function useActiveSection(ids: string[]) {
+const SECTION_IDS = NAV_LINKS.map((link) => sectionOf(link.href)).filter(Boolean)
+
+const SCROLL_SETTLE_MS = 150
+
+function useActiveSection(ids: string[], pathname: string) {
   const [active, setActive] = useState<string | null>(null)
+  const [target, setTarget] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!target) return
+
+    let timer = setTimeout(() => setTarget(null), SCROLL_SETTLE_MS)
+    const onScroll = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setTarget(null), SCROLL_SETTLE_MS)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [target])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -50,10 +67,13 @@ function useActiveSection(ids: string[]) {
       if (section) observer.observe(section)
     }
 
-    return () => observer.disconnect()
-  }, [ids])
+    return () => {
+      observer.disconnect()
+      setActive(null)
+    }
+  }, [ids, pathname])
 
-  return active
+  return { activeSection: target ?? active, scrollToSection: setTarget }
 }
 
 const logoClasses = cn(
@@ -65,11 +85,15 @@ function Header({ minimal = false }: { minimal?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
-  const { data: user } = useSession()
-  const activeSection = useActiveSection(SECTION_IDS)
-  const { position, register } = useNavIndicator(activeSection && `#${activeSection}`)
-
-  if (user) return <AppHeader user={user} />
+  const { pathname } = useLocation()
+  const { activeSection, scrollToSection } = useActiveSection(SECTION_IDS, pathname)
+  const activeHref =
+    NAV_LINKS.find(({ href }) =>
+      activeSection
+        ? sectionOf(href) === activeSection
+        : !href.includes('#') && (pathname === href || pathname.startsWith(`${href}/`)),
+    )?.href ?? null
+  const { position, register } = useNavIndicator(activeHref)
 
   return (
     <>
@@ -81,9 +105,9 @@ function Header({ minimal = false }: { minimal?: boolean }) {
                 Careenix
               </Link>
             ) : (
-              <a href="#main" className={logoClasses}>
+              <Link to="/#main" className={logoClasses}>
                 Careenix
-              </a>
+              </Link>
             )}
 
             {!minimal && (
@@ -92,17 +116,18 @@ function Header({ minimal = false }: { minimal?: boolean }) {
                 className="relative hidden items-center gap-8 md:flex"
               >
                 {NAV_LINKS.map((link) => (
-                  <a
+                  <Link
                     key={link.href}
                     ref={register(link.href)}
-                    href={link.href}
+                    to={link.href}
+                    onClick={() => scrollToSection(sectionOf(link.href) ?? null)}
                     className={cn(
                       navLinkClasses,
-                      link.href === `#${activeSection}` && 'text-soft-ink',
+                      link.href === activeHref && 'text-soft-ink',
                     )}
                   >
                     {t(link.labelKey)}
-                  </a>
+                  </Link>
                 ))}
 
                 <NavIndicator position={position} />
@@ -160,16 +185,17 @@ function Header({ minimal = false }: { minimal?: boolean }) {
                 <Container className="flex flex-col gap-3 py-4">
                   <nav aria-label={t('header.sectionNav')} className="flex flex-col gap-3">
                     {NAV_LINKS.map((link) => (
-                      <a key={link.href} href={link.href} className={navLinkClasses}>
+                      <Link
+                        key={link.href}
+                        to={link.href}
+                        onClick={() => scrollToSection(sectionOf(link.href) ?? null)}
+                        className={cn(navLinkClasses, link.href === activeHref && 'text-soft-ink')}
+                      >
                         {t(link.labelKey)}
-                      </a>
+                      </Link>
                     ))}
                   </nav>
 
-                  {/* <div className="flex items-center justify-between gap-3 border-t border-border-ui pt-3 sm:hidden">
-                    <span className="text-sm text-text-muted">{t('language.label')}</span>
-                    <LanguageSwitcher />
-                  </div> */}
                   <div className='grid grid-cols-2 gap-5'>
                     <Button variant="secondary" size="lg" onClick={() => openAuth('login')}>
                       {t('common.logIn')}

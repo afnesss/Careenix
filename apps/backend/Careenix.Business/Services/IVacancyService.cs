@@ -5,4 +5,6 @@ namespace Careenix.Business.Services;
 public interface IVacancyService
 {
     Task<MatchedVacancy[]> GetBestVacancies(string? userId);
+
+    Task<MatchedVacancy[]> GetLatestVacancies();
 }

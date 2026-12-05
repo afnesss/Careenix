@@ -13,7 +13,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 {
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
-    private const int resultLimit = 30;
+    private const int resultLimit = 20;
     private const double minSimilarity = 0.45;
 
     public async Task<MatchedVacancy[]> GetBestVacancies(string? userId)
@@ -137,23 +137,42 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             .Take(resultLimit)
             .ToArrayAsync();
 
-        return [.. scored.Select(x => new MatchedVacancy(
-            x.Vacancy.Id,
-            x.Vacancy.Title,
-            new CompanyInfo(x.Vacancy.Company, x.Vacancy.CompanyLogoUrl),
-            new SourceInfo(x.SourceName, x.SourceLogoUrl),
-            new LocationInfo(x.Vacancy.City, x.Vacancy.CountryCode, x.Vacancy.RemoteType),
-            x.Vacancy.SalaryMin is null && x.Vacancy.SalaryMax is null
-                ? null
-                : new SalaryInfo(x.Vacancy.SalaryMin, x.Vacancy.SalaryMax, x.Vacancy.Currency, x.Vacancy.SalaryUnit),
-            x.Vacancy.EmploymentType,
-            x.Vacancy.Seniority,
-            x.Vacancy.Technologies,
-            x.Vacancy.Language,
-            x.Vacancy.Education,
-            x.Vacancy.PostedAt,
+        return [.. scored.Select(x => ToMatchedVacancy(
+            x.Vacancy,
+            x.SourceName,
+            x.SourceLogoUrl,
             BuildMatch(x.Vacancy, x.Score, maxScore, preferences, acceptedEmployment, satisfiedEducation, satisfiedLanguage)))];
     }
+
+    public async Task<MatchedVacancy[]> GetLatestVacancies()
+    {
+        var latest = await db.Vacancies
+            .Where(v => v.IsActive)
+            .OrderByDescending(v => v.PostedAt ?? v.CreatedAt)
+            .Select(v => new { Vacancy = v, SourceName = v.Source.Name, SourceLogoUrl = v.Source.LogoUrl })
+            .Take(resultLimit)
+            .ToArrayAsync();
+
+        return [.. latest.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, null))];
+    }
+
+    private static MatchedVacancy ToMatchedVacancy(Vacancy vacancy, string sourceName, string? sourceLogoUrl, MatchInfo? match) =>
+        new(
+            vacancy.Id,
+            vacancy.Title,
+            new CompanyInfo(vacancy.Company, vacancy.CompanyLogoUrl),
+            new SourceInfo(sourceName, sourceLogoUrl),
+            new LocationInfo(vacancy.City, vacancy.CountryCode, vacancy.RemoteType),
+            vacancy.SalaryMin is null && vacancy.SalaryMax is null
+                ? null
+                : new SalaryInfo(vacancy.SalaryMin, vacancy.SalaryMax, vacancy.Currency, vacancy.SalaryUnit),
+            vacancy.EmploymentType,
+            vacancy.Seniority,
+            vacancy.Technologies,
+            vacancy.Language,
+            vacancy.Education,
+            vacancy.PostedAt,
+            match);
 
     private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, decimal maxScore, Preferences preferences, string[] acceptedEmployment, string[] satisfiedEducation, string[] satisfiedLanguage)
     {

@@ -11,6 +11,8 @@ import { getActiveFilters, type UpdatePreference } from './lib/filters'
 import { FiltersPanel } from './sections/FiltersPanel'
 import { ResultsHeader } from './sections/ResultsHeader'
 import { ResultsList } from './sections/ResultsList'
+import { useSession } from '@/features/auth/session'
+import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
 
 
 function JobsPage() {
@@ -44,7 +46,14 @@ function JobsPage() {
 
   const activeFilters = getActiveFilters(form, t)
 
+  const { data: user } = useSession()
+  const { openAuth } = useAuthDialog()
+
   function handleSearch() {
+    if (!user) {
+      openAuth('login')
+      return
+    }
     setIsFiltersOpen(false)
     savePreferences.mutate(toDto(form))
   }

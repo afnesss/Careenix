@@ -37,21 +37,23 @@ const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      { index: true, element: <HomePage /> },
       { path: '/confirm-email', element: <ConfirmEmailPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
       {
         element: <SessionHeaderLayout />,
-        children: [{ path: '/jobs', element: <JobsPage /> }],
-      },
-      {
-        element: <ProtectedRoute />,
         children: [
-          { path: '/cv', element: <CvListPage /> },
-          { path: '/cv/:id', element: <CvEditorPage /> },
+          { index: true, element: <HomePage /> },
+          { path: '/jobs', element: <JobsPage /> },
+          {
+            element: <ProtectedRoute />,
+            children: [
+              { path: '/cv', element: <CvListPage /> },
+              { path: '/cv/:id', element: <CvEditorPage /> },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

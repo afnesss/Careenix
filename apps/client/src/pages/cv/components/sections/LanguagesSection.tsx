@@ -1,7 +1,6 @@
 import { Languages } from 'lucide-react'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
 
 import type { Cv, CvLanguage } from '@/features/cv/types'
 import { LanguagesField } from '@/features/preferences/components/LanguagesField'
@@ -27,7 +26,6 @@ function toLanguages(rows: Row[]): CvLanguage[] {
 }
 
 function LanguagesSection() {
-  const { t } = useTranslation()
   const { getValues, setValue } = useFormContext<Cv>()
   const [rows, setRows] = useState<Row[]>(() => toRows(getValues('content.languages')))
 

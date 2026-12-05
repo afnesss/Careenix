@@ -11,6 +11,7 @@
     "logIn": "Log in",
     "getStarted": "Get started",
     "backToCareenix": "Back to Careenix",
+    "tryAgain": "Try again",
     "somethingWentWrong": "Something went wrong. Please try again.",
     "cancel": "Cancel",
     "save": "Save",
@@ -125,6 +126,10 @@
     }
   },
   "auth": {
+    "sessionError": {
+      "title": "Couldn't load your account",
+      "description": "Check your connection and try again."
+    },
     "dialog": {
       "login": {
         "title": "Welcome back",

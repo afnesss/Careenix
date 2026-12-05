@@ -20,6 +20,7 @@ import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { MultiSelect } from '@/shared/ui/multi-select'
+import { Tooltip } from '@/shared/ui/tooltip'
 import { ChipToggleGroup } from '../components/ChipToggleGroup'
 import { FilterSection } from '../components/FilterSection'
 import { SourcesList } from '../components/SourcesList'
@@ -101,7 +102,8 @@ function FiltersPanel({
         'flex-col bg-surface outline-none',
         'lg:flex lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border-ui lg:shadow-sm',
         isOpen ? 'flex max-lg:fixed max-lg:inset-0 max-lg:z-50' : 'max-lg:hidden',
-        isCollapsed && 'lg:hidden',
+        'lg:transition-[opacity,visibility] lg:duration-300 motion-reduce:transition-none',
+        isCollapsed && 'lg:invisible lg:opacity-0',
       )}
     >
       <div className="flex items-center justify-between gap-3 border-b border-border-ui px-4 py-3 lg:px-5">
@@ -115,23 +117,25 @@ function FiltersPanel({
           )}
         </h2>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-3">
           {activeCount > 0 && (
             <Button type="button" variant="underlined" size="sm" onClick={onClearAll} className='h-6 px-0'>
               {t('search.panel.clearAll')}
             </Button>
           )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            icon={PanelLeftClose}
-            aria-label={t('search.panel.collapse')}
-            aria-controls="filters-panel"
-            aria-expanded
-            className="hidden lg:inline-flex"
-            onClick={onCollapse}
-          />
+          <Tooltip content={t('search.panel.collapse')}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon-sm"
+              icon={PanelLeftClose}
+              aria-label={t('search.panel.collapse')}
+              aria-controls="filters-panel"
+              aria-expanded
+              className="hidden lg:inline-flex rounded-lg"
+              onClick={onCollapse}
+            />
+          </Tooltip>
           <Button
             type="button"
             variant="ghost"

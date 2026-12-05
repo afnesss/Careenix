@@ -117,7 +117,7 @@ function EditorSectionCard({
   const sectionRef = useRef<HTMLDivElement>(null)
   const isNew = useContext(NewSectionContext) === sectionKey
   const [open, setOpen] = useState(defaultOpen || isNew)
-  const isSortable = sectionKey !== 'personal'
+  const isSortable = sectionKey !== 'personal' && sectionKey !== 'summary'
   const { setNodeRef, transform, transition, attributes, listeners, isDragging } = useSortable({
     id: sectionKey,
     disabled: { draggable: !isSortable || open, droppable: !isSortable },

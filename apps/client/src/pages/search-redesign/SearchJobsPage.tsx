@@ -90,7 +90,14 @@ function SearchJobsPage() {
               applyLabel={applyLabel}
             />
 
-            <section aria-label={t('search.results')} className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+            <section
+              aria-label={t('search.results')}
+              className={cn(
+                'flex min-w-0 flex-col gap-4 lg:mx-auto lg:min-h-0 lg:w-full',
+                'lg:transition-[max-width] lg:duration-300 motion-reduce:transition-none',
+                isFiltersCollapsed ? 'lg:max-w-7xl' : 'lg:max-w-[1920px]',
+              )}
+            >
               <ResultsHeader
                 hasSearched={hasSearched}
                 count={vacancies.length}

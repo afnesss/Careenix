@@ -12,7 +12,7 @@ function NotFoundActions({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row', className)}>
       <Button size="lg" asChild className="w-full sm:w-auto">
-        <Link to="/search">
+        <Link to="/jobs">
           <Search aria-hidden="true" />
           {t('notFound.searchJobs')}
         </Link>

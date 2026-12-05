@@ -68,7 +68,7 @@ function TailoredCvsEmpty() {
         <p>{t('cv.list.optimizedEmpty')}</p>
       </div>
       <Button variant="primary" asChild className="self-start sm:self-auto">
-        <Link to="/search">
+        <Link to="/jobs">
           {t('cv.list.goToSearch')}
           <ArrowRight aria-hidden="true" />
         </Link>

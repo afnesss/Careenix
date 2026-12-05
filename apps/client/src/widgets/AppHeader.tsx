@@ -14,7 +14,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
 const APP_LINKS = [
-  { to: '/search', labelKey: 'header.nav.search' },
+  { to: '/jobs', labelKey: 'header.nav.jobs' },
   { to: '/cv', labelKey: 'header.nav.cv' },
 ]
 

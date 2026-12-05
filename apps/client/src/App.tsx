@@ -3,13 +3,15 @@ import { AuthDialog } from '@/features/auth/components/AuthDialog'
 import HomePage from './pages/home/HomePage'
 import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ResetPasswordPage from './pages/reset-password/ResetPasswordPage'
-import UiPreviewPage from './pages/ui-preview/UiPreviewPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
-import SearchJobsPage from './pages/search-redesign/SearchJobsPage'
+import JobsPage from './pages/jobs/JobsPage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
 import CvListPage from './pages/cv/CvListPage'
 import CvEditorPage from './pages/cv/CvEditorPage'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { useSession } from '@/features/auth/session'
+import { AppHeader } from '@/widgets/AppHeader'
+import { Header } from '@/widgets/Header'
 
 function RootLayout() {
   return (
@@ -20,6 +22,17 @@ function RootLayout() {
   )
 }
 
+function SessionHeaderLayout() {
+  const { data: user, isPending } = useSession()
+
+  return (
+    <>
+      {!isPending && (user ? <AppHeader user={user} /> : <Header />)}
+      <Outlet />
+    </>
+  )
+}
+
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -27,11 +40,13 @@ const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: '/confirm-email', element: <ConfirmEmailPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
-      { path: '/ui-preview', element: <UiPreviewPage /> },
+      {
+        element: <SessionHeaderLayout />,
+        children: [{ path: '/jobs', element: <JobsPage /> }],
+      },
       {
         element: <ProtectedRoute />,
         children: [
-          { path: '/search', element: <SearchJobsPage /> },
           { path: '/cv', element: <CvListPage /> },
           { path: '/cv/:id', element: <CvEditorPage /> },
         ],

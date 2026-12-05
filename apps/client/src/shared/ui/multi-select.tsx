@@ -123,7 +123,7 @@ function MultiSelect({
                   {count !== undefined && (
                     <span className="text-text-muted shrink-0 text-xs font-normal tabular-nums">
                       {count}
-                      <span className="sr-only"> {t('search.panel.vacanciesCount')}</span>
+                      <span className="sr-only"> {t('search.panel.jobsCount')}</span>
                     </span>
                   )}
                 </ComboboxItem>

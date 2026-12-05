@@ -32,7 +32,7 @@ export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => vo
       setAccessToken(data.accessToken)
       queryClient.setQueryData(['me'], data.user)
       toast.success(i18n.t('auth.toast.loggedIn'))
-      navigate('/search', { replace: true })
+      navigate('/jobs', { replace: true })
     },
     onError: (error, variables) => {
       if (getApiProblem(error)?.code === 'email_confirmation_required') {

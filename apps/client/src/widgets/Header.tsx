@@ -24,7 +24,7 @@ const NAV_LINKS = [
   { labelKey: 'header.nav.features', href: '#features' },
   { labelKey: 'header.nav.howItHelps', href: '#how-it-helps' },
   // { labelKey: 'header.nav.components', href: '/ui-preview' },
-  { labelKey: 'header.nav.redesign', href: '/search' },
+  { labelKey: 'header.nav.jobs', href: '/jobs' },
 ]
 
 const SECTION_IDS = NAV_LINKS.filter((link) => link.href.startsWith('#')).map((link) =>

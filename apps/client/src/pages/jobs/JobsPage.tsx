@@ -13,17 +13,20 @@ import { ResultsHeader } from './sections/ResultsHeader'
 import { ResultsList } from './sections/ResultsList'
 
 
-function SearchJobsPage() {
+function JobsPage() {
   const { t } = useTranslation()
   const [form, setForm] = useState<PreferencesForm>(EMPTY_PREFERENCES)
-  const [hasSearched, setHasSearched] = useState(false)
+  const matches = useMatchedVacancies()
+  const vacancies = matches.data ?? []
+  const isFreeBrowse = !vacancies[0]?.match
+
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
   const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false)
   const [isSeeded, setIsSeeded] = useState(false)
 
   const preferences = usePreferences()
   const savePreferences = useSavePreferences()
-  const matches = useMatchedVacancies(hasSearched)
+
 
   if (!isSeeded && preferences.data) {
     setIsSeeded(true)
@@ -36,30 +39,21 @@ function SearchJobsPage() {
 
   const closeFilters = useCallback(() => setIsFiltersOpen(false), [])
 
-  const vacancies = matches.data ?? []
+
   const isLoading = savePreferences.isPending || matches.isFetching
 
   const activeFilters = getActiveFilters(form, t)
 
   function handleSearch() {
     setIsFiltersOpen(false)
-    savePreferences.mutate(toDto(form), {
-      onSuccess: () => setHasSearched(true),
-    })
+    savePreferences.mutate(toDto(form))
   }
 
   function clearPanelFilters() {
-    setForm((prev) => ({
+    setForm(() => ({
       ...EMPTY_PREFERENCES,
-      desiredRoles: prev.desiredRoles,
-      technologies: prev.technologies,
     }))
   }
-
-
-  const applyLabel = hasSearched
-    ? t('search.showVacancies', { count: vacancies.length })
-    : t('search.search')
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text-body lg:h-dvh lg:overflow-hidden">
@@ -87,7 +81,7 @@ function SearchJobsPage() {
               isCollapsed={isFiltersCollapsed}
               onCollapse={() => setIsFiltersCollapsed(true)}
               onApply={handleSearch}
-              applyLabel={applyLabel}
+              applyLabel={t('search.showJobs', { count: vacancies.length })}
             />
 
             <section
@@ -99,7 +93,7 @@ function SearchJobsPage() {
               )}
             >
               <ResultsHeader
-                hasSearched={hasSearched}
+                isFreeBrowse={isFreeBrowse}
                 count={vacancies.length}
                 filtersCount={activeFilters.length}
                 onOpenFilters={() => setIsFiltersOpen(true)}
@@ -110,12 +104,11 @@ function SearchJobsPage() {
 
               <div className="lg:-mx-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:py-1">
                 <ResultsList
-                  hasSearched={hasSearched}
                   isLoading={isLoading}
                   vacancies={vacancies}
                   excludedSourcesCount={form.excludedSources.length}
                   hasFilters={activeFilters.length > 0}
-                  onOpenFilters={() => setIsFiltersOpen(true)}
+                  // onOpenFilters={() => setIsFiltersOpen(true)}
                   onClearFilters={clearPanelFilters}
                   onIncludeAllSources={() => update('excludedSources', [])}
                 />
@@ -128,4 +121,4 @@ function SearchJobsPage() {
   )
 }
 
-export default SearchJobsPage
+export default JobsPage

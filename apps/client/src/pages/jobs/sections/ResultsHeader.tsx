@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button'
 import { Tooltip } from '@/shared/ui/tooltip'
 
 type ResultsHeaderProps = {
-  hasSearched: boolean
+  isFreeBrowse: boolean
   count: number
   filtersCount: number
   onOpenFilters: () => void
@@ -15,7 +15,7 @@ type ResultsHeaderProps = {
 }
 
 function ResultsHeader({
-  hasSearched,
+  isFreeBrowse,
   count,
   filtersCount,
   onOpenFilters,
@@ -44,7 +44,7 @@ function ResultsHeader({
           </Tooltip>
         )}
         <h2 className="text-xl font-semibold" aria-live="polite">
-          {hasSearched ? t('search.vacancyCount', { count }) : t('search.vacancies')}
+          {isFreeBrowse ? t('search.jobs') : t('search.jobCount', { count })}
         </h2>
       </div>
 

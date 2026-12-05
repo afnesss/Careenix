@@ -3,7 +3,6 @@ import { useLocation } from 'react-router'
 
 import { Container } from '@/shared/ui/container'
 import { Footer } from '@/widgets/Footer'
-import { Header } from '@/widgets/Header'
 import { NotFoundActions } from './NotFoundActions'
 
 const NotFoundPage = () => {
@@ -12,7 +11,6 @@ const NotFoundPage = () => {
 
   return (
     <div className="bg-bg text-text-body flex min-h-dvh flex-col">
-      <Header />
 
       <main id="main" className="flex flex-1 items-center pt-14">
         <Container className="grid items-center gap-8 py-12 sm:py-20 lg:grid-cols-2 lg:gap-12">

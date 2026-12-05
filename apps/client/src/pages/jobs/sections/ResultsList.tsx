@@ -1,19 +1,17 @@
-import { FileUp, SearchIcon, SearchX, SlidersHorizontal } from 'lucide-react'
+import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { VacancyCard } from '@/features/vacancies/components'
-import { VacancyCardSkeleton } from '@/shared/ui/skeletons/VacancyCardSkeleton'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
+import { VacancyCardSkeleton } from '@/shared/ui/skeletons/VacancyCardSkeleton'
 
 type ResultsListProps = {
-  hasSearched: boolean
   isLoading: boolean
   vacancies: MatchedVacancy[]
   excludedSourcesCount: number
   hasFilters: boolean
-  onOpenFilters: () => void
   onClearFilters: () => void
   onIncludeAllSources: () => void
 }
@@ -44,12 +42,10 @@ function StateCard({ icon, title, description, children }: StateCardProps) {
 }
 
 function ResultsList({
-  hasSearched,
   isLoading,
   vacancies,
   excludedSourcesCount,
   hasFilters,
-  onOpenFilters,
   onClearFilters,
   onIncludeAllSources,
 }: ResultsListProps) {
@@ -64,25 +60,6 @@ function ResultsList({
         <VacancyCardSkeleton />
         <VacancyCardSkeleton />
       </div>
-    )
-  }
-
-  if (!hasSearched) {
-    return (
-      <StateCard
-        icon={<SearchIcon />}
-        title={t('search.empty.title')}
-        description={t('search.empty.description')}
-      >
-        <Button type="button" variant="primary">
-          <FileUp aria-hidden="true" />
-          {t('search.empty.fromCv')}
-        </Button>
-        <Button type="button" variant="ghost" className="lg:hidden" onClick={onOpenFilters}>
-          <SlidersHorizontal aria-hidden="true" />
-          {t('search.empty.moreFilters')}
-        </Button>
-      </StateCard>
     )
   }
 

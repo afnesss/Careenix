@@ -7,10 +7,9 @@ const getMatchedVacancies = async () => {
     return res.data
 }
 
-export const useMatchedVacancies = (enabled: boolean) => {
+export const useMatchedVacancies = () => {
     return useQuery({
         queryKey: ["vacancies", "match"],
         queryFn: getMatchedVacancies,
-        enabled,
     })
 }

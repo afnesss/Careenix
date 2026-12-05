@@ -1,4 +1,6 @@
-import { Check, ChevronDown, Pencil, Trash2, type LucideIcon } from 'lucide-react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Check, ChevronDown, GripVertical, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { Collapsible } from 'radix-ui'
 import {
   createContext,
@@ -13,6 +15,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { isSectionFilled, type Cv, type CvSectionKey } from '@/features/cv/types'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tooltip } from '@/shared/ui/tooltip'
@@ -71,7 +74,6 @@ type EditorSectionCardProps = {
   icon: LucideIcon
   count?: number
   defaultOpen?: boolean
-  sectionKey?: string
   children: ReactNode
 }
 
@@ -103,6 +105,7 @@ function EditorSectionCard({
   sectionKey,
   children,
 }: EditorSectionCardProps & {
+  sectionKey: string
   title: string
   onRename?: (next: string) => void
   onRemove?: () => void
@@ -114,6 +117,11 @@ function EditorSectionCard({
   const sectionRef = useRef<HTMLDivElement>(null)
   const isNew = useContext(NewSectionContext) === sectionKey
   const [open, setOpen] = useState(defaultOpen || isNew)
+  const isSortable = sectionKey !== 'personal'
+  const { setNodeRef, transform, transition, attributes, listeners, isDragging } = useSortable({
+    id: sectionKey,
+    disabled: { draggable: !isSortable || open, droppable: !isSortable },
+  })
   const { getFieldState, formState } = useFormContext<Cv>()
   const hasError = getFieldState('content.experience', formState).invalid
 
@@ -157,14 +165,37 @@ function EditorSectionCard({
 
   return (
     <Collapsible.Root
-      ref={sectionRef}
+      ref={(node) => {
+        sectionRef.current = node
+        setNodeRef(node)
+      }}
       open={open}
       onOpenChange={setOpen}
-      className="group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none"
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cn(
+        'group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none',
+        isDragging && 'relative z-10 ',
+      )}
     >
       <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">
+        {isSortable && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            icon={GripVertical}
+            aria-label={t('cv.editor.moveSection')}
+            disabled={open}
+            className="text-text-muted ml-1 shrink-0 cursor-grab touch-none active:cursor-grabbing"
+            {...attributes}
+            {...listeners}
+          />
+        )}
         {draft === null ? (
-          <Collapsible.Trigger className="focus-visible:outline-gold-ink flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 pl-4 text-left font-semibold outline-none focus-visible:outline-2 focus-visible:-outline-offset-2">
+          <Collapsible.Trigger className={cn(
+            'focus-visible:outline-gold-ink flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left font-semibold outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
+            isSortable ? 'pl-1' : 'pl-4',
+          )}>
             <IconChip icon={icon} />
             <span className="min-w-0 flex-1">{title}</span>
             {count !== undefined && count > 0 && (
@@ -174,7 +205,7 @@ function EditorSectionCard({
             )}
           </Collapsible.Trigger>
         ) : (
-          <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4">
+          <div className={cn('flex min-w-0 flex-1 items-center gap-3 py-3', isSortable ? 'pl-1' : 'pl-4')}>
             <IconChip icon={icon} />
             <Input
               autoFocus

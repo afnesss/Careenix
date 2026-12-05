@@ -4,6 +4,8 @@ import { Fragment, useEffect, useRef, useState, type JSX } from 'react'
 import { FormProvider, useForm, useWatch, type FieldPath } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import {
@@ -204,157 +206,176 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
         ? t('cv.editor.status.saved')
         : t('cv.editor.status.upToDate')
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const dragEnd = (event: DragEndEvent) => {
+    const draggedId = event.active.id
+    const destinationId = event.over?.id
+    if (!destinationId || destinationId === draggedId) return
+    const oldIndex = visibleSections.indexOf(String(draggedId))
+    const newIndex = visibleSections.indexOf(String(destinationId))
+    const result = arrayMove(visibleSections, oldIndex, newIndex)
+    setValue('content.sectionOrder', result, { shouldDirty: true })
+  }
+
   return (
-    <FormProvider {...form}>
-      <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-center justify-between gap-3">
-              <Link
-                to="/cv"
-                className="text-text-muted hover:text-text-body focus-visible:outline-gold-ink flex w-fit items-center gap-1.5 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    <DndContext sensors={sensors} onDragEnd={dragEnd}>
+      <FormProvider {...form}>
+        <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  to="/cv"
+                  className="text-text-muted hover:text-text-body focus-visible:outline-gold-ink flex w-fit items-center gap-1.5 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                  {t('cv.editor.back')}
+                </Link>
+                <Button type="button" size="sm" icon={Download} className="lg:hidden">
+                  {t('cv.editor.export')}
+                </Button>
+              </div>
+              {isRenaming ? (
+                <CvNameForm
+                  id={id}
+                  name={name}
+                  className="text-2xl"
+                  onDone={() => setIsRenaming(false)}
+                  onDraftRename={(next) => setValue('name', next, { shouldDirty: true })}
+                />
+              ) : (
+                <div className="flex min-w-0 items-center gap-2">
+                  <h1 className="font-display min-w-0 border border-transparent py-0.5 text-2xl font-semibold tracking-tight max-sm:wrap-break-word sm:truncate">
+                    {displayName}
+                  </h1>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    icon={Pencil}
+                    aria-label={t('cv.card.rename', { name: displayName })}
+                    title={t('cv.card.renameShort')}
+                    className="text-accent hover:text-accent shrink-0"
+                    onClick={() => setIsRenaming(true)}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="hidden gap-2 lg:flex">
+              <Button
+                type="button"
+                variant="secondary"
+                icon={Maximize2}
+                onClick={() => setIsPreviewOpen(true)}
               >
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                {t('cv.editor.back')}
-              </Link>
-              <Button type="button" size="sm" icon={Download} className="lg:hidden">
+                {t('cv.editor.fullPreview')}
+              </Button>
+              <Button type="button" icon={Download}>
                 {t('cv.editor.export')}
               </Button>
             </div>
-            {isRenaming ? (
-              <CvNameForm
-                id={id}
-                name={name}
-                className="text-2xl"
-                onDone={() => setIsRenaming(false)}
-                onDraftRename={(next) => setValue('name', next, { shouldDirty: true })}
-              />
-            ) : (
-              <div className="flex min-w-0 items-center gap-2">
-                <h1 className="font-display min-w-0 border border-transparent py-0.5 text-2xl font-semibold tracking-tight max-sm:wrap-break-word sm:truncate">
-                  {displayName}
-                </h1>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  icon={Pencil}
-                  aria-label={t('cv.card.rename', { name: displayName })}
-                  title={t('cv.card.renameShort')}
-                  className="text-accent hover:text-accent shrink-0"
-                  onClick={() => setIsRenaming(true)}
-                />
-              </div>
-            )}
           </div>
 
-          <div className="hidden gap-2 lg:flex">
-            <Button
-              type="button"
-              variant="secondary"
-              icon={Maximize2}
-              onClick={() => setIsPreviewOpen(true)}
-            >
-              {t('cv.editor.fullPreview')}
-            </Button>
-            <Button type="button" icon={Download}>
-              {t('cv.editor.export')}
-            </Button>
-          </div>
-        </div>
-
-        <form
-          noValidate
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-1 flex-col gap-4 lg:min-h-0"
-        >
-          <SegmentedControl
-            value={tab}
-            onValueChange={setTab}
-            options={[
-              { value: 'edit', label: t('cv.editor.tabs.edit') },
-              { value: 'preview', label: t('cv.editor.tabs.preview') },
-            ]}
-            aria-label={t('cv.editor.view')}
-            className="lg:hidden"
-          />
-
-          <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row lg:[container-type:size]">
-            <TemplatePicker
-              value={values.templateId}
-              onChange={(id) => setValue('templateId', id, { shouldDirty: true })}
-              className="lg:w-44 lg:shrink-0 lg:overflow-y-auto"
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-1 flex-col gap-4 lg:min-h-0"
+          >
+            <SegmentedControl
+              value={tab}
+              onValueChange={setTab}
+              options={[
+                { value: 'edit', label: t('cv.editor.tabs.edit') },
+                { value: 'preview', label: t('cv.editor.tabs.preview') },
+              ]}
+              aria-label={t('cv.editor.view')}
+              className="lg:hidden"
             />
 
-            <div
-              className={cn(
-                'flex min-w-0 flex-1 flex-col lg:min-h-0',
-                tab === 'preview' && 'max-lg:hidden',
-              )}
-            >
-              <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
-                <PersonalSection />
-                <NewSectionContext value={addedSection}>
-                  {visibleSections.map(renderSection)}
-                </NewSectionContext>
+            <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row lg:@container-size">
+              <TemplatePicker
+                value={values.templateId}
+                onChange={(id) => setValue('templateId', id, { shouldDirty: true })}
+                className="lg:w-44 lg:shrink-0 lg:overflow-y-auto"
+              />
+
+              <div
+                className={cn(
+                  'flex min-w-0 flex-1 flex-col lg:min-h-0',
+                  tab === 'preview' && 'max-lg:hidden',
+                )}
+              >
+                <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
+                  <PersonalSection />
+                  <SortableContext items={visibleSections}>
+                    <NewSectionContext value={addedSection}>
+                      {visibleSections.map(renderSection)}
+                    </NewSectionContext>
+                  </SortableContext>
+                </div>
+
+                <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-between border-t py-3">
+                  <AddSectionMenu
+                    missingSections={missingSections}
+                    onAddSection={addSection}
+                    onAddCustomSection={addCustomSection}
+                  />
+                  <div className='flex items-center gap-3 '>
+                    <p
+                      role="status"
+                      className={cn('text-sm', hasErrors ? 'text-error' : 'text-text-muted')}
+                    >
+                      {status}
+                    </p>
+                    <Button
+                      type="submit"
+                      size="lg"
+                      loading={saveCv.isPending || createCv.isPending}
+                      disabled={!isDirty && !isDraft}
+                    >
+                      {t('common.save')}
+                    </Button>
+                  </div>
+                </div>
               </div>
 
-              <div className="border-border-ui bg-bg sticky bottom-0 z-20 flex items-center justify-between border-t py-3">
-                <AddSectionMenu
-                  missingSections={missingSections}
-                  onAddSection={addSection}
-                  onAddCustomSection={addCustomSection}
-                />
-                <div className='flex items-center gap-3 '>
-                  <p
-                    role="status"
-                    className={cn('text-sm', hasErrors ? 'text-error' : 'text-text-muted')}
+              <div
+                className={cn(
+                  'min-w-0 flex-1 lg:w-[calc(100cqh*210/297)] lg:max-w-1/2 lg:min-h-0 lg:flex-none lg:overflow-y-auto lg:overscroll-contain g:@container-size',
+                  tab === 'edit' && 'max-lg:hidden',
+                )}
+              >
+                <div className="bg-soft relative overflow-hidden rounded-2xl">
+                  <span
+                    aria-hidden="true"
+                    className="glow-top pointer-events-none absolute inset-0 hidden dark:block"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="via-accent/40 pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent"
+                  />
+                  <button
+                    type="button"
+                    aria-label={t('cv.editor.fullPreview')}
+                    onClick={() => setIsPreviewOpen(true)}
+                    className="focus-visible:outline-gold-ink relative block text-left w-full lg:mx-auto lg:w-[min(100cqw,100cqh*210/297)] cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
-                    {status}
-                  </p>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    loading={saveCv.isPending || createCv.isPending}
-                    disabled={!isDirty && !isDraft}
-                  >
-                    {t('common.save')}
-                  </Button>
+                    <CvPreview cv={values} />
+                  </button>
                 </div>
               </div>
             </div>
+          </form>
+        </div>
 
-            <div
-              className={cn(
-                'min-w-0 flex-1 lg:w-[calc(100cqh*210/297)] lg:max-w-1/2 lg:min-h-0 lg:flex-none lg:overflow-y-auto lg:overscroll-contain g:@container-size',
-                tab === 'edit' && 'max-lg:hidden',
-              )}
-            >
-              <div className="bg-soft relative overflow-hidden rounded-2xl">
-                <span
-                  aria-hidden="true"
-                  className="glow-top pointer-events-none absolute inset-0 hidden dark:block"
-                />
-                <span
-                  aria-hidden="true"
-                  className="via-accent/40 pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent"
-                />
-                <button
-                  type="button"
-                  aria-label={t('cv.editor.fullPreview')}
-                  onClick={() => setIsPreviewOpen(true)}
-                  className="focus-visible:outline-gold-ink relative block text-left w-full lg:mx-auto lg:w-[min(100cqw,100cqh*210/297)] cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
-                >
-                  <CvPreview cv={values} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <FullPreviewDialog cv={values} open={isPreviewOpen} onOpenChange={setIsPreviewOpen} />
-    </FormProvider>
+        <FullPreviewDialog cv={values} open={isPreviewOpen} onOpenChange={setIsPreviewOpen} />
+      </FormProvider>
+    </DndContext>
   )
 }
 

@@ -2,7 +2,6 @@ import {
   Clock,
   FilePlus2,
   FileText,
-  Loader2,
   Sparkles,
   Target,
   Upload,
@@ -21,9 +20,11 @@ import { useFuzzyItems } from '@/shared/lib/useFuzzyItems'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
 import { SearchInput } from '@/shared/ui/search-input'
+import { Skeleton } from '@/shared/ui/skeletons/skeleton'
 import { Tooltip } from '@/shared/ui/tooltip'
 import { Footer } from '@/widgets/Footer'
 import { CvCard } from './components/CvCard'
+import { CvCardSkeleton } from '@/shared/ui/skeletons/CvCardSkeleton'
 import {
   BaseCvsEmpty,
   CvListEmpty,
@@ -34,6 +35,7 @@ import { CvPreview } from './components/CvPreview'
 import { DeleteCvDialog, type DeleteTarget } from './components/DeleteCvDialog'
 import { FullPreviewDialog } from './components/FullPreviewDialog'
 import { TailoredCvCard } from './components/TailoredCvCard'
+import { TailoredCvCardSkeleton } from '@/shared/ui/skeletons/TailoredCvCardSkeleton'
 
 function CvSection({
   title,
@@ -46,7 +48,7 @@ function CvSection({
   title: string
   subtitle: string
   icon: LucideIcon
-  count: number
+  count: number | null
   search?: ReactNode
   action?: ReactNode
   children: ReactNode
@@ -57,9 +59,13 @@ function CvSection({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
             {title}
-            <span className="bg-soft text-soft-ink rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
-              {count}
-            </span>
+            {count === null ? (
+              <Skeleton className="h-5 w-7 rounded-full" />
+            ) : (
+              <span className="bg-soft text-soft-ink rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
+                {count}
+              </span>
+            )}
           </h2>
           <p className="text-text-muted text-sm">{subtitle}</p>
         </div>
@@ -100,7 +106,9 @@ const CvListPage = () => {
   const language = i18n.resolvedLanguage
   const bases = [...(baseCvs.data ?? [])]
   const optimized = [...(optimizedCvs.data ?? [])]
-  const isLoading = baseCvs.isPending || optimizedCvs.isPending
+  const isBasesLoading = baseCvs.isPending
+  const isOptimizedLoading = optimizedCvs.isPending
+  const isLoading = isBasesLoading || isOptimizedLoading
   const isError = baseCvs.isError || optimizedCvs.isError
   const isEmpty = bases.length === 0 && optimized.length === 0
 
@@ -196,26 +204,23 @@ const CvListPage = () => {
       <main id="main" className="flex-1 pt-14">
 
         <Container className="flex flex-col gap-12 pb-10  pt-7">
-          {isLoading ? (
-            <div className="text-text-muted flex items-center justify-center gap-3 py-24">
-              <Loader2
-                aria-hidden="true"
-                className="size-6 animate-spin motion-reduce:animate-none"
-              />
-              <p>{t('common.loading')}</p>
-            </div>
-          ) : isError ? (
+          {isError ? (
             <p className="text-text-muted py-24 text-center">{t('common.somethingWentWrong')}</p>
-          ) : isEmpty ? (
+          ) : !isLoading && isEmpty ? (
             <CvListEmpty actions={actions} />
           ) : (
             <>
+              {isLoading && (
+                <p role="status" className="sr-only">
+                  {t('common.loading')}
+                </p>
+              )}
 
               <CvSection
                 title={t('cv.list.baseTitle')}
                 subtitle={t('cv.list.baseHint')}
                 icon={FileText}
-                count={visibleBases.length}
+                count={isBasesLoading ? null : visibleBases.length}
                 search={
                   <SearchInput
                     size="lg"
@@ -229,7 +234,13 @@ const CvListPage = () => {
                 }
                 action={headerActions}
               >
-                {visibleBases.length > 0 ? (
+                {isBasesLoading ? (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <CvCardSkeleton />
+                    <CvCardSkeleton />
+                    <CvCardSkeleton />
+                  </div>
+                ) : visibleBases.length > 0 ? (
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {visibleBases.map((cv) => (
                       <CvCard
@@ -271,9 +282,26 @@ const CvListPage = () => {
                 title={t('cv.list.optimizedTitle')}
                 subtitle={t('cv.list.optimizedHint')}
                 icon={Target}
-                count={visibleOptimized.length}
+                count={isOptimizedLoading ? null : visibleOptimized.length}
               >
-                {visibleOptimized.length > 0 ? (
+                {isOptimizedLoading ? (
+                  <div className="border-border-ui flex flex-col gap-4 rounded-xl md:rounded-3xl border p-3 md:p-5">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-14 w-10 rounded-sm" />
+                      <div className="flex flex-col gap-1">
+                        <span className="text-text-muted text-xs tracking-widest uppercase">
+                          {t('cv.card.baseLabel')}
+                        </span>
+                        <Skeleton className="h-5 w-40" />
+                      </div>
+                    </div>
+                    <div className="border-border-ui isolate ml-5 grid gap-5 border-l pl-5 lg:grid-cols-3">
+                      <TailoredCvCardSkeleton />
+                      <TailoredCvCardSkeleton />
+                      <TailoredCvCardSkeleton />
+                    </div>
+                  </div>
+                ) : visibleOptimized.length > 0 ? (
                   <div className="flex flex-col gap-4">
                     {tailoredGroups.map((group) => {
                       const base = group[0].baseCv

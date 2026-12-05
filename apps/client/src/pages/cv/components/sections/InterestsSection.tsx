@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Cv } from '@/features/cv/types'
 import { EditorSection } from '../EditorSection'
-import { TextItemsField } from './TextItemsField'
+import { TextItemsField } from '../TextItemsField'
 
 function InterestsSection() {
   const { t } = useTranslation()

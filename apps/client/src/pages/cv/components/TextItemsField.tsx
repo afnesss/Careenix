@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Textarea } from '@/shared/ui/textarea'
 import { Tooltip } from '@/shared/ui/tooltip'
-import { newId, useErrorText } from '../fields'
+import { newId, useErrorText } from './fields'
 
 type TextItemsPath =
   | `content.experience.${number}.highlights`

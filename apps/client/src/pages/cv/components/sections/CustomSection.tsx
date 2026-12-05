@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CUSTOM_SECTION_PREFIX, type Cv } from '@/features/cv/types'
 import { EditorSectionCard } from '../EditorSection'
-import { TextItemsField } from './TextItemsField'
+import { TextItemsField } from '../TextItemsField'
 
 function CustomSection({ index }: { index: number }) {
   const { t } = useTranslation()

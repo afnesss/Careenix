@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { VacancyCard } from '@/features/vacancies/components'
+import { VacancyCardSkeleton } from '@/shared/ui/skeletons/VacancyCardSkeleton'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
 
@@ -56,9 +57,13 @@ function ResultsList({
 
   if (isLoading && vacancies.length === 0) {
     return (
-      <p role="status" className="py-12 text-center text-sm text-text-muted">
-        {t('common.loading')}
-      </p>
+      <div role="status" className="flex flex-col gap-4">
+        <span className="sr-only">{t('common.loading')}</span>
+        <VacancyCardSkeleton />
+        <VacancyCardSkeleton />
+        <VacancyCardSkeleton />
+        <VacancyCardSkeleton />
+      </div>
     )
   }
 

@@ -7,8 +7,8 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { EditorSection } from '../EditorSection'
 import { newId, nullable, useErrorText } from '../fields'
-import { DateRangeFields } from './DateRangeFields'
-import { ItemCard } from './ItemCard'
+import { DateRangeFields } from '../DateRangeFields'
+import { ItemCard } from '../ItemCard'
 
 function emptyEducation(): CvEducation {
   return {

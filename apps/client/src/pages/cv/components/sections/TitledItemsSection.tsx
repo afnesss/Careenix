@@ -7,8 +7,8 @@ import { Button } from '@/shared/ui/button'
 import { FormField } from '@/shared/ui/form-field'
 import { EditorSection } from '../EditorSection'
 import { newId, nullable, TextAreaField, useErrorText } from '../fields'
-import { DateField } from './DateRangeFields'
-import { ItemCard } from './ItemCard'
+import { DateField } from '../DateRangeFields'
+import { ItemCard } from '../ItemCard'
 
 type TitledItemsSectionKey = 'certificates' | 'awards' | 'publications'
 

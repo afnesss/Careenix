@@ -729,6 +729,8 @@
       "error": "CV se nepodařilo nastavit jako základní. Zkuste to znovu."
     },
     "import": {
+      "progressTitle": "Čteme vaše CV…",
+      "progressDescription": "Může to trvat několik sekund. Nezavírejte prosím stránku.",
       "success": "CV importováno",
       "error": "CV se nepodařilo importovat. Zkuste to znovu.",
       "errors": {

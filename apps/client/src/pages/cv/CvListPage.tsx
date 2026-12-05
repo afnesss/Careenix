@@ -11,6 +11,7 @@ import {
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { BeatLoader } from 'react-spinners'
 
 import { useSession } from '@/features/auth/session'
 import { useBaseCvs, useCreateCv, useImportCv, useOptimizedCvs } from '@/features/cv/cv'
@@ -20,6 +21,7 @@ import { formatPostedAt } from '@/features/vacancies/lib/format'
 import { useFuzzyItems } from '@/shared/lib/useFuzzyItems'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { SearchInput } from '@/shared/ui/search-input'
 import { Skeleton } from '@/shared/ui/skeletons/skeleton'
 import { Tooltip } from '@/shared/ui/tooltip'
@@ -173,12 +175,17 @@ const CvListPage = () => {
         size="lg"
         icon={FilePlus2}
         loading={createCv.isPending}
-        disabled={!user}
+        disabled={!user || importCv.isPending}
         onClick={handleCreate}
       >
         {t('cv.list.createManually')}
       </Button>
-      <Button size="lg" icon={Upload} onClick={() => fileInputRef.current?.click()}>
+      <Button
+        size="lg"
+        icon={Upload}
+        loading={importCv.isPending}
+        onClick={() => fileInputRef.current?.click()}
+      >
         {t('cv.list.upload')}
       </Button>
     </div>
@@ -191,7 +198,7 @@ const CvListPage = () => {
         size="lg"
         icon={FilePlus2}
         loading={createCv.isPending}
-        disabled={!user}
+        disabled={!user || importCv.isPending}
         aria-label={t('cv.list.createManually')}
         className="max-sm:w-11 max-sm:px-0"
         onClick={handleCreate}
@@ -201,6 +208,7 @@ const CvListPage = () => {
       <Button
         size="lg"
         icon={Upload}
+        loading={importCv.isPending}
         onClick={() => fileInputRef.current?.click()}
         aria-label={t('cv.list.upload')}
       >
@@ -413,6 +421,14 @@ const CvListPage = () => {
         accept="application/pdf"
         hidden
         onChange={handleFileChange} />
+
+      <Dialog open={importCv.isPending}>
+        <DialogContent closeClassName="hidden" className="flex max-w-sm flex-col items-center gap-4 text-center">
+          <BeatLoader color="var(--color-gold)" size={12} />
+          <DialogTitle>{t('cv.import.progressTitle')}</DialogTitle>
+          <DialogDescription>{t('cv.import.progressDescription')}</DialogDescription>
+        </DialogContent>
+      </Dialog>
 
       <DeleteCvDialog target={deleteTarget} open={isDeleteOpen} onOpenChange={setIsDeleteOpen} />
       {previewBase && (

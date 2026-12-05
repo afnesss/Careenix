@@ -717,6 +717,8 @@
       "error": "Couldn’t set the CV as base. Please try again."
     },
     "import": {
+      "progressTitle": "Reading your CV…",
+      "progressDescription": "This can take a few seconds. Please don't close the page.",
       "success": "CV imported",
       "error": "Couldn’t import the CV. Please try again.",
       "errors": {

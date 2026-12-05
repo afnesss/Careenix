@@ -1,7 +1,8 @@
-import { PanelLeftClose, PanelLeftOpen, SearchIcon, SlidersHorizontal } from 'lucide-react'
+import { PanelLeftOpen, SearchIcon, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/shared/ui/button'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 type ResultsHeaderProps = {
   hasSearched: boolean
@@ -9,7 +10,7 @@ type ResultsHeaderProps = {
   filtersCount: number
   onOpenFilters: () => void
   isFiltersCollapsed: boolean
-  onToggleFilters: () => void
+  onExpandFilters: () => void
   onSearch: () => void
 }
 
@@ -19,7 +20,7 @@ function ResultsHeader({
   filtersCount,
   onOpenFilters,
   isFiltersCollapsed,
-  onToggleFilters,
+  onExpandFilters,
   onSearch,
 }: ResultsHeaderProps) {
   const { t } = useTranslation()
@@ -27,6 +28,21 @@ function ResultsHeader({
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">
+        {isFiltersCollapsed && (
+          <Tooltip content={t('search.panel.expand')}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon-sm"
+              icon={PanelLeftOpen}
+              aria-label={t('search.panel.expand')}
+              aria-controls="filters-panel"
+              aria-expanded={false}
+              className="hidden lg:inline-flex rounded-lg"
+              onClick={onExpandFilters}
+            />
+          </Tooltip>
+        )}
         <h2 className="text-xl font-semibold" aria-live="polite">
           {hasSearched ? t('search.vacancyCount', { count }) : t('search.vacancies')}
         </h2>

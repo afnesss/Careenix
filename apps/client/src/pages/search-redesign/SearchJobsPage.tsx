@@ -71,8 +71,9 @@ function SearchJobsPage() {
           <div
             className={cn(
               'grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]',
+              'lg:transition-[grid-template-columns,column-gap] lg:duration-300 motion-reduce:transition-none',
               isFiltersCollapsed
-                ? 'lg:grid-cols-[minmax(0,1fr)]'
+                ? 'lg:grid-cols-[minmax(0,0px)_minmax(0,1fr)] lg:gap-x-0'
                 : 'lg:grid-cols-[minmax(340px,28%)_minmax(0,1fr)]',
             )}
           >
@@ -84,6 +85,7 @@ function SearchJobsPage() {
               isOpen={isFiltersOpen}
               onClose={closeFilters}
               isCollapsed={isFiltersCollapsed}
+              onCollapse={() => setIsFiltersCollapsed(true)}
               onApply={handleSearch}
               applyLabel={applyLabel}
             />
@@ -95,7 +97,7 @@ function SearchJobsPage() {
                 filtersCount={activeFilters.length}
                 onOpenFilters={() => setIsFiltersOpen(true)}
                 isFiltersCollapsed={isFiltersCollapsed}
-                onToggleFilters={() => setIsFiltersCollapsed((collapsed) => !collapsed)}
+                onExpandFilters={() => setIsFiltersCollapsed(false)}
                 onSearch={handleSearch}
               />
 

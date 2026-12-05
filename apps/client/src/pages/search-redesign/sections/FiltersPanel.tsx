@@ -1,4 +1,4 @@
-import { SearchIcon, XIcon } from 'lucide-react'
+import { PanelLeftClose, SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -34,6 +34,7 @@ type FiltersPanelProps = {
   isOpen: boolean
   onClose: () => void
   isCollapsed: boolean
+  onCollapse: () => void
   onApply: () => void
   applyLabel: string
 }
@@ -48,6 +49,7 @@ function FiltersPanel({
   isOpen,
   onClose,
   isCollapsed,
+  onCollapse,
   onApply,
   applyLabel,
 }: FiltersPanelProps) {
@@ -119,6 +121,17 @@ function FiltersPanel({
               {t('search.panel.clearAll')}
             </Button>
           )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            icon={PanelLeftClose}
+            aria-label={t('search.panel.collapse')}
+            aria-controls="filters-panel"
+            aria-expanded
+            className="hidden lg:inline-flex"
+            onClick={onCollapse}
+          />
           <Button
             type="button"
             variant="ghost"

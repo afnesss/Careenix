@@ -35,15 +35,11 @@ public class VacancyConfiguration : IEntityTypeConfiguration<Vacancy>
         builder.HasIndex(vacancy => new { vacancy.SourceKey, vacancy.ExternalId })
             .IsUnique();
 
-        builder.HasIndex(vacancy => new { vacancy.IsActive, vacancy.PostedAt });
-
         builder.HasIndex(vacancy => vacancy.DedupHash);
 
         builder.HasIndex(vacancy => vacancy.CountryCode);
 
         builder.HasIndex(vacancy => vacancy.Technologies).HasMethod("GIN");
-
-        builder.HasIndex(vacancy => vacancy.Category).HasMethod("GIN");
 
         builder.Property(vacancy => vacancy.DescriptionBlocks).HasJsonbConversion();
 

@@ -58,6 +58,7 @@ function SingleCombobox({
 
   return (
     <Combobox
+      modal
       items={filteredItems}
       filter={null}
       open={open && (openOnEmpty || (query.trim() !== '' && !isSelectedLabel))}

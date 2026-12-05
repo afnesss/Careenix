@@ -79,6 +79,7 @@ function MultiSelect({
 
   return (
     <Combobox
+      modal
       items={items}
       multiple
       filter={null}

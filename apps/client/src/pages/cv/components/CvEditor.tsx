@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, Download, Maximize2, Pencil } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type JSX } from 'react'
+import { createPortal } from 'react-dom'
 import { FormProvider, useForm, useWatch, type FieldPath } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
@@ -23,6 +24,7 @@ import { SegmentedControl } from '@/shared/ui/segmented-control'
 import { AddSectionMenu } from './AddSectionMenu'
 import { CvNameForm } from './CvNameForm'
 import { CvPreview } from './CvPreview'
+import { SectionHeader, type SectionHeaderData } from './SectionHeader'
 import { NewSectionContext } from './EditorSection'
 import { newId } from './fields'
 import { FullPreviewDialog } from './FullPreviewDialog'
@@ -211,7 +213,14 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
+  const [draggedSection, setDraggedSection] = useState<SectionHeaderData | null>(null)
+
+  const dragStart = (event: DragStartEvent) => {
+    setDraggedSection(event.active.data.current as SectionHeaderData)
+  }
+
   const dragEnd = (event: DragEndEvent) => {
+    setDraggedSection(null)
     const draggedId = event.active.id
     const destinationId = event.over?.id
     if (!destinationId || destinationId === draggedId) return
@@ -222,7 +231,12 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
   }
 
   return (
-    <DndContext sensors={sensors} onDragEnd={dragEnd}>
+    <DndContext
+      sensors={sensors}
+      onDragStart={dragStart}
+      onDragEnd={dragEnd}
+      onDragCancel={() => setDraggedSection(null)}
+    >
       <FormProvider {...form}>
         <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -374,6 +388,16 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
         </div>
 
         <FullPreviewDialog cv={values} open={isPreviewOpen} onOpenChange={setIsPreviewOpen} />
+        {createPortal(
+          <DragOverlay>
+            {draggedSection && (
+              <div inert className="border-border-ui bg-surface overflow-hidden rounded-2xl border shadow-lg">
+                <SectionHeader {...draggedSection} hasHandle />
+              </div>
+            )}
+          </DragOverlay>,
+          document.body,
+        )}
       </FormProvider>
     </DndContext>
   )

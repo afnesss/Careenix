@@ -476,7 +476,13 @@
       }
     },
     "posted": {
-      "today": "Dnes",
+      "justNow": "Právě teď",
+      "minutes_one": "před {{count}} minutou",
+      "minutes_few": "před {{count}} minutami",
+      "minutes_other": "před {{count}} minutami",
+      "hours_one": "před {{count}} hodinou",
+      "hours_few": "před {{count}} hodinami",
+      "hours_other": "před {{count}} hodinami",
       "yesterday": "Včera",
       "days_one": "před {{count}} dnem",
       "days_few": "před {{count}} dny",
@@ -524,6 +530,7 @@
       "tailoredHint": "Jedna pro každou pozici, připravená k odeslání"
     },
     "list": {
+      "continueEditing": "Pokračovat v úpravách",
       "title": "Moje CV",
       "createManually": "Vytvořit",
       "upload": "Nahrát CV",

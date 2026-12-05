@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Check, ChevronDown, GripVertical, Pencil, Trash2, type LucideIcon } from 'lucide-react'
+import { Check, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { Collapsible } from 'radix-ui'
 import {
   createContext,
@@ -20,7 +20,7 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Tooltip } from '@/shared/ui/tooltip'
 import { CvCardMenu, MenuItem } from './CvCardMenu'
-import { IconChip } from './IconChip'
+import { SectionHeader } from './SectionHeader'
 
 type EditorSectionKey = CvSectionKey | 'personal'
 
@@ -120,6 +120,7 @@ function EditorSectionCard({
   const isSortable = sectionKey !== 'personal' && sectionKey !== 'summary'
   const { setNodeRef, transform, transition, attributes, listeners, isDragging } = useSortable({
     id: sectionKey,
+    data: { icon, title, count },
     disabled: { draggable: !isSortable || open, droppable: !isSortable },
   })
   const { getFieldState, formState } = useFormContext<Cv>()
@@ -174,79 +175,56 @@ function EditorSectionCard({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         'group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none',
-        isDragging && 'relative z-10 ',
+        isDragging && 'opacity-0',
       )}
     >
-      <div className="hover:bg-soft/40 flex items-center gap-1 pr-2 transition-colors duration-150 motion-reduce:transition-none">
-        {isSortable && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            icon={GripVertical}
-            aria-label={t('cv.editor.moveSection')}
-            disabled={open}
-            className="text-text-muted ml-1 shrink-0 cursor-grab touch-none active:cursor-grabbing"
-            {...attributes}
-            {...listeners}
-          />
-        )}
-        {draft === null ? (
-          <Collapsible.Trigger className={cn(
-            'focus-visible:outline-gold-ink flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left font-semibold outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
-            isSortable ? 'pl-1' : 'pl-4',
-          )}>
-            <IconChip icon={icon} />
-            <span className="min-w-0 flex-1">{title}</span>
-            {count !== undefined && count > 0 && (
-              <span className="bg-soft text-soft-ink rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
-                {count}
-              </span>
-            )}
-          </Collapsible.Trigger>
-        ) : (
-          <div className={cn('flex min-w-0 flex-1 items-center gap-3 py-3', isSortable ? 'pl-1' : 'pl-4')}>
-            <IconChip icon={icon} />
-            <Input
-              autoFocus
-              size="sm"
-              value={draft}
-              aria-label={t('cv.editor.sectionTitle')}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={handleTitleKeyDown}
-              className="font-semibold"
-            />
-            <Tooltip content={t('cv.editor.saveSectionTitle')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                icon={Check}
-                aria-label={t('cv.editor.saveSectionTitle')}
-                className="text-success hover:bg-success/10 hover:text-success shrink-0"
-                onClick={saveTitle}
+      <SectionHeader
+        icon={icon}
+        title={title}
+        count={count}
+        hasHandle={isSortable}
+        handleProps={{ ...attributes, ...listeners, disabled: open }}
+        trigger={Collapsible.Trigger}
+        actions={
+          (onRename || onRemove) &&
+          draft === null && (
+            <CvCardMenu displayName={title} className="text-text-muted shrink-0">
+              {onRename && (
+                <MenuItem icon={Pencil} label={t('cv.card.renameShort')} onSelect={() => setDraft(title)} />
+              )}
+              {onRemove && (
+                <MenuItem icon={Trash2} label={t('cv.editor.removeSection')} onSelect={onRemove} danger />
+              )}
+            </CvCardMenu>
+          )
+        }
+        editor={
+          draft !== null && (
+            <>
+              <Input
+                autoFocus
+                size="sm"
+                value={draft}
+                aria-label={t('cv.editor.sectionTitle')}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={handleTitleKeyDown}
+                className="font-semibold"
               />
-            </Tooltip>
-          </div>
-        )}
-        {(onRename || onRemove) && draft === null && (
-          <CvCardMenu displayName={title} className="text-text-muted shrink-0">
-            {onRename && (
-              <MenuItem icon={Pencil} label={t('cv.card.renameShort')} onSelect={() => setDraft(title)} />
-            )}
-            {onRemove && (
-              <MenuItem icon={Trash2} label={t('cv.editor.removeSection')} onSelect={onRemove} danger />
-            )}
-          </CvCardMenu>
-        )}
-        <Collapsible.Trigger
-          tabIndex={-1}
-          aria-hidden="true"
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center"
-        >
-          <ChevronDown className="text-text-muted size-4 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
-        </Collapsible.Trigger>
-      </div>
+              <Tooltip content={t('cv.editor.saveSectionTitle')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  icon={Check}
+                  aria-label={t('cv.editor.saveSectionTitle')}
+                  className="text-success hover:bg-success/10 hover:text-success shrink-0"
+                  onClick={saveTitle}
+                />
+              </Tooltip>
+            </>
+          )
+        }
+      />
       {isEmpty && <p className="text-error px-4 pb-3 text-xs">{t('cv.validation.emptySection')}</p>}
       <Collapsible.Content
         className="overflow-hidden data-[state=open]:animate-collapsible-down

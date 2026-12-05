@@ -472,7 +472,11 @@
       }
     },
     "posted": {
-      "today": "Today",
+      "justNow": "Just now",
+      "minutes_one": "{{count}} minute ago",
+      "minutes_other": "{{count}} minutes ago",
+      "hours_one": "{{count}} hour ago",
+      "hours_other": "{{count}} hours ago",
       "yesterday": "Yesterday",
       "days_one": "{{count}} day ago",
       "days_other": "{{count}} days ago",
@@ -516,6 +520,7 @@
       "tailoredHint": "One per vacancy, ready to send"
     },
     "list": {
+      "continueEditing": "Continue editing",
       "title": "My CVs",
       "createManually": "Create",
       "upload": "Upload CV",

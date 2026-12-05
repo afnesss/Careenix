@@ -2,6 +2,8 @@ import type { RemoteType, Seniority } from './types'
 
 const NBSP = ' '
 
+const MINUTE_MS = 60_000
+const HOUR_MS = 3_600_000
 const DAY_MS = 86_400_000
 
 const REMOTE_TYPES: RemoteType[] = ['on-site', 'hybrid', 'remote']
@@ -26,6 +28,8 @@ const MATCH_LIMIT = 3
 
 export {
   DAY_MS,
+  HOUR_MS,
+  MINUTE_MS,
   MATCH_LIMIT,
   NBSP,
   REMOTE_TYPES,

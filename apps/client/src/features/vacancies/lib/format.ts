@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import { DAY_MS, NBSP } from '../constants'
+import { DAY_MS, HOUR_MS, MINUTE_MS, NBSP } from '../constants'
 import type { MatchedVacancy, RemoteType } from '../types'
 
 function formatAmount(value: number) {
@@ -83,8 +83,13 @@ function formatPostedAt(postedAt: string | null, t: TFunction): string | null {
   const posted = new Date(postedAt)
   if (Number.isNaN(posted.getTime())) return null
 
-  const days = Math.floor((Date.now() - posted.getTime()) / DAY_MS)
-  if (days <= 0) return t('vacancy.posted.today')
+  const elapsed = Date.now() - posted.getTime()
+  const minutes = Math.floor(elapsed / MINUTE_MS)
+  const hours = Math.floor(elapsed / HOUR_MS)
+  const days = Math.floor(elapsed / DAY_MS)
+  if (minutes <= 0) return t('vacancy.posted.justNow')
+  if (hours <= 0) return t('vacancy.posted.minutes', { count: minutes })
+  if (days <= 0) return t('vacancy.posted.hours', { count: hours })
   if (days === 1) return t('vacancy.posted.yesterday')
   if (days < 7) return t('vacancy.posted.days', { count: days })
   if (days < 30) return t('vacancy.posted.weeks', { count: Math.floor(days / 7) })

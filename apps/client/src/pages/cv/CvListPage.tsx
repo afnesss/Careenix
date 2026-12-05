@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Clock,
   FilePlus2,
   FileText,
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { useSession } from '@/features/auth/session'
 import { useBaseCvs, useCreateCv, useImportCv, useOptimizedCvs } from '@/features/cv/cv'
@@ -156,6 +157,15 @@ const CvListPage = () => {
   ]
   const isSearching = query.trim() !== ''
 
+  const latest = [bases[0], optimized[0]]
+    .filter(Boolean)
+    .reduce<BaseCvSummary | OptimizedCvSummary | null>(
+      (newest, cv) =>
+        !newest || Date.parse(cv.lastModifiedAt) > Date.parse(newest.lastModifiedAt) ? cv : newest,
+      null,
+    )
+  const showContinue = !isLoading && !isSearching && bases.length + optimized.length > 1 && latest
+
   const actions = (
     <div className="flex flex-col gap-3 sm:flex-row">
       <Button
@@ -214,6 +224,25 @@ const CvListPage = () => {
                 <p role="status" className="sr-only">
                   {t('common.loading')}
                 </p>
+              )}
+
+              {showContinue && (
+                <Link
+                  to={`/cv/${latest.id}`}
+                  className="border-border-ui bg-surface hover:bg-surface-tint flex items-center gap-3 rounded-2xl border px-4 py-2 shadow-sm transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-ink"
+                >
+                  <span className="bg-soft text-soft-ink flex size-10 shrink-0 items-center justify-center rounded-xl">
+                    <Clock aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-text-muted text-sm">{t('cv.list.continueEditing')}</span>
+                    <span className="truncate font-semibold">
+                      {'baseCv' in latest ? optimizedName(latest) : baseName(latest)}
+                    </span>
+                  </span>
+                  <span className="text-text-muted hidden text-sm sm:inline">{edited(latest.lastModifiedAt)}</span>
+                  <ArrowRight aria-hidden="true" className="text-text-muted size-5 shrink-0" />
+                </Link>
               )}
 
               <CvSection

@@ -32,7 +32,10 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         {
             if (preferences.CountryCode.Length > 0)
             {
-                query = query.Where(v => v.CountryCode.Length == 0 || v.CountryCode.Any(c => preferences.CountryCode.Contains(c)));
+                query = query.Where(v =>
+                    v.CountryCode.Length == 0 ||
+                    v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ||
+                    (acceptsRemote && v.RemoteType.Contains("remote")));
             }
 
             if (!acceptsRemote && preferences.City.Length > 0)
@@ -70,6 +73,11 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 v.Seniority.Any(s => matchingSeniority.Contains(s)));
         }
 
+        if (satisfiedLanguage.Length > 0)
+        {
+            query = query.Where(v => v.Language.All(l => satisfiedLanguage.Contains(l) || nearLanguage.Contains(l)));
+        }
+
         if (userEmbedding is not null)
         {
             query = query.Where(v => v.Embedding == null || v.Embedding.CosineDistance(userEmbedding) <= 1 - minSimilarity);
@@ -93,6 +101,12 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             : NormalizeSalary(preferences.SalaryMin.Value, preferences.Currency ?? "EUR");
 
         decimal maxScore = weights.Total;
+        decimal relevanceMax = weights.DesiredRole + weights.Industry + weights.Technologies;
+        decimal fitMax = maxScore - relevanceMax;
+        decimal relevanceBase = relevanceMax > 0 ? 0m : 1m; //kdyz nemame zadano nic z relevance tak to nema ovlivnovat result
+        decimal relevanceDivisor = relevanceMax > 0 ? relevanceMax : 1m;
+        decimal fitBase = fitMax > 0 ? 0m : 1m;
+        decimal fitDivisor = fitMax > 0 ? fitMax : 1m;
 
         var scored = await query
             .Select(v => new
@@ -100,10 +114,9 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 Vacancy = v,
                 SourceName = v.Source.Name,
                 SourceLogoUrl = v.Source.LogoUrl,
-                Score =
+                Fit =
                     (v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ? weights.Country : 0m) +
                     (acceptsRemote && v.RemoteType.Contains("remote") || v.City.Any(c => normalizedCities.Contains(EF.Functions.Unaccent(c.ToLower()))) ? weights.City : 0m) +
-                    (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
                     (v.Seniority.Any(s => matchingSeniority.Contains(s)) ? weights.Seniority : 0m) +
                     (v.EmploymentType.Any(e => acceptedEmployment.Contains(e)) ? weights.EmploymentType : 0m) +
                     (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? weights.RemoteType : 0m) +
@@ -112,10 +125,6 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                         ? (v.OriginalLanguage == "" || satisfiedLanguage.Contains(v.OriginalLanguage) ? weights.Language : 0m)
                         : v.Language.All(l => satisfiedLanguage.Contains(l)) ? weights.Language
                         : v.Language.Any(l => satisfiedLanguage.Contains(l) || nearLanguage.Contains(l)) ? weights.Language * 0.5m : 0m) +
-                    (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
-                    (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
-                        ? weights.DesiredRole
-                        : minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches ? weights.DesiredRole * 0.6m : 0m) +
                     (v.SalaryMin != null &&
                         (v.Currency == "CZK" ? v.SalaryMin.Value * czkToEurCoeficient
                             : v.Currency == "USD" ? v.SalaryMin.Value * usdToEurCoeficient
@@ -127,7 +136,27 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                             : v.SalaryUnit == "year" ? 1m / 12m
                             : 1m) >= salaryMinNormalized
                         ? weights.Salary
-                        : 0m)
+                        : 0m),
+                IsForeign =
+                    preferences.CountryCode.Length > 0 &&
+                    v.CountryCode.Length > 0 &&
+                    !v.CountryCode.Any(c => preferences.CountryCode.Contains(c)),
+                Relevance =
+                    (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
+                    (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
+                    (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
+                        ? weights.DesiredRole
+                        : minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches ? weights.DesiredRole * 0.6m : 0m)
+            })
+            .Select(x => new
+            {
+                x.Vacancy,
+                x.SourceName,
+                x.SourceLogoUrl,
+                Score = Math.Round(
+                    (relevanceBase + Math.Round(x.Relevance / relevanceDivisor, 4)) *
+                    (0.5m + 0.5m * (fitBase + Math.Round(x.Fit / fitDivisor, 4))) *
+                    (x.IsForeign ? 0.5m : 1m), 4)//kdyz relevance nesedi vubec tak je to 0, podminky muzou snizit skore max na polovinu
             })
             .OrderByDescending(x => x.Score)
             .ThenByDescending(x => x.Vacancy.PostedAt)
@@ -175,7 +204,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
     {
         if (maxScore == 0m) return null;
 
-        int percent = Math.Clamp((int)Math.Round(score / maxScore * 100m, MidpointRounding.AwayFromZero), 0, 100);
+        int percent = Math.Clamp((int)Math.Round(score * 100m, MidpointRounding.AwayFromZero), 0, 100);
 
         MatchedCriterion[] criteria =
         [

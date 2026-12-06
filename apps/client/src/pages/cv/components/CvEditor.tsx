@@ -9,6 +9,7 @@ import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useS
 import { arrayMove, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
+import { summaryFirst } from '@/features/cv/lib/preview'
 import {
   CUSTOM_SECTION_PREFIX,
   cvSchema,
@@ -97,9 +98,10 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     .filter(isSectionKey)
     .filter((key) => isSectionFilled(values.content, key))
 
-  const visibleSections = [
+  const visibleSections = summaryFirst([
     ...new Set([...values.content.sectionOrder, ...filledSections]),
-  ]
+  ])
+  const sortableSections = visibleSections.filter((key) => key !== 'summary')
   const missingSections = Object.keys(sections)
     .filter(isSectionKey)
     .filter((key) => !visibleSections.includes(key))
@@ -324,11 +326,12 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                   tab === 'preview' && 'max-lg:hidden',
                 )}
               >
-                <div className="relative flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
+                <div className="relative flex flex-col gap-3 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
                   <PersonalSection />
-                  <SortableContext items={visibleSections}>
+                  {visibleSections.includes('summary') && sections.summary}
+                  <SortableContext items={sortableSections}>
                     <NewSectionContext value={addedSection}>
-                      {visibleSections.map(renderSection)}
+                      {sortableSections.map(renderSection)}
                     </NewSectionContext>
                   </SortableContext>
                 </div>

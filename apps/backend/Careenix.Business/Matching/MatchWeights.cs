@@ -47,13 +47,13 @@ public sealed record MatchWeights(
         DesiredRole + Industry + Country + City + Seniority + Language +
         EmploymentType + RemoteType + Technologies + Salary + Education;
 
-    public MatchWeights For(Preferences preferences, string[] exactSeniority, string[] satisfiedEducation, string[] satisfiedLanguage) => this with
+    public MatchWeights For(Preferences preferences, string[] matchingSeniority, string[] satisfiedEducation, string[] satisfiedLanguage) => this with
     {
         DesiredRole = preferences.DesiredRoles.Length == 0 ? 0 : DesiredRole,
         Industry = preferences.IndustryGroup.Length == 0 ? 0 : Industry,
         Country = preferences.CountryCode.Length == 0 ? 0 : Country,
         City = preferences.City.Length == 0 ? 0 : City,
-        Seniority = exactSeniority.Length == 0 ? 0 : Seniority,
+        Seniority = matchingSeniority.Length == 0 ? 0 : Seniority,
         Language = satisfiedLanguage.Length == 0 ? 0 : Language,
         EmploymentType = preferences.EmploymentType.Length == 0 ? 0 : EmploymentType,
         RemoteType = preferences.RemoteType.Length == 0 ? 0 : RemoteType,

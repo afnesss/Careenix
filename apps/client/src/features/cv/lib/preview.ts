@@ -28,8 +28,12 @@ function findCustomSection(content: CvContent, key: string) {
   return content.customSections.find((section) => CUSTOM_SECTION_PREFIX + section.id === key)
 }
 
+function summaryFirst(keys: string[]) {
+  return keys.includes('summary') ? ['summary', ...keys.filter((key) => key !== 'summary')] : keys
+}
+
 function getPreviewSections(content: CvContent) {
-  return content.sectionOrder.filter((key) => isSectionFilled(content, key))
+  return summaryFirst(content.sectionOrder.filter((key) => isSectionFilled(content, key)))
 }
 
 function sectionTitle(content: CvContent, key: string, t: TFunction) {
@@ -54,4 +58,5 @@ export {
   joinParts,
   sectionTitle,
   splitSections,
+  summaryFirst,
 }

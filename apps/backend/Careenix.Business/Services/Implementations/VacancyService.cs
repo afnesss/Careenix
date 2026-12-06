@@ -55,8 +55,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         string[] roleQueries = [.. preferences.DesiredRoles.Select(r => $"\"{r}\"")];
         int minRoleMatches = Math.Min(2, roleQueries.Length);
 
-        var (exactSeniority, nearSeniority) = SeniorityLevels.Expand(preferences.Seniority);
-        string[] allowedSeniority = [.. exactSeniority, .. nearSeniority];
+        string[] matchingSeniority = SeniorityLevels.Matching(preferences.Seniority);
 
         string[] acceptedEmployment = EmploymentTypes.Expand(preferences.EmploymentType);
 
@@ -64,12 +63,11 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 
         var (satisfiedLanguage, nearLanguage) = LanguageLevels.Satisfied(preferences.Language);
 
-        if (exactSeniority.Length > 0)
+        if (matchingSeniority.Length > 0)
         {
             query = query.Where(v =>
                 v.Seniority.Length == 0 ||
-                v.Seniority.Any(s => exactSeniority.Contains(s)) ||
-                v.Seniority.All(s => allowedSeniority.Contains(s)));
+                v.Seniority.Any(s => matchingSeniority.Contains(s)));
         }
 
         if (userEmbedding is not null)
@@ -86,7 +84,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
         }
 
-        MatchWeights weights = matchWeights.For(preferences, exactSeniority, satisfiedEducation, satisfiedLanguage); //kdyz aspon jedno tak muzeme dat max bodu
+        MatchWeights weights = matchWeights.For(preferences, matchingSeniority, satisfiedEducation, satisfiedLanguage); //kdyz aspon jedno tak muzeme dat max bodu
 
         decimal technologiesWeight = MatchWeights.PerItem(weights.Technologies, preferences.Technologies); //kdyz je jeden match a ostatni ne tak je to horsi nez 2 matche
 
@@ -106,8 +104,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                     (v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ? weights.Country : 0m) +
                     (acceptsRemote && v.RemoteType.Contains("remote") || v.City.Any(c => normalizedCities.Contains(EF.Functions.Unaccent(c.ToLower()))) ? weights.City : 0m) +
                     (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
-                    (v.Seniority.Any(s => exactSeniority.Contains(s)) ? weights.Seniority
-                        : v.Seniority.Any(s => nearSeniority.Contains(s)) ? weights.Seniority * 0.5m : 0m) +
+                    (v.Seniority.Any(s => matchingSeniority.Contains(s)) ? weights.Seniority : 0m) +
                     (v.EmploymentType.Any(e => acceptedEmployment.Contains(e)) ? weights.EmploymentType : 0m) +
                     (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? weights.RemoteType : 0m) +
                     (v.Education == null || satisfiedEducation.Contains(v.Education) ? weights.Education : 0m) +

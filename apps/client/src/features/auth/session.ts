@@ -68,8 +68,8 @@ export const useLogout = () => {
     onSettled: () => {
       navigate('/', { replace: true })
       setAccessToken(null)
-      queryClient.clear()
       queryClient.setQueryData(['me'], null)
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
     },
   })
 }

@@ -16,17 +16,10 @@ public static class SeniorityLevels
         ["head"] = 5,
     };
 
-    //if user has junior in preferred, middle - is more relevant than senior or lead even though other fields match more
-    public static (string[] Exact, string[] Near) Expand(string[] preferred)
+    public static string[] Matching(string[] preferred)
     {
         int[] userLevels = [.. preferred.Where(Levels.ContainsKey).Select(p => Levels[p])];
 
-        string[] exact = [.. preferred.Where(Levels.ContainsKey)];
-        //exact kdyz je to stejne cislo, near kdyz to neni exact a kdyz abs je <= 1 
-        // napr junior middle
-        // no experience - senior => hodnota 3, daleko, takze to odfiltrujeme
-        string[] near = [.. Levels.Where(l => !exact.Contains(l.Key) && userLevels.Any(u => Math.Abs(u - l.Value) <= 1)).Select(l => l.Key)];
-
-        return (exact, near);
+        return [.. Levels.Where(l => userLevels.Contains(l.Value)).Select(l => l.Key)];
     }
 }

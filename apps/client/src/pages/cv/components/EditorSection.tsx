@@ -27,10 +27,12 @@ type EditorSectionKey = CvSectionKey | 'personal'
 const NewSectionContext = createContext<string | null>(null) //context instead of props drilling
 
 function useSectionTitle(section: EditorSectionKey) {
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
   const { control, getValues, setValue } = useFormContext<Cv>()
   const sectionTitles = useWatch({ control, name: 'content.sectionTitles' })
-  const fallback = t(`cv.editor.sections.${section}`)
+  const language = useWatch({ control, name: 'content.language' })
+  const cvT = i18n.getFixedT(language || i18n.resolvedLanguage || 'en')
+  const fallback = cvT(`cv.editor.sections.${section}`)
   const title = sectionTitles.find((item) => item.section === section)?.title || fallback
 
   const rename = (next: string) => {

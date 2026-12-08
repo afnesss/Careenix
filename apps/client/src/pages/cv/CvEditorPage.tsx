@@ -1,4 +1,4 @@
-import { FileX2, Loader2 } from 'lucide-react'
+import { FileX2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
@@ -7,6 +7,7 @@ import { useCv } from '@/features/cv/cv'
 import { emptyCv } from '@/features/cv/lib/emptyCv'
 import { Button } from '@/shared/ui/button'
 import { Container } from '@/shared/ui/container'
+import { CvEditorSkeleton } from '@/shared/ui/skeletons/CvEditorSkeleton'
 import { StatusCard } from '@/shared/ui/status-card'
 import { CvEditor, toFormValues } from './components/CvEditor'
 
@@ -24,13 +25,12 @@ const CvEditorPage = () => {
           {isDraft ? (
             user && <CvEditor id={null} cv={emptyCv(user, i18n.resolvedLanguage ?? 'en')} />
           ) : isPending ? (
-            <div className="text-text-muted flex flex-1 items-center justify-center gap-3">
-              <Loader2
-                aria-hidden="true"
-                className="size-6 animate-spin motion-reduce:animate-none"
-              />
-              <p>{t('common.loading')}</p>
-            </div>
+            <>
+              <p role="status" className="sr-only">
+                {t('common.loading')}
+              </p>
+              <CvEditorSkeleton />
+            </>
           ) : isError || !cv ? (
             <div className="flex flex-1 items-center justify-center py-16">
               <div className="border-border-ui bg-surface w-full max-w-md rounded-3xl border p-8 shadow-md">

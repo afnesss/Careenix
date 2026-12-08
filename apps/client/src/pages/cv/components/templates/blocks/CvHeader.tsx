@@ -8,7 +8,7 @@ function CvHeader({ cv, name }: { cv: Cv; name: string }) {
 
   return (
     <header className="flex flex-col gap-[0.2em]">
-      <p className="font-display text-[1.9em] leading-tight font-bold text-(--cv-accent)">{name}</p>
+      <p className="font-(family-name:--cv-heading) text-[1.9em] leading-tight font-bold text-(--cv-accent)">{name}</p>
       {cv.content.headline && <p className="text-[1.1em]">{cv.content.headline}</p>}
       {contactLine && <p className="text-[0.8em] text-(--cv-muted)">{contactLine}</p>}
       {links.length > 0 && (

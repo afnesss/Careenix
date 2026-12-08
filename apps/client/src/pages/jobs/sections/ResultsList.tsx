@@ -51,7 +51,7 @@ function ResultsList({
 }: ResultsListProps) {
   const { t } = useTranslation()
 
-  if (isLoading && vacancies.length === 0) {
+  if (isLoading) {
     return (
       <div role="status" className="flex flex-col gap-4">
         <span className="sr-only">{t('common.loading')}</span>

@@ -1,11 +1,12 @@
 using Careenix.Data.Constants;
+using Careenix.Data.Extentions;
+using Careenix.Data.Enums;
 using Microsoft.Extensions.Logging;
 using Careenix.Jobs.Html;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
 using System.Text.RegularExpressions;
-using Careenix.Jobs.Extensions;
 using LanguageDetection;
 
 namespace Careenix.Jobs.Sources.Himalayas;

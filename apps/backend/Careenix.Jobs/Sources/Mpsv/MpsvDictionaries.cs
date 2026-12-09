@@ -1,4 +1,5 @@
 using Careenix.Jobs.Enums;
+using Careenix.Data.Enums;
 
 namespace Careenix.Jobs.Sources.Mpsv;
 

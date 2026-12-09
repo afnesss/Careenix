@@ -1,4 +1,4 @@
-namespace Careenix.Jobs.Enums;
+namespace Careenix.Data.Enums;
 
 public enum VacancySeniority
 {

@@ -1,8 +1,9 @@
 using Careenix.Data.Constants;
+using Careenix.Data.Extentions;
+using Careenix.Data.Enums;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Common;
 using Careenix.Jobs.Enums;
-using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Sources.CoolJobs;
 

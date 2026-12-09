@@ -8,4 +8,5 @@ public class AppUser : IdentityUser
     public int CreditBalance { get; set; }
     public DateTime CreditsRenewedAt { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime LastActiveAt { get; set; }
 }

@@ -14,6 +14,10 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.Property(user => user.CreditsRenewedAt).HasDefaultValueSql("NOW()");
 
+        builder.Property(user => user.LastActiveAt).HasDefaultValueSql("NOW()");
+
+        builder.HasIndex(user => user.LastActiveAt);
+
         builder.Property(user => user.CreditBalance).HasDefaultValue(15);
     }
 }

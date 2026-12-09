@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
+using Careenix.Data.Extentions;
 using Careenix.Data.Entities;
 using Careenix.Jobs.Enums;
-using Careenix.Jobs.Extensions;
 
 namespace Careenix.Jobs.Enrichment.FieldModules;
 

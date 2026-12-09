@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Careenix.Jobs.Extensions;
+namespace Careenix.Data.Extentions;
 
 public static class EnumExtensions
 {

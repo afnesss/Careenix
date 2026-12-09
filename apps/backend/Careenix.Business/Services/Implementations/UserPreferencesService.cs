@@ -96,6 +96,7 @@ public class UserPreferencesService(
             DesiredRoles = [.. roles.Select(r => r.Trim()).Where(r => r.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)],
             CountryCode = string.IsNullOrWhiteSpace(personal.CountryCode) ? [] : [personal.CountryCode],
             City = string.IsNullOrWhiteSpace(personal.City) ? [] : CityNames.ToCanonical([personal.City]),
+            Seniority = TitleKeywordExtractor.ApplySeniority(content.Headline ?? string.Empty, []),
             Technologies = TechnologyNames.ToCanonical(technologies),
             Language = [.. content.Languages
                 .Where(l => !string.IsNullOrWhiteSpace(l.Code))

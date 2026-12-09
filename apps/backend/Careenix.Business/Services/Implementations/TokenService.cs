@@ -62,6 +62,10 @@ public class TokenService : ITokenService
     _dbContext.RefreshTokens.Add(refreshToken);
     await _dbContext.SaveChangesAsync();
 
+    await _dbContext.Users
+      .Where(user => user.Id == userId)
+      .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.LastActiveAt, DateTime.UtcNow));
+
     return rawToken;
   }
 

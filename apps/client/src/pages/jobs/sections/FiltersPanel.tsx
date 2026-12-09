@@ -113,15 +113,22 @@ function FiltersPanel({
       )}
     >
       <div className="flex items-center justify-between gap-3 border-b border-border-ui px-4 py-3 lg:px-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          {t('search.filters')}
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold">{t('search.filters')}</h2>
           {activeCount > 0 && (
-            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-soft text-xs font-medium text-soft-ink tabular-nums ">
-              {activeCount}
-              <span className="sr-only"> {t('search.panel.active')}</span>
-            </span>
+            <Tooltip content={t('search.panel.clearAll')}>
+              <button
+                type="button"
+                aria-label={`${t('search.panel.clearAll')} (${activeCount} ${t('search.panel.active')})`}
+                className="bg-soft text-soft-ink hover:bg-selected-bg-hover focus-visible:outline-gold-ink flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                onClick={onClearAll}
+              >
+                {activeCount}
+                <XIcon aria-hidden="true" className="size-3" />
+              </button>
+            </Tooltip>
           )}
-        </h2>
+        </div>
 
         <div className="flex items-center gap-3">
           {onFillFromCv && baseCvs.length > 0 && (
@@ -142,21 +149,16 @@ function FiltersPanel({
               ))}
             </CvCardMenu>
           )}
-          {activeCount > 0 && (
-            <Button type="button" variant="underlined" size="sm" onClick={onClearAll} className='h-6 px-0'>
-              {t('search.panel.clearAll')}
-            </Button>
-          )}
           <Tooltip content={t('search.panel.collapse')}>
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               size="icon-sm"
               icon={PanelLeftClose}
               aria-label={t('search.panel.collapse')}
               aria-controls="filters-panel"
               aria-expanded
-              className="hidden lg:inline-flex rounded-lg"
+              className="text-text-muted hidden lg:inline-flex"
               onClick={onCollapse}
             />
           </Tooltip>

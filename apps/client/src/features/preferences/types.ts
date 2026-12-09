@@ -69,7 +69,7 @@ type PreferencesDto = {
 
 type PreferencesFromCvDto = Pick<
   PreferencesDto,
-  'desiredRoles' | 'countryCode' | 'city' | 'technologies' | 'language' | 'education'
+  'desiredRoles' | 'countryCode' | 'city' | 'seniority' | 'technologies' | 'language' | 'education'
 >
 
 const EMPTY_PREFERENCES: PreferencesForm = {

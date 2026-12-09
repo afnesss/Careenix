@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using Careenix.Jobs.Enums;
-using Careenix.Jobs.Extensions;
+using Careenix.Data.Enums;
+using Careenix.Data.Extentions;
 
-namespace Careenix.Jobs.Common;
+namespace Careenix.Data.Constants;
 
 public static class TitleKeywordExtractor
 {

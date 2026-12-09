@@ -40,6 +40,7 @@ function mergeFromCv(form: PreferencesForm, fromCv: PreferencesFromCvDto): Prefe
     desiredRoles: replaceIfPresent(form.desiredRoles, fromCv.desiredRoles),
     countryCode: replaceIfPresent(form.countryCode, fromCv.countryCode),
     city: replaceIfPresent(form.city, fromCv.city),
+    seniority: replaceIfPresent(form.seniority, fromCv.seniority),
     technologies: replaceIfPresent(form.technologies, fromCv.technologies),
     language: replaceIfPresent(form.language, toLanguageRows(fromCv.language)),
     education: fromCv.education ?? form.education,

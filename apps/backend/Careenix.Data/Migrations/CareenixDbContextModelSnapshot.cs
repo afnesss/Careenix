@@ -63,6 +63,11 @@ namespace Careenix.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime>("LastActiveAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -97,6 +102,8 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LastActiveAt");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -527,10 +534,6 @@ namespace Careenix.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Category");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Category"), "GIN");
-
                     b.HasIndex("CountryCode");
 
                     b.HasIndex("DedupHash");
@@ -542,8 +545,6 @@ namespace Careenix.Data.Migrations
                     b.HasIndex("Technologies");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Technologies"), "GIN");
-
-                    b.HasIndex("IsActive", "PostedAt");
 
                     b.HasIndex("SourceKey", "ExternalId")
                         .IsUnique();

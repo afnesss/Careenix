@@ -1,3 +1,6 @@
+using Careenix.Business.Errors;
+using Careenix.Business.Exceptions;
+using Careenix.Business.Matching;
 using Careenix.Business.Models;
 using Careenix.Data;
 using Careenix.Data.Constants;
@@ -16,6 +19,7 @@ public class UserPreferencesService(
     ILogger<UserPreferencesService> logger) : IUserPreferencesService
 {
     private static readonly EmbeddingGenerationOptions Options = new() { Dimensions = EmbeddingText.Dimensions };
+    private static readonly string[] VacancyLanguages = ["cs", "en"];
 
     public async Task<Preferences> GetAsync(string userId)
     {
@@ -64,6 +68,41 @@ public class UserPreferencesService(
         }
 
         await db.SaveChangesAsync();
+    }
+
+    public async Task<PreferencesFromCv> FillFromCv(string userId, Guid cvId)
+    {
+        var cv = await db.Cv.FirstOrDefaultAsync(cv => cv.Id == cvId && cv.UserId == userId);
+
+        if (cv is null)
+        {
+            throw new NotFoundException(ErrorCodes.Cv.NotFound);
+        }
+
+        var personal = cv.Personal;
+        var content = cv.Content;
+
+        bool rolesSearchable = VacancyLanguages.Contains(content.Language?.ToLowerInvariant());
+        var currentRoles = content.Experience.Where(e => e.IsCurrent).Select(e => e.Title);
+        var roles = !rolesSearchable ? []
+            : currentRoles.Any() ? currentRoles
+            : content.Experience.Take(1).Select(e => e.Title); // kdyz neni tak vzit z prvni zkusenosti
+
+        var technologies = content.Experience.SelectMany(e => e.Technologies)
+            .Concat(content.Projects.SelectMany(p => p.Technologies)); //spojuje do jednoho array, cisteni duplicates uz dela canonical
+
+        return new PreferencesFromCv
+        {
+            DesiredRoles = [.. roles.Select(r => r.Trim()).Where(r => r.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)],
+            CountryCode = string.IsNullOrWhiteSpace(personal.CountryCode) ? [] : [personal.CountryCode],
+            City = string.IsNullOrWhiteSpace(personal.City) ? [] : CityNames.ToCanonical([personal.City]),
+            Technologies = TechnologyNames.ToCanonical(technologies),
+            Language = [.. content.Languages
+                .Where(l => !string.IsNullOrWhiteSpace(l.Code))
+                .Select(l => l.Level is null ? l.Code.ToLowerInvariant() : $"{l.Code.ToLowerInvariant()}-{l.Level}")
+                .Distinct()],
+            Education = EducationLevels.Highest(content.Education.Where(e => !e.IsCurrent).Select(e => e.Level)),
+        };
     }
 
     private static Preferences ToModel(UserPreferences entity) => new()

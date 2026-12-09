@@ -1,7 +1,10 @@
-import { PanelLeftClose, SearchIcon, XIcon } from 'lucide-react'
+import { FileText, PanelLeftClose, SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useBaseCvs } from '@/features/cv/cv'
+import { formatCvDate } from '@/features/cv/lib/format'
+import { CvCardMenu, MenuItem } from '@/pages/cv/components/CvCardMenu'
 import { LanguagesField } from '@/features/preferences/components/LanguagesField'
 import { PreferenceField } from '@/features/preferences/components/PreferenceField'
 import { SingleCombobox } from '@/shared/ui/single-combobox'
@@ -38,6 +41,7 @@ type FiltersPanelProps = {
   onCollapse: () => void
   onApply: () => void
   applyLabel: string
+  onFillFromCv?: (cvId: string) => void
 }
 
 const DESKTOP_QUERY = '(min-width: 64rem)'
@@ -53,8 +57,10 @@ function FiltersPanel({
   onCollapse,
   onApply,
   applyLabel,
+  onFillFromCv,
 }: FiltersPanelProps) {
   const { t, i18n } = useTranslation()
+  const { data: baseCvs = [] } = useBaseCvs(!!onFillFromCv)
   const panelRef = useRef<HTMLElement>(null)
   const counts = sectionCounts(selectedFilters)
   const { data: cities = [] } = useCityOptions(i18n.resolvedLanguage);
@@ -118,6 +124,24 @@ function FiltersPanel({
         </h2>
 
         <div className="flex items-center gap-3">
+          {onFillFromCv && baseCvs.length > 0 && (
+            <CvCardMenu
+              trigger={
+                <Button type="button" variant="underlined" size="sm" icon={FileText} className="h-6 px-0">
+                  {t('search.panel.fillFromCv')}
+                </Button>
+              }
+            >
+              {baseCvs.map((cv) => (
+                <MenuItem
+                  key={cv.id}
+                  icon={FileText}
+                  label={cv.name || formatCvDate(cv.createdAt, i18n.resolvedLanguage)}
+                  onSelect={() => onFillFromCv(cv.id)}
+                />
+              ))}
+            </CvCardMenu>
+          )}
           {activeCount > 0 && (
             <Button type="button" variant="underlined" size="sm" onClick={onClearAll} className='h-6 px-0'>
               {t('search.panel.clearAll')}

@@ -276,6 +276,7 @@
     },
     "panel": {
       "active": "aktivní",
+      "fillFromCv": "Vyplnit z CV",
       "clearAll": "Zrušit vše",
       "close": "Zavřít filtry",
       "collapse": "Sbalit filtry",
@@ -575,6 +576,7 @@
       "menu": "Akce pro {{name}}",
       "menuShort": "Akce",
       "duplicate": "Duplikovat {{name}}",
+      "fillPreferencesShort": "Vyplnit preference",
       "duplicateShort": "Duplikovat",
       "openVacancy": "Otevřít inzerát",
       "setAsBase": "Nastavit jako základní CV",
@@ -719,6 +721,10 @@
     "rename": {
       "success": "CV přejmenováno",
       "error": "CV se nepodařilo přejmenovat. Zkuste to znovu."
+    },
+    "fillPreferences": {
+      "success": "Preference jsou vyplněné z vašeho CV. Zkontrolujte je a klikněte na Hledat.",
+      "error": "Preference z CV se nepodařilo načíst. Zkuste to znovu."
     },
     "duplicate": {
       "success": "CV zduplikováno",

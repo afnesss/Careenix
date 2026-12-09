@@ -67,6 +67,11 @@ type PreferencesDto = {
   excludedSources: string[]
 }
 
+type PreferencesFromCvDto = Pick<
+  PreferencesDto,
+  'desiredRoles' | 'countryCode' | 'city' | 'technologies' | 'language' | 'education'
+>
+
 const EMPTY_PREFERENCES: PreferencesForm = {
   desiredRoles: [],
   countryCode: [],
@@ -83,7 +88,15 @@ const EMPTY_PREFERENCES: PreferencesForm = {
   excludedSources: [],
 }
 
-export type { Currency, Education, LanguageLevel, LanguagePreference, PreferencesDto, PreferencesForm }
+export type {
+  Currency,
+  Education,
+  LanguageLevel,
+  LanguagePreference,
+  PreferencesDto,
+  PreferencesForm,
+  PreferencesFromCvDto,
+}
 export {
   currencySchema,
   educationSchema,

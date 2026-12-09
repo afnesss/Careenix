@@ -272,6 +272,7 @@
     },
     "panel": {
       "active": "active",
+      "fillFromCv": "Fill from CV",
       "clearAll": "Clear all",
       "close": "Close filters",
       "collapse": "Collapse filters",
@@ -564,6 +565,7 @@
       "menu": "Actions for {{name}}",
       "menuShort": "Actions",
       "duplicate": "Duplicate {{name}}",
+      "fillPreferencesShort": "Fill preferences",
       "duplicateShort": "Duplicate",
       "openVacancy": "Open vacancy",
       "setAsBase": "Set as base CV",
@@ -707,6 +709,10 @@
     "rename": {
       "success": "CV renamed",
       "error": "Couldn’t rename the CV. Please try again."
+    },
+    "fillPreferences": {
+      "success": "Preferences filled from your CV. Review them and press Search.",
+      "error": "Couldn’t read preferences from the CV. Please try again."
     },
     "duplicate": {
       "success": "CV duplicated",

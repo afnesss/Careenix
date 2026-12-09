@@ -20,4 +20,10 @@ public static class EducationLevels
 
         return [.. Levels.Where(l => l.Value <= userLevel).Select(l => l.Key)];
     }
+
+    public static string? Highest(IEnumerable<string?> levels) =>
+        levels
+            .OfType<string>()
+            .Where(Levels.ContainsKey)
+            .MaxBy(l => Levels[l]);
 }

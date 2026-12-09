@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 import { useSession } from '@/features/auth/session'
 import { http } from '@/shared/api/client'
 import { getErrorMessage } from '@/shared/api/errors'
-import type { PreferencesDto } from './types'
+import { i18n } from '@/shared/i18n'
+import type { PreferencesDto, PreferencesFromCvDto } from './types'
 
 const getPreferences = async () => {
   const res = await http.get<PreferencesDto>('/preferences')
@@ -15,6 +16,22 @@ const savePreferences = async (body: PreferencesDto) => {
   await http.put('/preferences', body)
   return body
 }
+
+const getPreferencesFromCv = async (cvId: string) => {
+  const res = await http.get<PreferencesFromCvDto>(`/preferences/from-cv/${cvId}`)
+  return res.data
+}
+
+export const useFillPreferencesFromCv = () =>
+  useMutation({
+    mutationFn: getPreferencesFromCv,
+    onSuccess: () => {
+      toast.success(i18n.t('cv.fillPreferences.success'))
+    },
+    onError: () => {
+      toast.error(i18n.t('cv.fillPreferences.error'))
+    },
+  })
 
 export const usePreferences = () => {
   const { data: user } = useSession()

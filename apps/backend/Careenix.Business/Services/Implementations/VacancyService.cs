@@ -73,6 +73,13 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 v.Seniority.Any(s => matchingSeniority.Contains(s)));
         }
 
+        if (acceptedEmployment.Length > 0)
+        {
+            query = query.Where(v =>
+                v.EmploymentType.Length == 0 ||
+                v.EmploymentType.Any(e => acceptedEmployment.Contains(e)));
+        }
+
         if (satisfiedLanguage.Length > 0)
         {
             query = query.Where(v => v.Language.All(l => satisfiedLanguage.Contains(l) || nearLanguage.Contains(l)));

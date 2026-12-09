@@ -1,9 +1,7 @@
-using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
@@ -12,9 +10,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     [HttpGet]
     public async Task<ActionResult<Preferences>> Get()
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-
-        var preferences = await preferencesService.GetAsync(userId!);
+        var preferences = await preferencesService.GetAsync(UserId!);
 
         return Ok(preferences);
     }
@@ -22,10 +18,17 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     [HttpPut]
     public async Task<ActionResult> Update(Preferences request)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-
-        await preferencesService.UpsertAsync(userId!, request);
+        await preferencesService.UpsertAsync(UserId!, request);
 
         return NoContent();
+    }
+
+    [HttpGet("from-cv/{cvId:guid}")]
+
+    public async Task<ActionResult<PreferencesFromCv>> FillFromCv(Guid cvId)
+    {
+        var preferences = await preferencesService.FillFromCv(UserId!, cvId);
+
+        return Ok(preferences);
     }
 }

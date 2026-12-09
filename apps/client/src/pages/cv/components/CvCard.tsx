@@ -1,8 +1,10 @@
-import { Copy, Download, Eye, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Download, Eye, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 
 import { useDuplicateCv } from '@/features/cv/cv'
+import { useFillPreferencesFromCv } from '@/features/preferences/preferences'
 import type { CvPreviewData } from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -35,6 +37,8 @@ function CvCard({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
   const { mutate: duplicateCv, isPending: isDuplicating } = useDuplicateCv()
+  const { mutate: fillPreferences } = useFillPreferencesFromCv()
+  const navigate = useNavigate()
 
   const cv = { name, ...preview }
 
@@ -81,30 +85,16 @@ function CvCard({
           />
 
           <div className="relative z-10 -mt-1 -mr-1 flex shrink-0 gap-0.5">
-            <Tooltip content={t('cv.card.duplicateShort')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                icon={Copy}
-                aria-label={t('cv.card.duplicate', { name: displayName })}
-                className=" hidden sm:inline-flex"
-                loading={isDuplicating}
-                onClick={() => duplicateCv(id)}
+            <CvCardMenu displayName={displayName}>
+              <MenuItem
+                icon={SlidersHorizontal}
+                label={t('cv.card.fillPreferencesShort')}
+                onSelect={() =>
+                  fillPreferences(id, {
+                    onSuccess: (preferencesFromCv) => navigate('/jobs', { state: { preferencesFromCv } }),
+                  })
+                }
               />
-            </Tooltip>
-            <Tooltip content={t('cv.card.deleteShort')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                icon={Trash2}
-                aria-label={t('cv.card.delete', { name: displayName })}
-                className="text-error hover:text-error hover:bg-error/5 hidden sm:inline-flex"
-                onClick={onDelete}
-              />
-            </Tooltip>
-            <CvCardMenu displayName={displayName} className="sm:hidden">
               <MenuItem
                 icon={Pencil}
                 label={t('cv.card.renameShort')}

@@ -1,10 +1,8 @@
-using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
@@ -14,11 +12,9 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
     [HttpGet("match")]
     public async Task<ActionResult<MatchedVacancy[]>> Get()
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-
-        var response = userId is null
+        var response = UserId is null
             ? await vacancyService.GetLatestVacancies()
-            : await vacancyService.GetBestVacancies(userId);
+            : await vacancyService.GetBestVacancies(UserId);
         return Ok(response);
     }
 

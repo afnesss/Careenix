@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Careenix.Api.Constants;
 using Careenix.Api.DTO.Auth;
 using Careenix.Business.Models;
@@ -11,7 +10,6 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
@@ -51,14 +49,12 @@ public class AuthController : ApiControllerBase
   [HttpGet("me")]
   public async Task<ActionResult<AuthenticatedUser>> Me()
   {
-    var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-
-    if (string.IsNullOrWhiteSpace(userId))
+    if (string.IsNullOrWhiteSpace(UserId))
     {
       return Unauthorized();
     }
 
-    var user = await _authService.GetCurrentUserAsync(userId);
+    var user = await _authService.GetCurrentUserAsync(UserId);
 
     if (user is null)
     {

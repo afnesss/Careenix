@@ -1,9 +1,14 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 
-import { fromDto, toDto } from '@/features/preferences/lib/mapping'
-import { usePreferences, useSavePreferences } from '@/features/preferences/preferences'
-import { EMPTY_PREFERENCES, type PreferencesForm } from '@/features/preferences/types'
+import { fromDto, mergeFromCv, toDto } from '@/features/preferences/lib/mapping'
+import {
+  useFillPreferencesFromCv,
+  usePreferences,
+  useSavePreferences,
+} from '@/features/preferences/preferences'
+import { EMPTY_PREFERENCES, type PreferencesForm, type PreferencesFromCvDto } from '@/features/preferences/types'
 import { useMatchedVacancies } from '@/features/vacancies/matches'
 import { cn } from '@/shared/lib/cn'
 import { Container } from '@/shared/ui/container'
@@ -28,11 +33,14 @@ function JobsPage() {
 
   const preferences = usePreferences()
   const savePreferences = useSavePreferences()
-
+  const { mutate: fillPreferences } = useFillPreferencesFromCv()
+  const location = useLocation()
+  const preferencesFromCv: PreferencesFromCvDto | undefined = location.state?.preferencesFromCv
 
   if (!isSeeded && preferences.data) {
     setIsSeeded(true)
-    setForm(fromDto(preferences.data))
+    const saved = fromDto(preferences.data)
+    setForm(preferencesFromCv ? mergeFromCv(saved, preferencesFromCv) : saved)
   }
 
   const update = useCallback<UpdatePreference>((key, next) => {
@@ -56,6 +64,12 @@ function JobsPage() {
     }
     setIsFiltersOpen(false)
     savePreferences.mutate(toDto(form))
+  }
+
+  function fillFromCv(cvId: string) {
+    fillPreferences(cvId, {
+      onSuccess: (preferencesFromCv) => setForm((prev) => mergeFromCv(prev, preferencesFromCv)),
+    })
   }
 
   function clearPanelFilters() {
@@ -91,6 +105,7 @@ function JobsPage() {
               onCollapse={() => setIsFiltersCollapsed(true)}
               onApply={handleSearch}
               applyLabel={t('search.showJobs', { count: vacancies.length })}
+              onFillFromCv={user ? fillFromCv : undefined}
             />
 
             <section

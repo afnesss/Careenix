@@ -7,8 +7,9 @@ import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 
 type CvCardMenuProps = {
-  displayName: string
+  displayName?: string
   className?: string
+  trigger?: ReactNode
   children: ReactNode
 }
 
@@ -42,21 +43,23 @@ function MenuSeparator() {
   return <DropdownMenu.Separator className="bg-border-ui mx-1.5 my-1 h-px" />
 }
 
-function CvCardMenu({ displayName, className, children }: CvCardMenuProps) {
+function CvCardMenu({ displayName, className, trigger, children }: CvCardMenuProps) {
   const { t } = useTranslation()
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          icon={Ellipsis}
-          aria-label={t('cv.card.menu', { name: displayName })}
-          title={t('cv.card.menuShort')}
-          className={className}
-        />
+        {trigger ?? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            icon={Ellipsis}
+            aria-label={t('cv.card.menu', { name: displayName })}
+            title={t('cv.card.menuShort')}
+            className={className}
+          />
+        )}
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>

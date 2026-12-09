@@ -69,10 +69,11 @@ const setCvAsBase = async (id: string) => {
   await http.post(`/cv/${id}/set-as-base`)
 }
 
-export const useBaseCvs = () =>
+export const useBaseCvs = (enabled = true) =>
   useQuery({
     queryKey: cvKeys.base,
     queryFn: getBaseCvs,
+    enabled,
   })
 
 export const useOptimizedCvs = () =>

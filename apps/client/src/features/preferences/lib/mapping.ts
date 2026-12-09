@@ -1,4 +1,10 @@
-import { EMPTY_PREFERENCES, type LanguageLevel, type PreferencesDto, type PreferencesForm } from '../types'
+import {
+  EMPTY_PREFERENCES,
+  type LanguageLevel,
+  type PreferencesDto,
+  type PreferencesForm,
+  type PreferencesFromCvDto,
+} from '../types'
 
 function toDto(form: PreferencesForm): PreferencesDto {
   return {
@@ -9,15 +15,35 @@ function toDto(form: PreferencesForm): PreferencesDto {
   }
 }
 
+function toLanguageRows(values: string[]) {
+  return values.map((value) => {
+    const [code, level = ''] = value.split('-', 2)
+    return { code, level: level as LanguageLevel | '' }
+  })
+}
+
 function fromDto(dto: PreferencesDto): PreferencesForm {
   return {
     ...dto,
-    language: dto.language.map((value) => {
-      const [code, level = ''] = value.split('-', 2)
-      return { code, level: level as LanguageLevel | '' }
-    }),
+    language: toLanguageRows(dto.language),
     currency: dto.currency ?? EMPTY_PREFERENCES.currency,
   }
 }
 
-export { fromDto, toDto }
+function replaceIfPresent<T>(current: T[], fromCv: T[]) {
+  return fromCv.length > 0 ? fromCv : current
+}
+
+function mergeFromCv(form: PreferencesForm, fromCv: PreferencesFromCvDto): PreferencesForm {
+  return {
+    ...form,
+    desiredRoles: replaceIfPresent(form.desiredRoles, fromCv.desiredRoles),
+    countryCode: replaceIfPresent(form.countryCode, fromCv.countryCode),
+    city: replaceIfPresent(form.city, fromCv.city),
+    technologies: replaceIfPresent(form.technologies, fromCv.technologies),
+    language: replaceIfPresent(form.language, toLanguageRows(fromCv.language)),
+    education: fromCv.education ?? form.education,
+  }
+}
+
+export { fromDto, mergeFromCv, toDto }

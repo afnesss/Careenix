@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Careenix.Api.Controllers.Base;
 using Careenix.Api.DTO.Cv;
 using Careenix.Business.Errors;
@@ -7,7 +6,6 @@ using Careenix.Business.Models;
 using Careenix.Business.Services;
 using Careenix.Data.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Careenix.Api.Controllers;
 
@@ -22,16 +20,14 @@ public class CvController(
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CvResponse>> Get(Guid id)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.GetAsync(userId!, id);
+        var result = await cvService.GetAsync(UserId!, id);
         return Ok(result);
     }
 
     [HttpPost]
     public async Task<ActionResult<CvResponse>> Create(CvModel cvModel)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.CreateAsync(userId!, cvModel);
+        var result = await cvService.CreateAsync(UserId!, cvModel);
 
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
@@ -39,32 +35,28 @@ public class CvController(
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CvResponse>> Update(Guid id, CvModel cvModel)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.UpdateAsync(userId!, id, cvModel);
+        var result = await cvService.UpdateAsync(UserId!, id, cvModel);
         return Ok(result);
     }
 
     [HttpPatch("{id:guid}")]
     public async Task<ActionResult> Rename(Guid id, RenameCvRequest request)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        await cvService.RenameAsync(userId!, id, request.Name);
+        await cvService.RenameAsync(UserId!, id, request.Name);
         return NoContent();
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        await cvService.DeleteAsync(userId!, id);
+        await cvService.DeleteAsync(UserId!, id);
         return NoContent();
     }
 
     [HttpPost("{id:guid}/duplicate")]
     public async Task<ActionResult<CvResponse>> Duplicate(Guid id, [FromQuery] string language)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.DuplicateAsync(userId!, id, language);
+        var result = await cvService.DuplicateAsync(UserId!, id, language);
 
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
@@ -72,24 +64,21 @@ public class CvController(
     [HttpPost("{id:guid}/set-as-base")]
     public async Task<ActionResult> SetAsBase(Guid id)
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        await cvService.SetAsBaseAsync(userId!, id);
+        await cvService.SetAsBaseAsync(UserId!, id);
         return NoContent();
     }
 
     [HttpGet("base")]
     public async Task<ActionResult<BaseCvSummary[]>> GetBaseList()
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.GetBaseListAsync(userId!);
+        var result = await cvService.GetBaseListAsync(UserId!);
         return Ok(result);
     }
 
     [HttpGet("optimized")]
     public async Task<ActionResult<OptimizedCvSummary[]>> GetOptimizedList()
     {
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        var result = await cvService.GetOptimizedListAsync(userId!);
+        var result = await cvService.GetOptimizedListAsync(UserId!);
         return Ok(result);
     }
 
@@ -102,8 +91,6 @@ public class CvController(
         {
             throw new HandledException(ErrorCodes.Cv.FileTooLarge);
         }
-        var userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-
         using var stream = request.File!.OpenReadStream();
         CvParseResult parsed = await cvParser.ParseAsync(textExtractor.Extract(stream), ct);
 
@@ -111,7 +98,7 @@ public class CvController(
             ? Path.GetFileNameWithoutExtension(request.File!.FileName)
             : request.Name;
 
-        var result = await cvService.CreateAsync(userId!, new CvModel
+        var result = await cvService.CreateAsync(UserId!, new CvModel
         {
             Name = cvName,
             Personal = parsed.Personal,

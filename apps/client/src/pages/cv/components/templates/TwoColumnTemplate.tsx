@@ -1,3 +1,4 @@
+import '@fontsource-variable/manrope'
 import { splitSections } from '@/features/cv/lib/preview'
 import { CvHeader, cvTheme, TemplateSection, type TemplateProps } from './blocks'
 
@@ -5,6 +6,11 @@ const SIDEBAR_KEYS = ['skills', 'languages', 'education']
 
 const TITLE =
   'mb-[0.5em] text-[0.9em] font-bold tracking-widest text-(--cv-accent) uppercase'
+
+const FONTS = {
+  body: "'Manrope Variable', Arial, sans-serif",
+  heading: "'Manrope Variable', Arial, sans-serif",
+}
 
 function TwoColumnTemplate({ cv, t, sections, name }: TemplateProps) {
   const hasSummary = sections.includes('summary')
@@ -24,8 +30,8 @@ function TwoColumnTemplate({ cv, t, sections, name }: TemplateProps) {
   )
 
   return (
-    <div className="flex flex-1 flex-col" style={cvTheme('#1e3a8a', '#64748b')}>
-      <div className="px-[4%] pt-[5%] pb-[1.2em] bg-gray-100">
+    <div className="flex flex-1 flex-col" style={cvTheme('#1e3a8a', '#64748b', FONTS)}>
+      <div className="px-[4%] pt-[4%] pb-[1.2em] bg-gray-100">
         <CvHeader cv={cv} name={name} />
         {hasSummary && (
           <p className="mt-[0.8em] text-[0.8em] whitespace-pre-line">{cv.content.summary}</p>

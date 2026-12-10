@@ -503,6 +503,8 @@
       "more": "+{{count}} další",
       "companyNotStated": "Firma neuvedena",
       "viewDetails": "Zobrazit detail",
+      "original": "Originál",
+      "openOriginal": "Otevřít tuto nabídku na {{source}}",
       "seniorityLevel": "Seniorita {{label}}, úroveň {{from}} z {{segments}}",
       "seniorityRange": "Seniorita {{label}}, úroveň {{from}} až {{to}} z {{segments}}"
     }

@@ -194,7 +194,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             vacancy.Id,
             vacancy.Title,
             new CompanyInfo(vacancy.Company, vacancy.CompanyLogoUrl),
-            new SourceInfo(sourceName, sourceLogoUrl),
+            new SourceInfo(sourceName, sourceLogoUrl, string.IsNullOrWhiteSpace(vacancy.ExternalUrl) ? null : vacancy.ExternalUrl),
             new LocationInfo(vacancy.City, vacancy.CountryCode, vacancy.RemoteType),
             vacancy.SalaryMin is null && vacancy.SalaryMax is null
                 ? null

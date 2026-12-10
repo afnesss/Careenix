@@ -17,7 +17,7 @@ public record MatchedVacancy(
 
 public record CompanyInfo(string? Name, string? LogoUrl);
 
-public record SourceInfo(string Name, string? LogoUrl);
+public record SourceInfo(string Name, string? LogoUrl, string? Url);
 
 public record LocationInfo(string[] City, string[] CountryCode, string[] RemoteType);
 

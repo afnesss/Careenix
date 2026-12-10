@@ -493,6 +493,8 @@
       "more": "+{{count}} more",
       "companyNotStated": "Company not stated",
       "viewDetails": "View details",
+      "original": "Original",
+      "openOriginal": "Open this job on {{source}}",
       "seniorityLevel": "Seniority {{label}}, level {{from}} of {{segments}}",
       "seniorityRange": "Seniority {{label}}, level {{from}} to {{to}} of {{segments}}"
     }

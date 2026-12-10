@@ -12,7 +12,7 @@ const FRONT_VACANCY: MatchedVacancy = {
   id: 'hero-front',
   title: 'The role that fits you',
   company: { name: 'Your next team', logoUrl: null },
-  source: { name: 'Ranked by Careenix', logoUrl: null },
+  source: { name: 'Ranked by Careenix', logoUrl: null, url: null },
   location: { city: [], countryCode: [], remoteType: ['remote'] },
   salary: { min: 120000, max: 150000, currency: 'CZK', unit: 'month' },
   employmentType: ['full-time'],
@@ -36,7 +36,7 @@ const BACK_VACANCY: MatchedVacancy = {
   id: 'hero-back',
   title: 'One more worth opening',
   company: { name: 'Great team', logoUrl: null },
-  source: { name: 'Ranked by Careenix', logoUrl: null },
+  source: { name: 'Ranked by Careenix', logoUrl: null, url: null },
   location: { city: [], countryCode: [], remoteType: ['hybrid'] },
   salary: { min: 90000, max: 110000, currency: 'CZK', unit: 'month' },
   employmentType: ['full-time'],
@@ -57,7 +57,7 @@ const BACK_VACANCY: MatchedVacancy = {
 function Hero() {
   const { t } = useTranslation()
   const { openAuth } = useAuthDialog()
-  const source = { name: t('home.preview.source'), logoUrl: null }
+  const source = { name: t('home.preview.source'), logoUrl: null, url: null }
   const frontVacancy = {
     ...FRONT_VACANCY,
     title: t('home.preview.frontTitle'),

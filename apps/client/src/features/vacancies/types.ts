@@ -52,6 +52,7 @@ export type CompanyInfo = {
 export type SourceInfo = {
   name: string
   logoUrl: string | null
+  url: string | null
 }
 
 export type LocationInfo = {

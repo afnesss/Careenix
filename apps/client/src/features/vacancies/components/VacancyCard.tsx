@@ -1,4 +1,4 @@
-import { Clock, Briefcase, MapPin, Wallet } from 'lucide-react'
+import { Clock, Briefcase, ExternalLink, MapPin, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
@@ -174,9 +174,26 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
           ) : null}
         </div>
 
-        <Button variant="secondary" size={'sm'}>
-          {t('vacancy.card.viewDetails')}
-        </Button>
+        <div className="flex shrink-0 items-center gap-3">
+          {vacancy.source.url ? (
+            <a
+              href={vacancy.source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('vacancy.card.openOriginal', { source: vacancy.source.name })}
+              aria-label={t('vacancy.card.openOriginal', { source: vacancy.source.name })}
+              onClick={(event) => event.stopPropagation()}
+              className="text-text-muted hover:text-text-body flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+            >
+              <span className="max-sm:hidden">{t('vacancy.card.original')}</span>
+              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+            </a>
+          ) : null}
+
+          <Button variant="secondary" size={'sm'}>
+            {t('vacancy.card.viewDetails')}
+          </Button>
+        </div>
       </div>
     </article>
   )

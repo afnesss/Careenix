@@ -1,10 +1,10 @@
 import { SearchX } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { VacancyCard } from '@/features/vacancies/components'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
+import { StateCard } from '@/shared/ui/state-card'
 import { VacancyCardSkeleton } from '@/shared/ui/skeletons/VacancyCardSkeleton'
 
 type ResultsListProps = {
@@ -14,31 +14,6 @@ type ResultsListProps = {
   hasFilters: boolean
   onClearFilters: () => void
   onIncludeAllSources: () => void
-}
-
-type StateCardProps = {
-  icon: ReactNode
-  title: string
-  description: string
-  children: ReactNode
-}
-
-function StateCard({ icon, title, description, children }: StateCardProps) {
-  return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-border-ui bg-surface px-6 py-12 text-center shadow-sm">
-      <span
-        aria-hidden="true"
-        className="flex size-12 items-center justify-center rounded-2xl bg-soft text-soft-ink [&_svg]:size-6"
-      >
-        {icon}
-      </span>
-      <div className="flex max-w-md flex-col gap-1.5">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-sm text-text-muted">{description}</p>
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">{children}</div>
-    </div>
-  )
 }
 
 function ResultsList({

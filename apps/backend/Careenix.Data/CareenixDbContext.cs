@@ -17,6 +17,8 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
   public DbSet<UserPreferences> UserPreferences { get; set; }
   public DbSet<EnrichmentField> EnrichmentFields { get; set; }
   public DbSet<Cv> Cv { get; set; }
+  public DbSet<VacancyBrief> VacancyBriefs { get; set; }
+  public DbSet<VacancyAnalysis> VacancyAnalyses { get; set; }
 
   protected override void OnModelCreating(ModelBuilder builder)
   {

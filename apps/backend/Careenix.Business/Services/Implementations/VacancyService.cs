@@ -189,6 +189,16 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         return [.. latest.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, null))];
     }
 
+    public async Task<MatchedVacancy?> GetVacancy(Guid id)
+    {
+        var found = await db.Vacancies
+            .Where(v => v.Id == id)
+            .Select(v => new { Vacancy = v, SourceName = v.Source.Name, SourceLogoUrl = v.Source.LogoUrl })
+            .FirstOrDefaultAsync();
+
+        return found is null ? null : ToMatchedVacancy(found.Vacancy, found.SourceName, found.SourceLogoUrl, null);
+    }
+
     private static MatchedVacancy ToMatchedVacancy(Vacancy vacancy, string sourceName, string? sourceLogoUrl, MatchInfo? match) =>
         new(
             vacancy.Id,

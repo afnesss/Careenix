@@ -18,6 +18,13 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
         return Ok(response);
     }
 
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<MatchedVacancy>> GetById(Guid id)
+    {
+        var vacancy = await vacancyService.GetVacancy(id);
+        return vacancy is null ? NotFound() : Ok(vacancy);
+    }
+
     [HttpGet("cities")]
     public async Task<ActionResult<CityOption[]>> GetCities(
         [FromQuery] string? lang

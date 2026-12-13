@@ -7,4 +7,6 @@ public interface IVacancyService
     Task<MatchedVacancy[]> GetBestVacancies(string? userId);
 
     Task<MatchedVacancy[]> GetLatestVacancies();
+
+    Task<MatchedVacancy?> GetVacancy(Guid id);
 }

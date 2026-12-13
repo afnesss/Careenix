@@ -750,5 +750,133 @@
         "CV_PARSE_FAILED": "Toto CV se nepodařilo přečíst. Zkuste jiný soubor."
       }
     }
+  },
+  "vacancyDetail": {
+    "back": "Zpět na nabídky",
+    "openOriginal": "Otevřít originál",
+    "preferencesFit": "shoda s vašimi preferencemi",
+    "credits_one": "{{count}} kredit",
+    "credits_few": "{{count}} kredity",
+    "credits_many": "{{count}} kreditu",
+    "credits_other": "{{count}} kreditů",
+    "notFound": {
+      "title": "Nabídka nenalezena",
+      "description": "Tato nabídka mohla být odstraněna nebo už není aktivní."
+    },
+    "login": {
+      "title": "Přihlaste se a uvidíte shodu",
+      "description": "Získejte osobní rozbor této nabídky podle vašeho CV.",
+      "button": "Přihlásit se"
+    },
+    "uploadCv": {
+      "title": "Nejdřív nahrajte CV",
+      "description": "Potřebujeme CV, abychom ho mohli porovnat s požadavky nabídky.",
+      "button": "Nahrát CV"
+    },
+    "analyze": {
+      "title": "Zjistěte, jak vaše CV odpovídá nabídce",
+      "description": "Porovnáme {{cv}} s každým požadavkem a ukážeme, co doplnit nebo se naučit.",
+      "button": "Analyzovat shodu",
+      "progress": "Čteme nabídku a vaše CV… obvykle 15–30 sekund",
+      "analyzing": "Analyzuji…"
+    },
+    "errors": {
+      "failed": "Analýza se nezdařila. Kredit nebyl stržen.",
+      "rateLimit": "Spustili jste hodně analýz v krátkém čase. Zkuste to za pár minut."
+    },
+    "stale": {
+      "title": "Vaše CV se po této analýze změnilo.",
+      "description": "Výsledky už nemusí být aktuální."
+    },
+    "summary": {
+      "cvFit": "Shoda CV",
+      "ringLabel": "Shoda CV {{percent}} %",
+      "comparedWith": "Porovnáno s <strong>{{cv}}</strong>",
+      "analyzed": "Analyzováno: {{when}}",
+      "reanalyze": "Znovu analyzovat"
+    },
+    "about": {
+      "title": "O pozici",
+      "personalized": "Přizpůsobeno vám",
+      "responsibilities": "Náplň práce"
+    },
+    "requirements": {
+      "title": "Požadavky",
+      "filterLabel": "Filtrovat požadavky",
+      "filter": {
+        "all": "Vše {{count}}",
+        "met": "Splněno {{count}}",
+        "partial": "Částečně {{count}}",
+        "missing": "Chybí {{count}}"
+      },
+      "must": "Nutné",
+      "nice": "Výhodou",
+      "status": {
+        "met": "Splněno",
+        "partial": "Částečně",
+        "missing": "Chybí"
+      },
+      "showEvidence": "Zobrazit doklad z vašeho CV",
+      "fromCv": "Z vašeho CV",
+      "notInCv": "Ve vašem CV nenalezeno",
+      "notInCvHint": "Vaše CV o tom nic neuvádí. Viz „Jak zvýšit shodu“ níže."
+    },
+    "strengths": {
+      "title": "Vaše silné stránky pro tuto pozici"
+    },
+    "improvements": {
+      "title": "Jak zvýšit shodu",
+      "kind": {
+        "add-to-cv": "Doplnit do CV",
+        "learn": "Naučit se"
+      },
+      "impact": {
+        "high": "Velký dopad",
+        "medium": "Střední dopad",
+        "low": "Malý dopad"
+      }
+    },
+    "criteria": {
+      "title": "Vaše kritéria",
+      "subtitle": "Z vašich preferencí",
+      "label": {
+        "remote": "Forma práce",
+        "employment": "Úvazek",
+        "city": "Město",
+        "seniority": "Seniorita",
+        "salary": "Mzda",
+        "language": "Jazyk"
+      },
+      "state": {
+        "match": "Shoda",
+        "mismatch": "Neshoda",
+        "unknown": "Neuvedeno"
+      },
+      "notStated": "Neuvedeno",
+      "yours": "Vy: {{value}}",
+      "any": "cokoli",
+      "edit": "Upravit preference"
+    },
+    "tailor": {
+      "title": "Přizpůsobte CV této nabídce",
+      "description": "Vytvoříme kopii vašeho základního CV a navrhneme úpravy pro tuto nabídku. Každou přijmete nebo odmítnete."
+    },
+    "improve": {
+      "button": "Vylepšit CV pro tuto nabídku",
+      "title": "Přizpůsobit CV této nabídce",
+      "startFrom": "Vycházet z",
+      "untitledCv": "CV bez názvu",
+      "steps": {
+        "copy": "Vytvoříme přizpůsobenou kopii. Základní CV zůstane beze změny.",
+        "suggest": "AI navrhne úpravy formulací, klíčových slov a shrnutí pro tuto nabídku. Nikdy si nevymýšlí fakta.",
+        "review": "V editoru každý návrh přijmete nebo odmítnete."
+      },
+      "cost_one": "Stojí 1 kredit · máte {{count}}",
+      "cost_few": "Stojí 1 kredit · máte {{count}}",
+      "cost_many": "Stojí 1 kredit · máte {{count}}",
+      "cost_other": "Stojí 1 kredit · máte {{count}}",
+      "create": "Vytvořit přizpůsobené CV",
+      "comingSoon": "Přizpůsobená CV brzy přidáme."
+    }
   }
 }

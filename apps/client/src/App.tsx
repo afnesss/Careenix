@@ -5,6 +5,7 @@ import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ResetPasswordPage from './pages/reset-password/ResetPasswordPage'
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
 import JobsPage from './pages/jobs/JobsPage'
+import VacancyDetailPage from './pages/vacancy/VacancyDetailPage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
 import CvListPage from './pages/cv/CvListPage'
 import CvEditorPage from './pages/cv/CvEditorPage'
@@ -44,6 +45,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: '/jobs', element: <JobsPage /> },
+          { path: '/jobs/:id', element: <VacancyDetailPage /> },
           {
             element: <ProtectedRoute />,
             children: [

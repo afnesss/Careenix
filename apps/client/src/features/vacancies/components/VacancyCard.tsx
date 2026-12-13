@@ -1,5 +1,6 @@
 import { Clock, Briefcase, ExternalLink, MapPin, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router'
 
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -22,6 +23,8 @@ import { SourceTag } from './SourceTag'
 
 function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const detailPath = `/jobs/${vacancy.id}`
   const salary = salaryLabel ?? formatSalary(vacancy, t)
   const location = formatLocation(vacancy)
   const posted = formatPostedAt(vacancy.postedAt, t)
@@ -38,8 +41,11 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
   const meter = seniority && seniorityLabel ? { ...seniority, label: seniorityLabel.toUpperCase() } : seniority
 
   return (
-    <article className="bg-surface flex h-full flex-col overflow-hidden rounded-2xl 
-      shadow-md cursor-pointer hover:scale-101 transition-transform duration-200">
+    <article
+      onClick={() => navigate(detailPath)}
+      className="bg-surface flex h-full flex-col overflow-hidden rounded-2xl 
+      shadow-md cursor-pointer hover:scale-101 transition-transform duration-200"
+    >
       <div
         className={cn(
           'flex items-center justify-between gap-3 px-4 py-1.5',
@@ -190,8 +196,10 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
             </a>
           ) : null}
 
-          <Button variant="secondary" size={'sm'}>
-            {t('vacancy.card.viewDetails')}
+          <Button asChild variant="secondary" size={'sm'}>
+            <Link to={detailPath} onClick={(event) => event.stopPropagation()}>
+              {t('vacancy.card.viewDetails')}
+            </Link>
           </Button>
         </div>
       </div>

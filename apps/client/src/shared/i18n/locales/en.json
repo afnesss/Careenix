@@ -738,5 +738,129 @@
         "CV_PARSE_FAILED": "We couldn’t read this CV. Please try another file."
       }
     }
+  },
+  "vacancyDetail": {
+    "back": "Back to jobs",
+    "openOriginal": "Open original",
+    "preferencesFit": "fit to your preferences",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits",
+    "notFound": {
+      "title": "Job not found",
+      "description": "This vacancy may have been removed or is no longer active."
+    },
+    "login": {
+      "title": "Log in to see your match",
+      "description": "Get a personal breakdown of this job against your CV.",
+      "button": "Log in"
+    },
+    "uploadCv": {
+      "title": "Upload your CV first",
+      "description": "We need a CV to compare with this job's requirements.",
+      "button": "Upload CV"
+    },
+    "analyze": {
+      "title": "See how your CV fits this job",
+      "description": "We compare {{cv}} with every requirement and show what to add or learn.",
+      "button": "Analyze my fit",
+      "progress": "Reading the vacancy and your CV… usually 15–30 seconds",
+      "analyzing": "Analyzing…"
+    },
+    "errors": {
+      "failed": "The analysis failed. Your credit was not used.",
+      "rateLimit": "You have run many analyses in a short time. Try again in a few minutes."
+    },
+    "stale": {
+      "title": "Your CV changed after this analysis.",
+      "description": "Results may be out of date."
+    },
+    "summary": {
+      "cvFit": "CV fit",
+      "ringLabel": "CV fit {{percent}}%",
+      "comparedWith": "Compared with <strong>{{cv}}</strong>",
+      "analyzed": "Analyzed: {{when}}",
+      "reanalyze": "Re-analyze"
+    },
+    "about": {
+      "title": "About the role",
+      "personalized": "Personalized for you",
+      "responsibilities": "Responsibilities"
+    },
+    "requirements": {
+      "title": "Requirements",
+      "filterLabel": "Filter requirements",
+      "filter": {
+        "all": "All {{count}}",
+        "met": "Met {{count}}",
+        "partial": "Partial {{count}}",
+        "missing": "Missing {{count}}"
+      },
+      "must": "Must have",
+      "nice": "Nice to have",
+      "status": {
+        "met": "Met",
+        "partial": "Partial",
+        "missing": "Missing"
+      },
+      "showEvidence": "Show evidence from your CV",
+      "fromCv": "From your CV",
+      "notInCv": "Not found in your CV",
+      "notInCvHint": "Nothing in your CV mentions this. See “How to raise your match” below."
+    },
+    "strengths": {
+      "title": "Your strengths for this role"
+    },
+    "improvements": {
+      "title": "How to raise your match",
+      "kind": {
+        "add-to-cv": "Add to CV",
+        "learn": "Learn"
+      },
+      "impact": {
+        "high": "High impact",
+        "medium": "Medium impact",
+        "low": "Low impact"
+      }
+    },
+    "criteria": {
+      "title": "Your criteria",
+      "subtitle": "From your job preferences",
+      "label": {
+        "remote": "Work format",
+        "employment": "Employment",
+        "city": "City",
+        "seniority": "Seniority",
+        "salary": "Salary",
+        "language": "Language"
+      },
+      "state": {
+        "match": "Match",
+        "mismatch": "Mismatch",
+        "unknown": "Not stated"
+      },
+      "notStated": "Not stated",
+      "yours": "You: {{value}}",
+      "any": "any",
+      "edit": "Edit preferences"
+    },
+    "tailor": {
+      "title": "Tailor your CV to this job",
+      "description": "We make a copy of your base CV and suggest edits for this vacancy. You accept or reject each one."
+    },
+    "improve": {
+      "button": "Improve CV for this vacancy",
+      "title": "Tailor your CV for this job",
+      "startFrom": "Start from",
+      "untitledCv": "Untitled CV",
+      "steps": {
+        "copy": "We make a tailored copy. Your base CV stays as it is.",
+        "suggest": "AI suggests edits: wording, keywords and summary for this vacancy. It never invents facts.",
+        "review": "You accept or reject each suggestion in the editor."
+      },
+      "cost_one": "Uses 1 credit · you have {{count}}",
+      "cost_other": "Uses 1 credit · you have {{count}}",
+      "create": "Create tailored CV",
+      "comingSoon": "Tailored CVs are coming soon."
+    }
   }
 }

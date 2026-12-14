@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Careenix.Api.Controllers;
 
-[AllowAnonymous]
 public class VacanciesController(IVacancyService vacancyService, IFilterOptionsService filterOptionsService) : ApiControllerBase
 {
+    [AllowAnonymous]
     [HttpGet("match")]
     public async Task<ActionResult<MatchedVacancy[]>> Get()
     {
@@ -18,6 +18,7 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
         return Ok(response);
     }
 
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MatchedVacancy>> GetById(Guid id)
     {
@@ -25,6 +26,7 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
         return vacancy is null ? NotFound() : Ok(vacancy);
     }
 
+    [AllowAnonymous]
     [HttpGet("cities")]
     public async Task<ActionResult<CityOption[]>> GetCities(
         [FromQuery] string? lang
@@ -34,6 +36,7 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
         return Ok(response);
     }
 
+    [AllowAnonymous]
     [HttpGet("filters")]
     public async Task<ActionResult<CityOption[]>> GetFilterOptions()
     {

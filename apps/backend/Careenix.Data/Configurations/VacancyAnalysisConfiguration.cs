@@ -27,6 +27,12 @@ public class VacancyAnalysisConfiguration : IEntityTypeConfiguration<VacancyAnal
             .HasForeignKey(p => p.CvId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder
+            .HasOne(p => p.Brief)
+            .WithMany()
+            .HasForeignKey(p => p.BriefId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasIndex(p => new { p.UserId, p.VacancyId }).IsUnique();
         builder.Property(p => p.Language).HasMaxLength(2);
         builder.Property(p => p.Result).HasJsonbConversion();

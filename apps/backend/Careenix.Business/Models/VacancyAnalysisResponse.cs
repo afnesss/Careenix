@@ -21,9 +21,8 @@ public record VacancyAnalysisResponse(
 public record ScoredRequirement(
     string Id,
     string Text,
-    string Importance,
+    RequirementImportance Importance,
     int? MinYears,
     double? CvYears,
     string? Evidence,
-    int Score,
-    string Status);
+    RequirementStatus Status);

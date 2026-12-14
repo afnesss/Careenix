@@ -1,7 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Schema;
 using Careenix.Data.ValueObjects;
 
 namespace Careenix.Business.Services.Implementations;
@@ -18,14 +16,7 @@ public static class CvParseSchema
     public static readonly JsonNode ExperiencePart = BuildPart(["experience"]);
     public static readonly JsonNode OtherPart = BuildPart(["volunteer", "projects", "customSections", "sectionOrder"]);
 
-    private static JsonNode Build(Type type)
-    {
-        return JsonSchemaExporter.GetJsonSchemaAsNode(SerializerOptions, type, new JsonSchemaExporterOptions
-        {
-            TreatNullObliviousAsNonNullable = true,
-            TransformSchemaNode = TransformNode
-        });
-    }
+    private static JsonNode Build(Type type) => JsonSchemaBuilder.Build(type, removeId: true);
 
     private static JsonNode BuildPart(string[] sections)
     {
@@ -54,33 +45,6 @@ public static class CvParseSchema
         content["required"] = BuildRequired(properties);
 
         return schema;
-    }
-
-    private static JsonNode TransformNode(JsonSchemaExporterContext context, JsonNode node)
-    {
-        if (node is JsonObject refObj && refObj.ContainsKey("$ref"))
-        {
-            return Build(context.TypeInfo.Type);
-        }
-        var allowed = context.PropertyInfo?.AttributeProvider?
-            .GetCustomAttributes(typeof(AllowedValuesAttribute), false)//false - do not search this in parents (inherit)
-            .FirstOrDefault() as AllowedValuesAttribute;
-
-        if (allowed is not null && node is JsonObject propertyNode)
-        {
-            propertyNode["enum"] = new JsonArray(allowed.Values.Select(v => v is null ? null : JsonValue.Create(v.ToString())).ToArray());
-        }
-
-        if (node is not JsonObject obj || obj["properties"] is not JsonObject properties)
-        {
-            return node;
-        }
-        properties.Remove("id");
-
-        obj["required"] = BuildRequired(properties);
-        obj["additionalProperties"] = false;
-
-        return obj;
     }
 
     private static JsonArray BuildRequired(JsonObject properties)

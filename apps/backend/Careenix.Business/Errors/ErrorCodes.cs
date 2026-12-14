@@ -39,4 +39,11 @@ public static class ErrorCodes
         public const string ParseFailed = "CV_PARSE_FAILED";
     }
 
+    public static class Vacancy
+    {
+        public const string NotFound = "VACANCY_NOT_FOUND";
+        public const string BriefGenerationFailed = "VACANCY_BRIEF_GENERATION_FAILED";
+        public const string AnalysisFailed = "VACANCY_ANALYSIS_FAILED";
+    }
+
 }

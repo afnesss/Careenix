@@ -1,3 +1,5 @@
+using Careenix.Data.Enums;
+
 namespace Careenix.Data.ValueObjects;
 
 public class VacancyBriefContent
@@ -12,7 +14,7 @@ public class BriefRequirement
 {
     public string Id { get; set; } = default!;
     public string Text { get; set; } = default!;
-    public string Importance { get; set; } = default!;
+    public RequirementImportance Importance { get; set; }
     public int? MinYears { get; set; }
 }
 
@@ -28,14 +30,14 @@ public class CvAnalysisResult
 public class RequirementAssessment
 {
     public string Id { get; set; } = default!;
-    public string Status { get; set; } = default!;
+    public RequirementStatus Status { get; set; }
     public double? CvYears { get; set; }
     public string? Evidence { get; set; }
 }
 
 public class AnalysisImprovement
 {
-    public string Kind { get; set; } = default!;
-    public string Impact { get; set; } = default!;
+    public ImprovementKind Kind { get; set; }
+    public ImprovementImpact Impact { get; set; }
     public string Text { get; set; } = default!;
 }

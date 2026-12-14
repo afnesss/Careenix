@@ -12,7 +12,7 @@ public sealed class VacancyAnalysisService(
         throw new NotImplementedException();
     }
 
-    public Task<VacancyAnalysisResponse> AnalyzeAsync(string userId, Guid vacancyId, string language, CancellationToken ct)
+    public Task<VacancyAnalysisResponse> AnalyzeAsync(string userId, Guid vacancyId, Guid cvId, string language, CancellationToken ct)
     {
         throw new NotImplementedException();
     }

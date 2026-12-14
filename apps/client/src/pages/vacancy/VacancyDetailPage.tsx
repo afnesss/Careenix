@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
+import { useVacancyAnalysis } from '@/features/analysis/analysis'
 import { useSession } from '@/features/auth/session'
-import { useBaseCvs } from '@/features/cv/cv'
+import { useBaseCvs, useOptimizedCvs } from '@/features/cv/cv'
 import { usePreferences } from '@/features/preferences/preferences'
 import { useVacancy } from '@/features/vacancies/vacancy'
 import { Button } from '@/shared/ui/button'
@@ -12,6 +13,7 @@ import { Container } from '@/shared/ui/container'
 import { VacancyAnalysisSkeleton } from '@/shared/ui/skeletons/VacancyAnalysisSkeleton'
 import { VacancyDetailSkeleton } from '@/shared/ui/skeletons/VacancyDetailSkeleton'
 import { StateCard } from '@/shared/ui/state-card'
+import type { CvOption } from './components/AnalyzeCta'
 import { ImproveCvDialog } from './components/ImproveCvDialog'
 import { LoginPrompt } from './components/LoginPrompt'
 import { UploadCvPrompt } from './components/UploadCvPrompt'
@@ -27,18 +29,33 @@ function VacancyDetailPage() {
   const { data: user, isPending: isSessionPending } = useSession()
   const preferences = usePreferences()
   const baseCvs = useBaseCvs(!!user)
+  const optimizedCvs = useOptimizedCvs(!!user)
   const [isImproveOpen, setIsImproveOpen] = useState(false)
 
-  const cvs = baseCvs.data ?? []
-  const baseCv = cvs.toSorted((a, b) => b.lastModifiedAt.localeCompare(a.lastModifiedAt))[0]
-  const openImprove = user && baseCv ? () => setIsImproveOpen(true) : undefined
+  const untitled = t('vacancyDetail.improve.untitledCv')
+  const byLastModified = (a: { lastModifiedAt: string }, b: { lastModifiedAt: string }) =>
+    b.lastModifiedAt.localeCompare(a.lastModifiedAt)
+  const cvs: CvOption[] = [
+    ...(baseCvs.data ?? []).toSorted(byLastModified).map((cv) => ({
+      id: cv.id,
+      name: cv.name ?? untitled,
+      kind: 'base' as const,
+    })),
+    ...(optimizedCvs.data ?? []).toSorted(byLastModified).map((cv) => ({
+      id: cv.id,
+      name: cv.name ?? cv.vacancyTitle ?? untitled,
+      kind: 'optimized' as const,
+    })),
+  ]
+  const analysis = useVacancyAnalysis(id, !!user && cvs.length > 0)
+  const openImprove = user && analysis.data ? () => setIsImproveOpen(true) : undefined
 
   function renderAnalysis(originalUrl: string | null) {
     if (isSessionPending) return <VacancyAnalysisSkeleton />
     if (!user) return <LoginPrompt originalUrl={originalUrl} />
-    if (baseCvs.isPending) return <VacancyAnalysisSkeleton />
-    if (!baseCv) return <UploadCvPrompt />
-    return <CvAnalysis vacancyId={id} cvName={baseCv.name ?? t('vacancyDetail.improve.untitledCv')} />
+    if (baseCvs.isPending || optimizedCvs.isPending) return <VacancyAnalysisSkeleton />
+    if (cvs.length === 0) return <UploadCvPrompt />
+    return <CvAnalysis vacancyId={id} cvs={cvs} />
   }
 
   function renderContent() {
@@ -79,13 +96,12 @@ function VacancyDetailPage() {
           )}
         </div>
 
-        {user && baseCv && (
+        {user && analysis.data && (
           <ImproveCvDialog
             open={isImproveOpen}
             onOpenChange={setIsImproveOpen}
             vacancy={data}
-            baseCvs={cvs}
-            defaultCvId={baseCv.id}
+            cvName={analysis.data.cvName}
             credits={user.creditBalance}
           />
         )}

@@ -761,7 +761,8 @@
     },
     "analyze": {
       "title": "See how your CV fits this job",
-      "description": "We compare {{cv}} with every requirement and show what to add or learn.",
+      "description": "We compare your CV with every requirement and show what to add or learn.",
+      "cvLabel": "CV to compare",
       "button": "Analyze my fit",
       "progress": "Reading the vacancy and your CV… usually 15–30 seconds",
       "analyzing": "Analyzing…"
@@ -850,7 +851,8 @@
     "improve": {
       "button": "Improve CV for this vacancy",
       "title": "Tailor your CV for this job",
-      "startFrom": "Start from",
+      "basedOn": "Based on <strong>{{cv}}</strong>",
+      "basedOnHint": "The CV you analyzed this job with.",
       "untitledCv": "Untitled CV",
       "steps": {
         "copy": "We make a tailored copy. Your base CV stays as it is.",

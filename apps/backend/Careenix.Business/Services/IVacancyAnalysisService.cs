@@ -5,5 +5,5 @@ namespace Careenix.Business.Services;
 public interface IVacancyAnalysisService
 {
     Task<VacancyAnalysisResponse?> GetAsync(string userId, Guid vacancyId);
-    Task<VacancyAnalysisResponse> AnalyzeAsync(string userId, Guid vacancyId, string language, CancellationToken ct);
+    Task<VacancyAnalysisResponse> AnalyzeAsync(string userId, Guid vacancyId, Guid cvId, string language, CancellationToken ct);
 }

@@ -17,9 +17,13 @@ public class AnalysisController(IVacancyAnalysisService analysisService) : ApiCo
     }
 
     [HttpPost]
-    public async Task<ActionResult<VacancyAnalysisResponse>> Analyze(Guid vacancyId, [FromQuery] string language, CancellationToken ct)
+    public async Task<ActionResult<VacancyAnalysisResponse>> Analyze(
+        Guid vacancyId,
+        [FromQuery] Guid cvId,
+        [FromQuery] string language,
+        CancellationToken ct)
     {
-        var analysis = await analysisService.AnalyzeAsync(UserId!, vacancyId, language, ct);
+        var analysis = await analysisService.AnalyzeAsync(UserId!, vacancyId, cvId, language, ct);
 
         return Ok(analysis);
     }

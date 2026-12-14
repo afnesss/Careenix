@@ -775,7 +775,8 @@
     },
     "analyze": {
       "title": "Zjistěte, jak vaše CV odpovídá nabídce",
-      "description": "Porovnáme {{cv}} s každým požadavkem a ukážeme, co doplnit nebo se naučit.",
+      "description": "Porovnáme vaše CV s každým požadavkem a ukážeme, co doplnit nebo se naučit.",
+      "cvLabel": "CV k porovnání",
       "button": "Analyzovat shodu",
       "progress": "Čteme nabídku a vaše CV… obvykle 15–30 sekund",
       "analyzing": "Analyzuji…"
@@ -864,7 +865,8 @@
     "improve": {
       "button": "Vylepšit CV pro tuto nabídku",
       "title": "Přizpůsobit CV této nabídce",
-      "startFrom": "Vycházet z",
+      "basedOn": "Vychází z <strong>{{cv}}</strong>",
+      "basedOnHint": "CV, se kterým jste tuto nabídku analyzovali.",
       "untitledCv": "CV bez názvu",
       "steps": {
         "copy": "Vytvoříme přizpůsobenou kopii. Základní CV zůstane beze změny.",

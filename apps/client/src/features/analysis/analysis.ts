@@ -23,10 +23,15 @@ const getAnalysis = async (): Promise<VacancyAnalysis | null> => {
   return null
 }
 
-const analyzeVacancy = async (): Promise<VacancyAnalysis> => {
+export type AnalysisCv = {
+  id: string
+  name: string
+}
+
+const analyzeVacancy = async (cv: AnalysisCv): Promise<VacancyAnalysis> => {
   await wait(2000)
   if (MOCK_STATE === 'failed' || MOCK_STATE === 'rate-limit') throw new AnalysisError(MOCK_STATE)
-  return { ...mockAnalysis, analyzedAt: new Date().toISOString() }
+  return { ...mockAnalysis, cvId: cv.id, cvName: cv.name, analyzedAt: new Date().toISOString() }
 }
 
 export const useVacancyAnalysis = (vacancyId: string, enabled: boolean) =>

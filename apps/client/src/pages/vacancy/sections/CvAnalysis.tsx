@@ -1,12 +1,12 @@
 import { CircleAlert, Clock, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { AnalysisError, useAnalyzeVacancy, useVacancyAnalysis } from '@/features/analysis/analysis'
+import { type AnalysisCv, AnalysisError, useAnalyzeVacancy, useVacancyAnalysis } from '@/features/analysis/analysis'
 import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { VacancyAnalysisSkeleton } from '@/shared/ui/skeletons/VacancyAnalysisSkeleton'
 import { AnalysisProgress } from '../components/AnalysisProgress'
-import { AnalyzePrompt } from '../components/AnalyzePrompt'
+import { AnalyzeCta, type CvOption } from '../components/AnalyzeCta'
 import { AboutRole } from './AboutRole'
 import { AnalysisSummary } from './AnalysisSummary'
 import { Improvements } from './Improvements'
@@ -15,14 +15,14 @@ import { Strengths } from './Strengths'
 
 type CvAnalysisProps = {
   vacancyId: string
-  cvName: string
+  cvs: CvOption[]
 }
 
-function CvAnalysis({ vacancyId, cvName }: CvAnalysisProps) {
+function CvAnalysis({ vacancyId, cvs }: CvAnalysisProps) {
   const { t } = useTranslation()
   const analysis = useVacancyAnalysis(vacancyId, true)
   const analyze = useAnalyzeVacancy(vacancyId)
-  const runAnalysis = () => analyze.mutate()
+  const runAnalysis = (cv: AnalysisCv) => analyze.mutate(cv)
 
   if (analysis.isPending) return <VacancyAnalysisSkeleton />
   if (analyze.isPending) return <AnalysisProgress />
@@ -34,7 +34,7 @@ function CvAnalysis({ vacancyId, cvName }: CvAnalysisProps) {
       tone={isRateLimited ? 'neutral' : 'error'}
       action={
         !isRateLimited && (
-          <Button type="button" variant="secondary" size="sm" onClick={runAnalysis}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => runAnalysis(analyze.variables!)}>
             {t('common.tryAgain')}
           </Button>
         )
@@ -48,12 +48,13 @@ function CvAnalysis({ vacancyId, cvName }: CvAnalysisProps) {
     return (
       <div className="flex flex-col gap-4">
         {errorAlert}
-        <AnalyzePrompt cvName={cvName} onAnalyze={runAnalysis} />
+        <AnalyzeCta cvs={cvs} onAnalyze={runAnalysis} />
       </div>
     )
   }
 
   const result = analysis.data
+  const reanalyze = () => runAnalysis({ id: result.cvId, name: result.cvName })
 
   return (
     <div className="flex flex-col gap-5">
@@ -63,7 +64,7 @@ function CvAnalysis({ vacancyId, cvName }: CvAnalysisProps) {
           icon={RefreshCw}
           tone="warning"
           action={
-            <Button type="button" variant="secondary" size="sm" onClick={runAnalysis}>
+            <Button type="button" variant="secondary" size="sm" onClick={reanalyze}>
               {t('vacancyDetail.summary.reanalyze')} · {t('vacancyDetail.credits', { count: 1 })}
             </Button>
           }
@@ -71,7 +72,7 @@ function CvAnalysis({ vacancyId, cvName }: CvAnalysisProps) {
           <strong className="font-semibold">{t('vacancyDetail.stale.title')}</strong> {t('vacancyDetail.stale.description')}
         </Alert>
       )}
-      <AnalysisSummary analysis={result} onReanalyze={runAnalysis} />
+      <AnalysisSummary analysis={result} onReanalyze={reanalyze} />
       <AboutRole analysis={result} />
       <Requirements requirements={result.requirements} />
       <Strengths strengths={result.strengths} />

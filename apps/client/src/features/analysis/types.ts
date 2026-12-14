@@ -22,6 +22,7 @@ export type VacancyAnalysis = {
   improvements: Improvement[]
   summaryTitle: string
   summary: string
+  cvId: string
   cvName: string
   analyzedAt: string
   isStale: boolean

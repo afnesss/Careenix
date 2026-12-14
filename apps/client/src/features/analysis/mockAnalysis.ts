@@ -90,6 +90,7 @@ export const mockAnalysis: VacancyAnalysis = {
     },
     { kind: 'learn', impact: 'low', text: 'Next.js basics: nice to have, not required.' },
   ],
+  cvId: 'mock-cv',
   cvName: 'Frontend CV',
   analyzedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
   isStale: false,

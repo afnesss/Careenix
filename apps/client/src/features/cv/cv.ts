@@ -76,10 +76,11 @@ export const useBaseCvs = (enabled = true) =>
     enabled,
   })
 
-export const useOptimizedCvs = () =>
+export const useOptimizedCvs = (enabled = true) =>
   useQuery({
     queryKey: cvKeys.optimized,
     queryFn: getOptimizedCvs,
+    enabled,
   })
 
 export const useCv = (id: string, enabled = true) =>

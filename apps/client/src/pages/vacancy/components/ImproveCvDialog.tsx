@@ -1,14 +1,10 @@
-import { Coins, WandSparkles } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Coins, FileText, WandSparkles } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import type { BaseCvSummary } from '@/features/cv/types'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/shared/ui/dialog'
-import { Label } from '@/shared/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 
 const STEPS = ['copy', 'suggest', 'review'] as const
 
@@ -16,14 +12,12 @@ type ImproveCvDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   vacancy: MatchedVacancy
-  baseCvs: BaseCvSummary[]
-  defaultCvId: string
+  cvName: string
   credits: number
 }
 
-function ImproveCvDialog({ open, onOpenChange, vacancy, baseCvs, defaultCvId, credits }: ImproveCvDialogProps) {
+function ImproveCvDialog({ open, onOpenChange, vacancy, cvName, credits }: ImproveCvDialogProps) {
   const { t } = useTranslation()
-  const [cvId, setCvId] = useState(defaultCvId)
 
   function create() {
     onOpenChange(false)
@@ -38,20 +32,18 @@ function ImproveCvDialog({ open, onOpenChange, vacancy, baseCvs, defaultCvId, cr
           {[vacancy.title, vacancy.company.name].filter(Boolean).join(' · ')}
         </DialogDescription>
 
-        <div className="mt-6 flex flex-col gap-1.5">
-          <Label htmlFor="improve-base-cv">{t('vacancyDetail.improve.startFrom')}</Label>
-          <Select value={cvId} onValueChange={setCvId}>
-            <SelectTrigger id="improve-base-cv" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {baseCvs.map((cv) => (
-                <SelectItem key={cv.id} value={cv.id}>
-                  {cv.name ?? t('vacancyDetail.improve.untitledCv')}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="bg-surface-tint text-text-muted mt-6 flex gap-2.5 rounded-xl px-3.5 py-3 text-sm">
+          <FileText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <span>
+              <Trans
+                i18nKey="vacancyDetail.improve.basedOn"
+                values={{ cv: cvName }}
+                components={{ strong: <strong className="text-text-body font-semibold" /> }}
+              />
+            </span>
+            {/* <span className="text-xs">{t('vacancyDetail.improve.basedOnHint')}</span> */}
+          </div>
         </div>
 
         <ol className="mt-5 flex flex-col gap-3 text-sm leading-normal">

@@ -26,4 +26,6 @@ public sealed class Preferences
     public string? Currency { get; init; }
 
     public string[] ExcludedSources { get; init; } = [];
+
+    public Guid? SourceCvId { get; init; }
 }

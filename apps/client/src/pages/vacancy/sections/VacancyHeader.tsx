@@ -56,7 +56,7 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
       <div className="grid gap-5 px-5 py-6 sm:grid-cols-[1fr_auto]">
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-start gap-2.5">
-            <h1 className="text-3xl leading-tight font-semibold text-balance">{vacancy.title}</h1>
+            <h1 className="text-xl md:text-3xl leading-tight font-semibold text-balance">{vacancy.title}</h1>
             {employment.length > 0 && (
               <span className="text-accent mt-2 text-[0.7rem] font-medium tracking-wide uppercase">
                 {employment.join(' / ')}
@@ -116,7 +116,7 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
       </div>
 
       <div className="border-border-ui flex flex-wrap items-center justify-between gap-3 border-t px-5 py-2.5">
-        <div className="text-text-muted flex flex-wrap items-center gap-3 text-xs">
+        <div className="text-text-muted flex flex-wrap items-center max-sm:gap-1 gap-3 text-xs">
           <SourceTag name={vacancy.source.name} logoUrl={vacancy.source.logoUrl} />
           {posted && (
             <span className="flex items-center gap-1.5">
@@ -128,16 +128,17 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
 
         <div className="flex flex-wrap gap-2">
           {vacancy.source.url && (
-            <Button asChild variant="secondary">
+            <Button asChild variant="secondary" className="max-sm:w-9 max-sm:px-0">
               <a href={vacancy.source.url} target="_blank" rel="noopener noreferrer">
-                {t('vacancyDetail.openOriginal')}
+                <span className="max-sm:sr-only">{t('vacancyDetail.openOriginal')}</span>
                 <ExternalLink aria-hidden="true" />
               </a>
             </Button>
           )}
           {onImprove && (
             <Button type="button" icon={WandSparkles} onClick={onImprove}>
-              {t('vacancyDetail.improve.button')}
+              <span className="sm:hidden">{t('vacancyDetail.improve.buttonShort')}</span>
+              <span className="max-sm:hidden">{t('vacancyDetail.improve.button')}</span>
             </Button>
           )}
         </div>

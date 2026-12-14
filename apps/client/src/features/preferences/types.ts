@@ -43,6 +43,7 @@ const preferencesFormSchema = z.object({
   salaryMin: z.number().positive().nullable(),
   currency: currencySchema,
   excludedSources: z.array(z.string()),
+  sourceCvId: z.string().nullable(),
 })
 
 type Currency = z.infer<typeof currencySchema>
@@ -65,6 +66,7 @@ type PreferencesDto = {
   salaryMin: number | null
   currency: Currency | null
   excludedSources: string[]
+  sourceCvId: string | null
 }
 
 type PreferencesFromCvDto = Pick<
@@ -86,6 +88,7 @@ const EMPTY_PREFERENCES: PreferencesForm = {
   salaryMin: null,
   currency: 'CZK',
   excludedSources: [],
+  sourceCvId: null,
 }
 
 export type {

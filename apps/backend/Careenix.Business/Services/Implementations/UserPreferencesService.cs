@@ -44,6 +44,9 @@ public class UserPreferencesService(
         }
         string oldText = EmbeddingText.ForPreferences(existing);
         ApplyTo(existing, preferences);
+        existing.SourceCvId = preferences.SourceCvId is Guid cvId && await db.Cv.AnyAsync(c => c.Id == cvId && c.UserId == userId)
+            ? cvId
+            : null;
         string newText = EmbeddingText.ForPreferences(existing);
 
         if ((existing.Embedding == null && newText != "") || newText != oldText)
@@ -120,7 +123,8 @@ public class UserPreferencesService(
         Education = entity.Education,
         SalaryMin = entity.SalaryMin,
         Currency = entity.Currency,
-        ExcludedSources = entity.ExcludedSources
+        ExcludedSources = entity.ExcludedSources,
+        SourceCvId = entity.SourceCvId
     };
 
     private static void ApplyTo(UserPreferences entity, Preferences model)

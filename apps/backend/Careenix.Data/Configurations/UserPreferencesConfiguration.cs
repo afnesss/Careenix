@@ -17,6 +17,12 @@ public class UserPreferencesConfiguration : IEntityTypeConfiguration<UserPrefere
 
         builder.HasIndex(p => p.UserId).IsUnique();
 
+        builder
+            .HasOne(p => p.SourceCv)
+            .WithMany()
+            .HasForeignKey(p => p.SourceCvId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.Property(vacancy => vacancy.SalaryMin).HasPrecision(12, 2); // 12 numbers all, 2 after ","
 
         builder.Property(p => p.Currency).HasMaxLength(3);

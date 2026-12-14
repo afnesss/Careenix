@@ -64,6 +64,10 @@ public sealed record MatchWeights(
 
     public static bool IsRemoteOnly(string[] remoteType) => remoteType is ["remote"];
 
-    public static decimal PerItem(int weight, string[] preferred) =>
-        preferred.Length == 0 ? 0m : Math.Round((decimal)weight / preferred.Length, 4);
+    private const int FullTechnologiesMatches = 3;
+
+    public static int TechnologiesCap(string[] preferred) => Math.Min(FullTechnologiesMatches, preferred.Length);
+
+    public static decimal PerItem(int weight, int cap) =>
+        cap == 0 ? 0m : Math.Round((decimal)weight / cap, 4);
 }

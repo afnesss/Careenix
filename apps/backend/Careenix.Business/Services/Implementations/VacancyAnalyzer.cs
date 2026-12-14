@@ -51,6 +51,10 @@ public sealed class VacancyAnalyzer(
             For every requirement, assign importance "must" or "nice".
             Set minYears only when the vacancy explicitly states a minimum number of years; otherwise use null.
             Use stable, unique ids for requirements, for example req-1, req-2.
+            Write for a job seeker in plain, simple language, without corporate filler.
+            RoleSummary: one or two short sentences about what the person will actually do.
+            Responsibilities and benefits: short phrases, only the main point.
+            Requirement text: a short phrase of up to about 6 words naming the skill or experience, for example "3+ years of React" or "English B2".
             """;
 
         return CompleteJsonAsync<VacancyBriefContent>(
@@ -83,9 +87,10 @@ public sealed class VacancyAnalyzer(
             Status: "met" the requirement is fully covered; "mostly" the core is covered but a secondary part is missing; "partial" about half is covered; "weak" only a trace or an indirect sign; "missing" not shown in the CV.
             Count closely related technologies that imply the required one as covering it (e.g. Next.js implies React, TypeScript implies JavaScript), and include that experience in cvYears. Similar but different tools (e.g. Vue for React) are at most "partial"; unrelated ones (e.g. C++ for React) are "missing".
             Set cvYears to the candidate's years of experience relevant to the requirement, counting ongoing roles until today; use null when it cannot be determined.
-            Evidence is a short quote or paraphrase from the CV that supports the status; use null when the status is "missing".
-            Strengths are what makes the candidate stand out for this vacancy.
-            Improvements are concrete steps: "learn" for skills to gain, "add-to-cv" for experience the candidate likely has but did not describe.
+            Evidence is optional: use null by default. Fill it only when a short note (up to about 12 words) adds something not obvious from the requirement and status, for example where in the CV the skill comes from or why it counts only partly. Never restate the obvious, such as "not mentioned in the CV" or "the CV states English C1". Always use null when the status is "missing".
+            Strengths are extra advantages for this vacancy that the requirements list does not already cover, for example experience in the same industry, a project close to the team's work, relevant tools mentioned in the description, or clearly more experience than required. Never restate a requirement or its status. At most 3 short phrases of up to about 8 words each; return an empty list when there is nothing extra.
+            Improvements are concrete steps in one short sentence each: "learn" for skills to gain, "add-to-cv" for experience the candidate likely has but did not describe.
+            Use plain, simple language.
             SummaryTitle is a short verdict; Summary is two or three sentences addressed to the candidate.
             """;
 

@@ -56,11 +56,11 @@ public sealed class VacancyAnalysisService(
         analysis.Result = result;
         analysis.CvFitPercent = RequirementScores.CvFitPercent(ScoreRequirements(brief.Content, result));
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);//zavrenaou transakce bez commit ef core automaticky zavre s rollback
 
         int charged = await db.Users
             .Where(u => u.Id == userId && u.CreditBalance > 0)
-            .ExecuteUpdateAsync(s => s.SetProperty(u => u.CreditBalance, u => u.CreditBalance - 1), ct);
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.CreditBalance, u => u.CreditBalance - 1), ct); //todle dela zmenu hned, neceka na savechangesasync proto potrebujem tx
         if (charged == 0)
             throw new HandledException(ErrorCodes.Credits.NotEnough);
 
@@ -105,7 +105,7 @@ public sealed class VacancyAnalysisService(
                 int score = RequirementScores.Score(assessment.Status, requirement.MinYears, assessment.CvYears);
                 return (requirement, assessment, score);
             })
-            .OrderBy(item => item.score)
+            .OrderByDescending(item => item.score)
             .Select(item => new ScoredRequirement(
                 item.requirement.Id,
                 item.requirement.Text,

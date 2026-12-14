@@ -24,6 +24,9 @@ public class UserPreferences : EntityBase, IAuditable
 
     public string[] ExcludedSources { get; set; } = [];
 
+    public Guid? SourceCvId { get; set; }
+    public virtual Cv? SourceCv { get; set; }
+
     public Vector? Embedding { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

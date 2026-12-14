@@ -34,9 +34,10 @@ function replaceIfPresent<T>(current: T[], fromCv: T[]) {
   return fromCv.length > 0 ? fromCv : current
 }
 
-function mergeFromCv(form: PreferencesForm, fromCv: PreferencesFromCvDto): PreferencesForm {
+function mergeFromCv(form: PreferencesForm, fromCv: PreferencesFromCvDto, cvId: string): PreferencesForm {
   return {
     ...form,
+    sourceCvId: cvId,
     desiredRoles: replaceIfPresent(form.desiredRoles, fromCv.desiredRoles),
     countryCode: replaceIfPresent(form.countryCode, fromCv.countryCode),
     city: replaceIfPresent(form.city, fromCv.city),

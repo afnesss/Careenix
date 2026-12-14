@@ -14,6 +14,8 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
     private const int resultLimit = 20;
+    private const decimal RelevanceShare = 0.75m;
+    private const decimal FitShare = 0.25m;
     private const double minSimilarity = 0.45;
 
     public async Task<MatchedVacancy[]> GetBestVacancies(string? userId)
@@ -101,7 +103,8 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 
         MatchWeights weights = matchWeights.For(preferences, matchingSeniority, satisfiedEducation, satisfiedLanguage); //kdyz aspon jedno tak muzeme dat max bodu
 
-        decimal technologiesWeight = MatchWeights.PerItem(weights.Technologies, preferences.Technologies); //kdyz je jeden match a ostatni ne tak je to horsi nez 2 matche
+        int technologiesCap = MatchWeights.TechnologiesCap(preferences.Technologies);
+        decimal technologiesWeight = MatchWeights.PerItem(weights.Technologies, technologiesCap);
 
         decimal salaryMinNormalized = preferences.SalaryMin is null
             ? 0m
@@ -150,7 +153,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                     !v.CountryCode.Any(c => preferences.CountryCode.Contains(c)),
                 Relevance =
                     (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
-                    (v.Technologies.Count(t => preferences.Technologies.Contains(t)) * technologiesWeight) +
+                    (Math.Min(v.Technologies.Count(t => preferences.Technologies.Contains(t)), technologiesCap) * technologiesWeight) +
                     (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
                         ? weights.DesiredRole
                         : minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches ? weights.DesiredRole * 0.6m : 0m)
@@ -161,9 +164,9 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 x.SourceName,
                 x.SourceLogoUrl,
                 Score = Math.Round(
-                    (relevanceBase + Math.Round(x.Relevance / relevanceDivisor, 4)) *
-                    (0.5m + 0.5m * (fitBase + Math.Round(x.Fit / fitDivisor, 4))) *
-                    (x.IsForeign ? 0.5m : 1m), 4)//kdyz relevance nesedi vubec tak je to 0, podminky muzou snizit skore max na polovinu
+                    (RelevanceShare * (relevanceBase + Math.Round(x.Relevance / relevanceDivisor, 4)) +
+                     FitShare * (fitBase + Math.Round(x.Fit / fitDivisor, 4))) *
+                    (x.IsForeign ? 0.5m : 1m), 4)
             })
             .OrderByDescending(x => x.Score)
             .ThenByDescending(x => x.Vacancy.PostedAt)

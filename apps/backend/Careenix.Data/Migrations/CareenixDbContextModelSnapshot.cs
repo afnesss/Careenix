@@ -363,6 +363,9 @@ namespace Careenix.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
+                    b.Property<Guid?>("SourceCvId")
+                        .HasColumnType("uuid");
+
                     b.PrimitiveCollection<string[]>("Technologies")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -375,6 +378,8 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SourceCvId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -550,6 +555,89 @@ namespace Careenix.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Vacancies");
+                });
+
+            modelBuilder.Entity("Careenix.Data.Entities.VacancyAnalysis", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AnalyzedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("BriefId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CvFitPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CvId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CvUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("VacancyId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BriefId");
+
+                    b.HasIndex("CvId");
+
+                    b.HasIndex("VacancyId");
+
+                    b.HasIndex("UserId", "VacancyId")
+                        .IsUnique();
+
+                    b.ToTable("VacancyAnalyses");
+                });
+
+            modelBuilder.Entity("Careenix.Data.Entities.VacancyBrief", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<Guid>("VacancyId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VacancyId", "Language")
+                        .IsUnique();
+
+                    b.ToTable("VacancyBriefs");
                 });
 
             modelBuilder.Entity("Careenix.Data.Entities.VacancySource", b =>
@@ -837,11 +925,18 @@ namespace Careenix.Data.Migrations
 
             modelBuilder.Entity("Careenix.Data.Entities.UserPreferences", b =>
                 {
+                    b.HasOne("Careenix.Data.Entities.Cv", "SourceCv")
+                        .WithMany()
+                        .HasForeignKey("SourceCvId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Careenix.Data.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("SourceCv");
 
                     b.Navigation("User");
                 });
@@ -856,6 +951,52 @@ namespace Careenix.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("Careenix.Data.Entities.VacancyAnalysis", b =>
+                {
+                    b.HasOne("Careenix.Data.Entities.VacancyBrief", "Brief")
+                        .WithMany()
+                        .HasForeignKey("BriefId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Careenix.Data.Entities.Cv", "Cv")
+                        .WithMany()
+                        .HasForeignKey("CvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Careenix.Data.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Careenix.Data.Entities.Vacancy", "Vacancy")
+                        .WithMany()
+                        .HasForeignKey("VacancyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Brief");
+
+                    b.Navigation("Cv");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Vacancy");
+                });
+
+            modelBuilder.Entity("Careenix.Data.Entities.VacancyBrief", b =>
+                {
+                    b.HasOne("Careenix.Data.Entities.Vacancy", "Vacancy")
+                        .WithMany()
+                        .HasForeignKey("VacancyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vacancy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

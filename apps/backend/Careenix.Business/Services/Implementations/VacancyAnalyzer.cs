@@ -80,7 +80,8 @@ public sealed class VacancyAnalyzer(
             {JsonSerializer.Serialize(cv, JsonOptions)}
 
             Return exactly one assessment for every requirement, using the same id. Do not add or skip requirements.
-            Status: "met" fully covered, "mostly" covered with small gaps, "partial" about half, "weak" only a trace, "missing" not shown in the CV.
+            Status: "met" the requirement is fully covered; "mostly" the core is covered but a secondary part is missing; "partial" about half is covered; "weak" only a trace or an indirect sign; "missing" not shown in the CV.
+            Count closely related technologies that imply the required one as covering it (e.g. Next.js implies React, TypeScript implies JavaScript), and include that experience in cvYears. Similar but different tools (e.g. Vue for React) are at most "partial"; unrelated ones (e.g. C++ for React) are "missing".
             Set cvYears to the candidate's years of experience relevant to the requirement, counting ongoing roles until today; use null when it cannot be determined.
             Evidence is a short quote or paraphrase from the CV that supports the status; use null when the status is "missing".
             Strengths are what makes the candidate stand out for this vacancy.

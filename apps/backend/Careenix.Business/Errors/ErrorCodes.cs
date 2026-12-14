@@ -46,4 +46,9 @@ public static class ErrorCodes
         public const string AnalysisFailed = "VACANCY_ANALYSIS_FAILED";
     }
 
+    public static class Credits
+    {
+        public const string NotEnough = "CREDITS_NOT_ENOUGH";
+    }
+
 }

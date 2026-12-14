@@ -27,20 +27,3 @@ public class VacancyAnalysis : EntityBase
 
     public CvAnalysisResult Result { get; set; } = new();
 }
-
-
-// public record VacancyAnalysisResponse(
-//     string RoleSummary,
-//     string[] Responsibilities,
-//     string[] Benefits,
-//     ScoredRequirement[] Requirements,
-//     string[] Strengths,
-//     AnalysisImprovement[] Improvements,
-//     string SummaryTitle,
-//     string Summary,
-//     int CvFitPercent,
-//     Guid CvId,
-//     string CvName,
-//     string Language,
-//     DateTime AnalyzedAt,
-//     bool IsStale);

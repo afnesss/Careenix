@@ -1,12 +1,12 @@
 import type { TFunction } from 'i18next'
 
-import type { PreferencesDto } from '@/features/preferences/types'
+import { educationSchema, type Education, type PreferencesDto } from '@/features/preferences/types'
 import type { MatchedVacancy } from '../types'
 import { formatLocation, formatRemote, formatSalary } from './format'
 
 type CriterionState = 'match' | 'mismatch' | 'unknown'
 
-type CriterionKey = 'remote' | 'employment' | 'city' | 'seniority' | 'salary' | 'language'
+type CriterionKey = 'remote' | 'employment' | 'city' | 'seniority' | 'salary' | 'language' | 'education' | 'industry'
 
 type CriterionRow = {
   key: CriterionKey
@@ -45,6 +45,15 @@ function languageState(vacancyLanguages: string[], preferred: string[]): Criteri
   return vacancyLanguages.every((value) => known.includes(languageCode(value))) ? 'match' : 'mismatch'
 }
 
+const educationRank = (value: string) => (educationSchema.options as readonly string[]).indexOf(value)
+
+function educationState(vacancyEducation: string | null, preferred: Education | null): CriterionState {
+  if (vacancyEducation === null) return 'unknown'
+  if (preferred === null) return 'match'
+
+  return educationRank(preferred) >= educationRank(vacancyEducation) ? 'match' : 'mismatch'
+}
+
 function joinOrNull(values: string[]) {
   return values.length > 0 ? values.join(', ') : null
 }
@@ -53,6 +62,7 @@ function compareCriteria(vacancy: MatchedVacancy, preferences: PreferencesDto, t
   const remoteMatchesCity = vacancy.location.remoteType.includes('remote')
   const cityState = remoteMatchesCity ? 'match' : overlapState(vacancy.location.city, preferences.city)
   const languageLabel = (value: string) => t(`languageName.${languageCode(value)}`, { defaultValue: value })
+  const industryLabel = (code: string) => t(`industry.${code}`, { defaultValue: code })
 
   return [
     {
@@ -93,6 +103,18 @@ function compareCriteria(vacancy: MatchedVacancy, preferences: PreferencesDto, t
       vacancy: joinOrNull(vacancy.language.map(languageLabel)),
       yours: joinOrNull(preferences.language.map(languageLabel)),
       state: languageState(vacancy.language, preferences.language),
+    },
+    {
+      key: 'education',
+      vacancy: vacancy.education && t(`education.${vacancy.education}`),
+      yours: preferences.education && t(`education.${preferences.education}`),
+      state: educationState(vacancy.education, preferences.education),
+    },
+    {
+      key: 'industry',
+      vacancy: joinOrNull(vacancy.industryGroup.map(industryLabel)),
+      yours: joinOrNull(preferences.industryGroup.map(industryLabel)),
+      state: overlapState(vacancy.industryGroup, preferences.industryGroup),
     },
   ]
 }

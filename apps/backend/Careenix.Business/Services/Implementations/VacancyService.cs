@@ -58,7 +58,6 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             preferences.Technologies.Length > 0; //if user has set something from this fields
 
         string[] roleQueries = [.. preferences.DesiredRoles.Select(r => $"\"{r}\"")];
-        int minRoleMatches = Math.Min(2, roleQueries.Length);
 
         string[] matchingSeniority = SeniorityLevels.Matching(preferences.Seniority);
 
@@ -95,7 +94,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         if (hasRelevancePreferences)
         {
             query = query.Where(v =>
-                (minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches) ||
+                roleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ||
                 preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%")) ||
                 v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ||
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
@@ -156,7 +155,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                     (Math.Min(v.Technologies.Count(t => preferences.Technologies.Contains(t)), technologiesCap) * technologiesWeight) +
                     (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
                         ? weights.DesiredRole
-                        : minRoleMatches > 0 && roleQueries.Count(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) >= minRoleMatches ? weights.DesiredRole * 0.6m : 0m)
+                        : roleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ? weights.DesiredRole * 0.6m : 0m)
             })
             .Select(x => new
             {
@@ -217,6 +216,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             vacancy.Technologies,
             vacancy.Language,
             vacancy.Education,
+            vacancy.IndustryGroup,
             vacancy.PostedAt,
             match);
 

@@ -20,6 +20,7 @@ const FRONT_VACANCY: MatchedVacancy = {
   technologies: ['react', 'typescript', 'docker'],
   language: ['en'],
   education: null,
+  industryGroup: [],
   postedAt: new Date().toISOString(),
   match: {
     percent: 96,
@@ -44,6 +45,7 @@ const BACK_VACANCY: MatchedVacancy = {
   technologies: ['python', 'sql', 'dbt'],
   language: ['en'],
   education: null,
+  industryGroup: [],
   postedAt: new Date(Date.now() - DAY_MS).toISOString(),
   match: {
     percent: 74,

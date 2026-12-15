@@ -826,13 +826,16 @@
     "criteria": {
       "title": "Your criteria",
       "subtitle": "From your job preferences",
+      "count": "<strong>{{matched}} of {{total}}</strong> match",
       "label": {
         "remote": "Work format",
         "employment": "Employment",
         "city": "City",
         "seniority": "Seniority",
         "salary": "Salary",
-        "language": "Language"
+        "language": "Language",
+        "education": "Education",
+        "industry": "Industry"
       },
       "state": {
         "match": "Match",

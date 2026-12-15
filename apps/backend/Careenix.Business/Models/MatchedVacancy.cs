@@ -12,6 +12,7 @@ public record MatchedVacancy(
     string[] Technologies,
     string[] Language,
     string? Education,
+    string[] IndustryGroup,
     DateTime? PostedAt,
     MatchInfo? Match);
 

@@ -840,13 +840,16 @@
     "criteria": {
       "title": "Vaše kritéria",
       "subtitle": "Z vašich preferencí",
+      "count": "<strong>{{matched}} z {{total}}</strong> odpovídá",
       "label": {
         "remote": "Forma práce",
         "employment": "Úvazek",
         "city": "Město",
         "seniority": "Seniorita",
         "salary": "Mzda",
-        "language": "Jazyk"
+        "language": "Jazyk",
+        "education": "Vzdělání",
+        "industry": "Obor"
       },
       "state": {
         "match": "Shoda",

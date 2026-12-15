@@ -90,6 +90,7 @@ export type MatchedVacancy = {
   technologies: string[]
   language: string[]
   education: string | null
+  industryGroup: string[]
   postedAt: string | null
   match: MatchInfo | null
 }

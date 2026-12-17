@@ -91,7 +91,7 @@ function CvCard({
                 label={t('cv.card.fillPreferencesShort')}
                 onSelect={() =>
                   fillPreferences(id, {
-                    onSuccess: (preferencesFromCv) => navigate('/jobs', { state: { preferencesFromCv } }),
+                    onSuccess: (preferencesFromCv) => navigate('/jobs', { state: { preferencesFromCv, sourceCvId: id } }),
                   })
                 }
               />

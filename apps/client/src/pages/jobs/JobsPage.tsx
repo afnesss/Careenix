@@ -36,11 +36,12 @@ function JobsPage() {
   const { mutate: fillPreferences } = useFillPreferencesFromCv()
   const location = useLocation()
   const preferencesFromCv: PreferencesFromCvDto | undefined = location.state?.preferencesFromCv
+  const sourceCvId: string | undefined = location.state?.sourceCvId
 
   if (!isSeeded && preferences.data) {
     setIsSeeded(true)
     const saved = fromDto(preferences.data)
-    setForm(preferencesFromCv ? mergeFromCv(saved, preferencesFromCv) : saved)
+    setForm(preferencesFromCv && sourceCvId ? mergeFromCv(saved, preferencesFromCv, sourceCvId) : saved)
   }
 
   const update = useCallback<UpdatePreference>((key, next) => {
@@ -68,7 +69,7 @@ function JobsPage() {
 
   function fillFromCv(cvId: string) {
     fillPreferences(cvId, {
-      onSuccess: (preferencesFromCv) => setForm((prev) => mergeFromCv(prev, preferencesFromCv)),
+      onSuccess: (preferencesFromCv) => setForm((prev) => mergeFromCv(prev, preferencesFromCv, cvId)),
     })
   }
 

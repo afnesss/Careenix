@@ -1,6 +1,8 @@
 import { SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
+import { useSession } from '@/features/auth/session'
 import { VacancyCard } from '@/features/vacancies/components'
 import type { MatchedVacancy } from '@/features/vacancies/types'
 import { Button } from '@/shared/ui/button'
@@ -25,6 +27,9 @@ function ResultsList({
   onIncludeAllSources,
 }: ResultsListProps) {
   const { t } = useTranslation()
+  const { data: user, isPending: isSessionPending } = useSession()
+  const { openAuth } = useAuthDialog()
+  const openLogin = !isSessionPending && !user ? () => openAuth('login') : undefined
 
   if (isLoading) {
     return (
@@ -64,7 +69,7 @@ function ResultsList({
       <ol className="flex flex-col gap-4">
         {vacancies.map((vacancy) => (
           <li key={vacancy.id}>
-            <VacancyCard vacancy={vacancy} />
+            <VacancyCard vacancy={vacancy} onOpen={openLogin} />
           </li>
         ))}
       </ol>

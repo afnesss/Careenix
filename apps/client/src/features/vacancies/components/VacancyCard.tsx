@@ -21,7 +21,7 @@ import { CompanyAvatar } from './CompanyAvatar'
 import { SeniorityProgress } from './SeniorityProgress'
 import { SourceTag } from './SourceTag'
 
-function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps) {
+function VacancyCard({ vacancy, salaryLabel, seniorityLabel, onOpen }: VacancyCardProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const detailPath = `/jobs/${vacancy.id}`
@@ -42,7 +42,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
 
   return (
     <article
-      onClick={() => navigate(detailPath)}
+      onClick={onOpen ?? (() => navigate(detailPath))}
       className="bg-surface flex h-full flex-col overflow-hidden rounded-2xl 
       shadow-md cursor-pointer hover:scale-101 transition-transform duration-200"
     >
@@ -169,7 +169,7 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
       </div>
 
       <div className="border-border-ui mt-auto flex items-center justify-between gap-3 border-t px-4 py-2">
-        <div className="text-text-muted flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <div className="text-text-muted flex min-w-0 items-center gap-3 text-xs max-sm:flex-col max-sm:items-start max-sm:gap-1">
           <SourceTag name={vacancy.source.name} logoUrl={vacancy.source.logoUrl} />
 
           {posted ? (
@@ -196,11 +196,25 @@ function VacancyCard({ vacancy, salaryLabel, seniorityLabel }: VacancyCardProps)
             </a>
           ) : null}
 
-          <Button asChild variant="secondary" size={'sm'}>
-            <Link to={detailPath} onClick={(event) => event.stopPropagation()}>
+          {onOpen ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={(event) => {
+                event.stopPropagation()
+                onOpen()
+              }}
+            >
               {t('vacancy.card.viewDetails')}
-            </Link>
-          </Button>
+            </Button>
+          ) : (
+            <Button asChild variant="secondary" size="sm">
+              <Link to={detailPath} onClick={(event) => event.stopPropagation()}>
+                {t('vacancy.card.viewDetails')}
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
     </article>

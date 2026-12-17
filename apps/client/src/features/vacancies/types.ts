@@ -99,6 +99,7 @@ export type VacancyCardProps = {
   vacancy: MatchedVacancy
   salaryLabel?: string
   seniorityLabel?: string
+  onOpen?: () => void
 }
 
 export type ValueCount = {

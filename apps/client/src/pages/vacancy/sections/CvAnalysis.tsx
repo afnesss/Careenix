@@ -1,4 +1,4 @@
-import { CircleAlert, Clock, RefreshCw } from 'lucide-react'
+import { CircleAlert, Clock, Coins, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { type AnalysisCv, AnalysisError, useAnalyzeVacancy, useVacancyAnalysis } from '@/features/analysis/analysis'
@@ -13,12 +13,19 @@ import { Improvements } from './Improvements'
 import { Requirements } from './Requirements'
 import { Strengths } from './Strengths'
 
+const ERROR_VIEWS = {
+  failed: { icon: CircleAlert, tone: 'error', message: 'vacancyDetail.errors.failed' },
+  'rate-limit': { icon: Clock, tone: 'neutral', message: 'vacancyDetail.errors.rateLimit' },
+  'no-credits': { icon: Coins, tone: 'warning', message: 'vacancyDetail.errors.noCredits' },
+} as const
+
 type CvAnalysisProps = {
   vacancyId: string
   cvs: CvOption[]
+  defaultCvId: string | null
 }
 
-function CvAnalysis({ vacancyId, cvs }: CvAnalysisProps) {
+function CvAnalysis({ vacancyId, cvs, defaultCvId }: CvAnalysisProps) {
   const { t } = useTranslation()
   const analysis = useVacancyAnalysis(vacancyId, true)
   const analyze = useAnalyzeVacancy(vacancyId)
@@ -27,20 +34,21 @@ function CvAnalysis({ vacancyId, cvs }: CvAnalysisProps) {
   if (analysis.isPending) return <VacancyAnalysisSkeleton />
   if (analyze.isPending) return <AnalysisProgress />
 
-  const isRateLimited = analyze.error instanceof AnalysisError && analyze.error.kind === 'rate-limit'
+  const errorKind = analyze.error instanceof AnalysisError ? analyze.error.kind : 'failed'
+  const errorView = ERROR_VIEWS[errorKind]
   const errorAlert = analyze.isError && (
     <Alert
-      icon={isRateLimited ? Clock : CircleAlert}
-      tone={isRateLimited ? 'neutral' : 'error'}
+      icon={errorView.icon}
+      tone={errorView.tone}
       action={
-        !isRateLimited && (
+        errorKind === 'failed' && (
           <Button type="button" variant="secondary" size="sm" onClick={() => runAnalysis(analyze.variables!)}>
             {t('common.tryAgain')}
           </Button>
         )
       }
     >
-      {t(isRateLimited ? 'vacancyDetail.errors.rateLimit' : 'vacancyDetail.errors.failed')}
+      {t(errorView.message)}
     </Alert>
   )
 
@@ -48,13 +56,13 @@ function CvAnalysis({ vacancyId, cvs }: CvAnalysisProps) {
     return (
       <div className="flex flex-col gap-4">
         {errorAlert}
-        <AnalyzeCta cvs={cvs} onAnalyze={runAnalysis} />
+        <AnalyzeCta cvs={cvs} defaultCvId={defaultCvId} onAnalyze={runAnalysis} />
       </div>
     )
   }
 
   const result = analysis.data
-  const reanalyze = () => runAnalysis({ id: result.cvId, name: result.cvName })
+  const reanalyze = () => runAnalysis({ id: result.cvId, name: result.cvName ?? '' })
 
   return (
     <div className="flex flex-col gap-5">
@@ -72,10 +80,10 @@ function CvAnalysis({ vacancyId, cvs }: CvAnalysisProps) {
           <strong className="font-semibold">{t('vacancyDetail.stale.title')}</strong> {t('vacancyDetail.stale.description')}
         </Alert>
       )}
-      <AnalysisSummary analysis={result} onReanalyze={reanalyze} />
+      <AnalysisSummary analysis={result} />
       <AboutRole analysis={result} />
       <Requirements requirements={result.requirements} />
-      <Strengths strengths={result.strengths} />
+      {result.strengths.length > 0 && <Strengths strengths={result.strengths} />}
       <Improvements improvements={result.improvements} />
     </div>
   )

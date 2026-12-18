@@ -10,9 +10,6 @@ function TailorCta({ onImprove }: { onImprove: () => void }) {
 
   return (
     <section aria-labelledby={titleId} className="bg-text-body text-bg flex flex-col gap-3 rounded-2xl p-5">
-      <span aria-hidden="true" className="bg-gold text-on-gold flex size-9 items-center justify-center rounded-xl">
-        <WandSparkles className="size-4.5" />
-      </span>
       <h2 id={titleId} className="text-lg font-semibold">
         {t('vacancyDetail.tailor.title')}
       </h2>

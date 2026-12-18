@@ -53,9 +53,9 @@ function VacancyDetailPage() {
   function renderAnalysis(originalUrl: string | null) {
     if (isSessionPending) return <VacancyAnalysisSkeleton />
     if (!user) return <LoginPrompt originalUrl={originalUrl} />
-    if (baseCvs.isPending || optimizedCvs.isPending) return <VacancyAnalysisSkeleton />
+    if (baseCvs.isPending || optimizedCvs.isPending || preferences.isPending) return <VacancyAnalysisSkeleton />
     if (cvs.length === 0) return <UploadCvPrompt />
-    return <CvAnalysis vacancyId={id} cvs={cvs} />
+    return <CvAnalysis vacancyId={id} cvs={cvs} defaultCvId={preferences.data?.sourceCvId ?? null} />
   }
 
   function renderContent() {
@@ -101,7 +101,7 @@ function VacancyDetailPage() {
             open={isImproveOpen}
             onOpenChange={setIsImproveOpen}
             vacancy={data}
-            cvName={analysis.data.cvName}
+            cvName={analysis.data.cvName ?? untitled}
             credits={user.creditBalance}
           />
         )}

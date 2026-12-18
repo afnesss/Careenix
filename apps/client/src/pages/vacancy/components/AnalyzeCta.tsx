@@ -12,6 +12,7 @@ export type CvOption = AnalysisCv & {
 
 type AnalyzeCtaProps = {
   cvs: CvOption[]
+  defaultCvId: string | null
   onAnalyze: (cv: AnalysisCv) => void
 }
 
@@ -20,9 +21,9 @@ const GROUPS = [
   { kind: 'optimized', title: 'cv.list.optimizedTitle' },
 ] as const
 
-function AnalyzeCta({ cvs, onAnalyze }: AnalyzeCtaProps) {
+function AnalyzeCta({ cvs, defaultCvId, onAnalyze }: AnalyzeCtaProps) {
   const { t } = useTranslation()
-  const [cvId, setCvId] = useState(cvs[0].id)
+  const [cvId, setCvId] = useState(defaultCvId ?? cvs[0].id)
   const selectedCv = cvs.find((cv) => cv.id === cvId) ?? cvs[0]
 
   return (

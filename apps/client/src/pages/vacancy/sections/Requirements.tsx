@@ -2,29 +2,45 @@ import { ListChecks } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Requirement, RequirementStatus } from '@/features/analysis/types'
+import {
+  inStatusGroup,
+  STATUS_GROUP_ORDER,
+  type StatusGroup,
+} from '@/features/analysis/lib/statusGroups'
+import type { Requirement } from '@/features/analysis/types'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
 import { RequirementItem } from '../components/RequirementItem'
 import { SectionCard } from '../components/SectionCard'
 
-type Filter = 'all' | RequirementStatus
+type Filter = 'all' | StatusGroup
 
-const FILTERS: Filter[] = ['all', 'met', 'partial', 'missing']
+const FILTERS: Filter[] = ['all', ...STATUS_GROUP_ORDER]
+
+const matchesFilter = (requirement: Requirement, filter: Filter) =>
+  filter === 'all' || inStatusGroup(requirement, filter)
 
 function Requirements({ requirements }: { requirements: Requirement[] }) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<Filter>('all')
 
-  const shown = requirements.filter((requirement) => filter === 'all' || requirement.status === filter)
+  const shown = requirements.filter((requirement) => matchesFilter(requirement, filter))
   const groups = (['must', 'nice'] as const)
-    .map((importance) => ({ importance, items: shown.filter((requirement) => requirement.importance === importance) }))
+    .map((importance) => ({
+      importance,
+      items: shown.filter((requirement) => requirement.importance === importance),
+    }))
     .filter((group) => group.items.length > 0)
 
   const options = FILTERS.map((value) => ({
     value,
-    label: t(`vacancyDetail.requirements.filter.${value}`, {
-      count: value === 'all' ? requirements.length : requirements.filter((r) => r.status === value).length,
-    }),
+    label: (
+      <span className="flex items-center gap-1.5">
+        {t(`vacancyDetail.requirements.filter.${value}`)}
+        <span className="tabular-nums">
+          {requirements.filter((requirement) => matchesFilter(requirement, value)).length}
+        </span>
+      </span>
+    ),
   }))
 
   return (

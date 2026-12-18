@@ -89,7 +89,7 @@ public sealed class VacancyAnalysisService(
             Content = content
         };
 
-        await db.VacancyBriefs.AddAsync(brief);
+        db.VacancyBriefs.Add(brief);
         await db.SaveChangesAsync(ct);
 
         return brief;

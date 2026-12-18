@@ -13,13 +13,20 @@ function AboutRole({ analysis }: { analysis: VacancyAnalysis }) {
     <SectionCard
       icon={Briefcase}
       title={t('vacancyDetail.about.title')}
-      aside={<Chip className="bg-soft text-soft-ink font-medium">{t('vacancyDetail.about.personalized')}</Chip>}
     >
       <p className="text-sm leading-relaxed">{analysis.roleSummary}</p>
       <h3 className="text-text-muted font-sans text-xs font-semibold tracking-wide uppercase">
         {t('vacancyDetail.about.responsibilities')}
       </h3>
       <BulletList items={analysis.responsibilities} dotClassName="bg-gold" />
+      {analysis.benefits.length > 0 && (
+        <>
+          <h3 className="text-text-muted font-sans text-xs font-semibold tracking-wide uppercase">
+            {t('vacancyDetail.about.benefits')}
+          </h3>
+          <BulletList items={analysis.benefits} dotClassName="bg-success" />
+        </>
+      )}
     </SectionCard>
   )
 }

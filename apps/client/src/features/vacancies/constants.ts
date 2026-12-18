@@ -24,7 +24,7 @@ const SENIORITY_SEGMENTS = 5
 
 const TECH_LIMIT = 5
 
-const MATCH_LIMIT = 3
+const MATCH_LIMIT = 5
 
 export {
   DAY_MS,

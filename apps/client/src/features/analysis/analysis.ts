@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
+import { toast } from 'sonner'
 
-import { MOCK_STATE, mockAnalysis } from './mockAnalysis'
+import { http } from '@/shared/api/client'
+import { getApiProblem, getErrorMessage } from '@/shared/api/errors'
+import { i18n } from '@/shared/i18n'
 import type { AnalysisErrorKind, VacancyAnalysis } from './types'
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const analysisKey = (vacancyId: string) => ['analysis', vacancyId]
 
 export class AnalysisError extends Error {
   kind: AnalysisErrorKind
@@ -16,28 +16,37 @@ export class AnalysisError extends Error {
   }
 }
 
-const getAnalysis = async (): Promise<VacancyAnalysis | null> => {
-  await wait(800)
-  if (MOCK_STATE === 'ready') return mockAnalysis
-  if (MOCK_STATE === 'stale') return { ...mockAnalysis, isStale: true }
-  return null
-}
-
 export type AnalysisCv = {
   id: string
   name: string
 }
 
-const analyzeVacancy = async (cv: AnalysisCv): Promise<VacancyAnalysis> => {
-  await wait(2000)
-  if (MOCK_STATE === 'failed' || MOCK_STATE === 'rate-limit') throw new AnalysisError(MOCK_STATE)
-  return { ...mockAnalysis, cvId: cv.id, cvName: cv.name, analyzedAt: new Date().toISOString() }
+const toErrorKind = (error: unknown): AnalysisErrorKind => {
+  if (getApiProblem(error)?.code === 'CREDITS_NOT_ENOUGH') return 'no-credits'
+  if (isAxiosError(error) && error.response?.status === 429) return 'rate-limit'
+  return 'failed'
+}
+
+const getAnalysis = async (vacancyId: string) => {
+  const res = await http.get<VacancyAnalysis>(`/vacancies/${vacancyId}/analysis`)
+  return res.status === 204 ? null : res.data
+}
+
+const analyzeVacancy = async (vacancyId: string, cv: AnalysisCv) => {
+  try {
+    const res = await http.post<VacancyAnalysis>(`/vacancies/${vacancyId}/analysis`, null, {
+      params: { cvId: cv.id, language: i18n.resolvedLanguage },
+    })
+    return res.data
+  } catch (error) {
+    throw new AnalysisError(toErrorKind(error))
+  }
 }
 
 export const useVacancyAnalysis = (vacancyId: string, enabled: boolean) =>
   useQuery({
-    queryKey: analysisKey(vacancyId),
-    queryFn: getAnalysis,
+    queryKey: ['analysis', vacancyId],
+    queryFn: () => getAnalysis(vacancyId),
     enabled,
     staleTime: Infinity,
   })
@@ -46,7 +55,14 @@ export const useAnalyzeVacancy = (vacancyId: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: analyzeVacancy,
-    onSuccess: (analysis) => queryClient.setQueryData(analysisKey(vacancyId), analysis),
+    mutationFn: (cv: AnalysisCv) => analyzeVacancy(vacancyId, cv),
+    onSuccess: (analysis) => {
+      queryClient.setQueryData(['analysis', vacancyId], analysis)
+      queryClient.invalidateQueries({ queryKey: ['me'] })
+    },
+    onError: (error) => {
+      const isOutOfCredits = error instanceof AnalysisError && error.kind === 'no-credits'
+      toast.error(isOutOfCredits ? i18n.t('vacancyDetail.errors.noCreditsToast') : getErrorMessage(error))
+    },
   })
 }

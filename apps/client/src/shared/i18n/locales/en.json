@@ -769,7 +769,9 @@
     },
     "errors": {
       "failed": "The analysis failed. Your credit was not used.",
-      "rateLimit": "You have run many analyses in a short time. Try again in a few minutes."
+      "rateLimit": "You have run many analyses in a short time. Try again in a few minutes.",
+      "noCredits": "You have 0 credits left, so we couldn't analyze this job. Your previous analyses are still available.",
+      "noCreditsToast": "Not enough credits"
     },
     "stale": {
       "title": "Your CV changed after this analysis.",
@@ -785,28 +787,27 @@
     "about": {
       "title": "About the role",
       "personalized": "Personalized for you",
-      "responsibilities": "Responsibilities"
+      "responsibilities": "Responsibilities",
+      "benefits": "Benefits"
     },
     "requirements": {
       "title": "Requirements",
       "filterLabel": "Filter requirements",
       "filter": {
-        "all": "All {{count}}",
-        "met": "Met {{count}}",
-        "partial": "Partial {{count}}",
-        "missing": "Missing {{count}}"
+        "all": "All",
+        "met": "Met",
+        "partial": "Partial",
+        "missing": "Missing"
       },
       "must": "Must have",
       "nice": "Nice to have",
       "status": {
         "met": "Met",
+        "mostly": "Mostly met",
         "partial": "Partial",
+        "weak": "Weak",
         "missing": "Missing"
-      },
-      "showEvidence": "Show evidence from your CV",
-      "fromCv": "From your CV",
-      "notInCv": "Not found in your CV",
-      "notInCvHint": "Nothing in your CV mentions this. See “How to raise your match” below."
+      }
     },
     "strengths": {
       "title": "Your strengths for this role"

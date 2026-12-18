@@ -783,7 +783,9 @@
     },
     "errors": {
       "failed": "Analýza se nezdařila. Kredit nebyl stržen.",
-      "rateLimit": "Spustili jste hodně analýz v krátkém čase. Zkuste to za pár minut."
+      "rateLimit": "Spustili jste hodně analýz v krátkém čase. Zkuste to za pár minut.",
+      "noCredits": "Máte 0 kreditů, proto jsme nabídku nemohli analyzovat. Vaše předchozí analýzy zůstávají dostupné.",
+      "noCreditsToast": "Nedostatek kreditů"
     },
     "stale": {
       "title": "Vaše CV se po této analýze změnilo.",
@@ -799,28 +801,27 @@
     "about": {
       "title": "O pozici",
       "personalized": "Přizpůsobeno vám",
-      "responsibilities": "Náplň práce"
+      "responsibilities": "Náplň práce",
+      "benefits": "Benefity"
     },
     "requirements": {
       "title": "Požadavky",
       "filterLabel": "Filtrovat požadavky",
       "filter": {
-        "all": "Vše {{count}}",
-        "met": "Splněno {{count}}",
-        "partial": "Částečně {{count}}",
-        "missing": "Chybí {{count}}"
+        "all": "Vše",
+        "met": "Splněno",
+        "partial": "Částečně",
+        "missing": "Chybí"
       },
       "must": "Nutné",
       "nice": "Výhodou",
       "status": {
         "met": "Splněno",
+        "mostly": "Většinou splněno",
         "partial": "Částečně",
+        "weak": "Slabě",
         "missing": "Chybí"
-      },
-      "showEvidence": "Zobrazit doklad z vašeho CV",
-      "fromCv": "Z vašeho CV",
-      "notInCv": "Ve vašem CV nenalezeno",
-      "notInCvHint": "Vaše CV o tom nic neuvádí. Viz „Jak zvýšit shodu“ níže."
+      }
     },
     "strengths": {
       "title": "Vaše silné stránky pro tuto pozici"

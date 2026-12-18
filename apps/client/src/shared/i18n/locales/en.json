@@ -854,6 +854,7 @@
     },
     "improve": {
       "button": "Improve CV for this vacancy",
+      "buttonShort": "Improve CV",
       "title": "Tailor your CV for this job",
       "basedOn": "Based on <strong>{{cv}}</strong>",
       "basedOnHint": "The CV you analyzed this job with.",

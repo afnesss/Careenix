@@ -31,6 +31,7 @@ function TextItemsField({
   const errorText = useErrorText()
   const { control, register, getFieldState, formState } = useFormContext<Cv>()
   const { fields, append, remove } = useFieldArray({ control, name: path, keyName: 'key' })
+  //z react hook form pro praci s array, abych nedelala setItems([...items, newItem]) - muzu append
 
   return (
     <div className="flex flex-col gap-2">

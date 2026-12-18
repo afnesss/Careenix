@@ -868,6 +868,7 @@
     },
     "improve": {
       "button": "Vylepšit CV pro tuto nabídku",
+      "buttonShort": "Vylepšit CV",
       "title": "Přizpůsobit CV této nabídce",
       "basedOn": "Vychází z <strong>{{cv}}</strong>",
       "basedOnHint": "CV, se kterým jste tuto nabídku analyzovali.",

@@ -35,13 +35,18 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
     <article className="bg-surface overflow-hidden rounded-2xl shadow-md">
       <div className={cn('flex items-center justify-between gap-3 px-5 py-1.5', matchTone(percent))}>
         {matched.length > 0 ? (
-          <ul className="flex flex-wrap gap-1">
-            {matched.map((criterion) => (
-              <li key={criterion}>
-                <Chip className="bg-current/10 font-medium">{criterion}</Chip>
-              </li>
-            ))}
-          </ul>
+          <>
+            <Chip className="bg-current/10 font-medium sm:hidden">
+              {t('vacancy.card.matches', { count: matched.length })}
+            </Chip>
+            <ul className="flex flex-wrap gap-1 max-sm:hidden">
+              {matched.map((criterion) => (
+                <li key={criterion}>
+                  <Chip className="bg-current/10 font-medium">{criterion}</Chip>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="font-mono text-[0.7rem] tracking-wide uppercase opacity-80">{t('vacancy.card.freeBrowse')}</p>
         )}
@@ -116,7 +121,7 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
       </div>
 
       <div className="border-border-ui flex flex-wrap items-center justify-between gap-3 border-t px-5 py-2.5">
-        <div className="text-text-muted flex flex-wrap items-center max-sm:gap-1 gap-3 text-xs">
+        <div className="text-text-muted flex min-w-0 items-center gap-3 text-xs max-sm:flex-col max-sm:items-start max-sm:gap-1">
           <SourceTag name={vacancy.source.name} logoUrl={vacancy.source.logoUrl} />
           {posted && (
             <span className="flex items-center gap-1.5">
@@ -128,9 +133,9 @@ function VacancyHeader({ vacancy, onImprove }: VacancyHeaderProps) {
 
         <div className="flex flex-wrap gap-2">
           {vacancy.source.url && (
-            <Button asChild variant="secondary" className="max-sm:w-9 max-sm:px-0">
+            <Button asChild variant="secondary" className="max-md:w-9 max-md:px-0">
               <a href={vacancy.source.url} target="_blank" rel="noopener noreferrer">
-                <span className="max-sm:sr-only">{t('vacancyDetail.openOriginal')}</span>
+                <span className="max-md:sr-only">{t('vacancyDetail.openOriginal')}</span>
                 <ExternalLink aria-hidden="true" />
               </a>
             </Button>

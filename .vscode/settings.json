@@ -1,0 +1,24 @@
+{
+  "editor.formatOnSave": true,
+  "[css]": {
+    "editor.formatOnSave": false
+  },
+  "[csharp]": {
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit"
+    }
+  },
+  "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
+  "editor.tabSize": 4,
+  "files.associations": {
+    ".prettierignore": "ignore",
+    ".eslintignore": "ignore",
+    ".dockerignore": "ignore"
+  },
+  "git.blame.editorDecoration.enabled": true,
+  "git.blame.statusBarItem.enabled": true,
+  "github.copilot.enable": {
+    "*": false
+  }
+}

@@ -1,0 +1,15 @@
+namespace Careenix.Data.Enums;
+
+public enum VacancyEmploymentType
+{
+    FullTime,
+    PartTime,
+    Contract,
+    Internship,
+    Freelance,
+    Temporary,
+    PartTimeDpp,
+    PartTimeDpc,
+    CivilService,
+    Volunteer
+}

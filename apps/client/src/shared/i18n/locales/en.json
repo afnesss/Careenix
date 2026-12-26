@@ -1,0 +1,873 @@
+{
+  "common": {
+    "close": "Close",
+    "remove": "Remove",
+    "add": "Add",
+    "removeItem": "Remove {{item}}",
+    "noResults": "No results",
+    "showOptions": "Show options",
+    "loading": "Loading…",
+    "or": "or",
+    "logIn": "Log in",
+    "getStarted": "Get started",
+    "backToCareenix": "Back to Careenix",
+    "tryAgain": "Try again",
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "clear": "Clear",
+    "addValue": "Add “{{value}}”",
+    "enterToAdd": "Enter to add “{{value}}”"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "header": {
+    "sectionNav": "Section",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "nav": {
+      "features": "Features",
+      "howItHelps": "How it helps",
+      "components": "Components",
+      "jobs": "Jobs",
+      "cv": "CV"
+    },
+    "appNav": "Main",
+    "accountMenu": "Account menu",
+    "logout": "Log out",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits"
+  },
+  "footer": {
+    "tagline": "An AI job-search assistant for the Czech IT market. Vacancies from several sources, ranked against your CV.",
+    "contact": "Contact",
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "gdpr": "GDPR",
+    "rights": "© {{year}} Careenix. All rights reserved."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Job search · Built around you",
+      "titleStart": "Career opportunities,",
+      "titleAccent": "ranked",
+      "titleEnd": "for you.",
+      "lead": "Careenix collects vacancies from several job sources into one place and ranks them against your CV and preferences.",
+      "leadMore": "Every match comes with a score and a short reason, so you know what is worth opening.",
+      "seeHow": "See how it works",
+      "note": "Free tier with a monthly credit allowance. No card needed to start."
+    },
+    "preview": {
+      "frontTitle": "The role that fits you",
+      "frontCompany": "Your next team",
+      "backTitle": "One more worth opening",
+      "backCompany": "Great team",
+      "source": "Ranked by Careenix",
+      "seniority": "Seniority"
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "Everything the search needs, in one place",
+      "description": "Careenix covers the whole path from finding a vacancy to sending an application.",
+      "pool": {
+        "title": "One shared vacancy pool",
+        "description": "Every board in one database. Duplicates merged, apply links kept."
+      },
+      "ranking": {
+        "title": "AI ranking with reasons",
+        "description": "Scored against your CV and preferences, each with a one-line reason."
+      },
+      "cv": {
+        "title": "CV parsed into structure",
+        "description": "PDF or DOCX becomes an editable profile. Every edit is a new version."
+      },
+      "tailor": {
+        "title": "Tailor a CV to a vacancy",
+        "description": "Line-level suggestions with score impact. Accept or reject each one."
+      },
+      "messages": {
+        "title": "Interest messages",
+        "description": "A personalised message per vacancy, in your language, editable."
+      },
+      "dashboard": {
+        "title": "Application dashboard",
+        "description": "Saved, viewed and applied jobs in one view, with status and expiry flags."
+      }
+    },
+    "howItHelps": {
+      "eyebrow": "How it helps",
+      "title": "The same search, without repeating it five times",
+      "description": "Vacancies are spread across boards, aggregators and feeds. Checking each one, re-running the same filters and keeping track of what you already looked at is the part that takes the time — not the applying. Careenix turns it into four steps.",
+      "preferences": {
+        "title": "Set your preferences",
+        "description": "Titles, locations, remote and employment type, salary floor, technologies."
+      },
+      "cv": {
+        "title": "Add your CV",
+        "description": "PDF or DOCX is parsed into a structured profile you can edit."
+      },
+      "search": {
+        "title": "Run one search",
+        "description": "Every connected source is filtered and ranked in a single run."
+      },
+      "apply": {
+        "title": "Compare and apply",
+        "description": "Open the analysis, tailor your CV, then track the application status."
+      }
+    },
+    "cta": {
+      "title": "Start your search in one place"
+    }
+  },
+  "auth": {
+    "sessionError": {
+      "title": "Couldn't load your account",
+      "description": "Check your connection and try again."
+    },
+    "dialog": {
+      "login": {
+        "title": "Welcome back",
+        "description": "Log in to see the vacancies ranked for you since your last visit."
+      },
+      "register": {
+        "title": "Create your account",
+        "description": "Set your preferences, add your CV, and get your first ranked list."
+      },
+      "forgotPassword": {
+        "title": "Reset your password",
+        "description": "Enter the email you signed up with and we will send you a reset link."
+      },
+      "checkEmail": {
+        "title": "Confirm your email",
+        "description": "One last step before your first ranked list."
+      }
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Your Name",
+      "email": "Email",
+      "yourEmail": "Your email",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Your password",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat your password",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Your new password",
+      "confirmNewPasswordPlaceholder": "Repeat your new password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "validation": {
+      "emailInvalid": "Enter a valid email",
+      "passwordRequired": "Password is required",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordWeak": "Include an uppercase letter, a lowercase letter and a number",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordsMismatch": "Passwords do not match"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "signUp": "Sign up with Google"
+    },
+    "login": {
+      "forgotPassword": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign up"
+    },
+    "register": {
+      "submit": "Create account",
+      "haveAccount": "Already have an account?"
+    },
+    "forgotPassword": {
+      "submit": "Send reset link",
+      "sent": "Link sent",
+      "sentHint": "Open the link from the email to choose a new password.",
+      "remembered": "Remembered your password?"
+    },
+    "checkEmail": {
+      "sentTo": "We sent a confirmation link to",
+      "yourInbox": "your inbox.",
+      "openIt": "Open it to activate your account.",
+      "spamHint": "Nothing there? Check your spam folder — the link is valid for 24 hours.",
+      "resend": "Resend the email",
+      "sendNew": "Send a new link",
+      "resendIn": "Resend in {{seconds}}s",
+      "onItsWay": "If the account exists, a new link is on its way.",
+      "wrongAddress": "Wrong address or already confirmed?"
+    },
+    "backToLogin": "Back to log in",
+    "legal": {
+      "agree": "By continuing you agree to our",
+      "terms": "Terms",
+      "and": "and",
+      "privacy": "Privacy policy"
+    },
+    "toast": {
+      "loggedIn": "Logged in successfully",
+      "signedIn": "Signed in successfully.",
+      "googleFailed": "Google sign-in failed. Please try again."
+    }
+  },
+  "confirmEmail": {
+    "incomplete": {
+      "title": "Incomplete link",
+      "description": "This confirmation link is missing information. Open it again from the email we sent you, or paste the full address into your browser."
+    },
+    "success": {
+      "title": "Email confirmed",
+      "description": "Your account is ready. Log in to add your CV and get your first ranked list."
+    },
+    "failed": {
+      "title": "This link didn't work",
+      "description": "It may have expired or already been used. If you have confirmed your email already, you can simply log in."
+    },
+    "pending": {
+      "title": "Confirming your email",
+      "description": "This only takes a moment."
+    }
+  },
+  "resetPassword": {
+    "incomplete": {
+      "title": "Incomplete link",
+      "description": "This reset link is missing information. Open it again from the email we sent you, or paste the full address into your browser."
+    },
+    "success": {
+      "title": "Password updated",
+      "description": "Your new password is ready. Log in to pick up where you left off."
+    },
+    "title": "Choose a new password",
+    "description": "Pick something you have not used here before.",
+    "submit": "Update password",
+    "requestNew": "Request a new link"
+  },
+  "search": {
+    "title": "Search jobs",
+    "results": "Results",
+    "search": "Search",
+    "filters": "Filters",
+    "jobs": "Jobs",
+    "jobCount_one": "{{count}} job",
+    "jobCount_other": "{{count}} jobs",
+    "showJobs_one": "Show {{count}} job",
+    "showJobs_other": "Show {{count}} jobs",
+    "seenAll_one": "You have seen all {{count}} job.",
+    "seenAll_other": "You have seen all {{count}} jobs.",
+    "empty": {
+      "title": "Start with the role you want",
+      "description": "Add a role and the technologies you work with, then press Search. Every job is scored against your preferences, so the best fits come first.",
+      "fromCv": "Fill in from my CV",
+      "moreFilters": "More filters"
+    },
+    "noMatches": {
+      "title": "No jobs match all your filters",
+      "description": "Remove a filter above or widen your search to see more results.",
+      "includeAllSources": "Include all sources",
+      "clearFilters": "Clear filters"
+    },
+    "panel": {
+      "active": "active",
+      "fillFromCv": "Fill from CV",
+      "clearAll": "Clear all",
+      "close": "Close filters",
+      "collapse": "Collapse filters",
+      "expand": "Expand filters",
+      "selected": "selected",
+      "showFewer": "Show fewer",
+      "showMore": "Show {{count}} more",
+      "jobsCount": "jobs",
+      "desiredRole": "Desired role",
+      "desiredRolePlaceholder": "e.g. Frontend developer",
+      "technologies": "Technologies",
+      "technologiesPlaceholder": "e.g. React",
+      "workSetup": "Work setup",
+      "remoteType": "Remote type",
+      "countries": "Countries",
+      "anyCountry": "Any country",
+      "cities": "Cities",
+      "anyCity": "Any city",
+      "experience": "Experience",
+      "industries": "Industries",
+      "anyIndustry": "Any industry",
+      "seniority": "Seniority",
+      "contractAndPay": "Contract and pay",
+      "employmentType": "Employment type",
+      "minSalary": "Minimum salary per month",
+      "salaryPlaceholder": "e.g. 80 000",
+      "currency": "Currency",
+      "moreFilters": "More filters",
+      "languages": "Languages",
+      "language": "Language",
+      "level": "Level",
+      "removeLanguage": "Remove language",
+      "addLanguage": "+ Add language",
+      "education": "Education",
+      "anyEducation": "Any education",
+      "sources": "Sources",
+      "sourcesOn": "sources on",
+      "turnAllOn": "Turn all on"
+    },
+    "active": {
+      "salaryFrom": "From {{amount}} {{currency}}",
+      "withoutSource": "Without {{name}}"
+    }
+  },
+  "industry": {
+    "111": "Government & Public Officials",
+    "112": "Executives & CEOs",
+    "121": "Business & Administration Managers",
+    "122": "Sales & Marketing Managers",
+    "131": "Agriculture & Fisheries Managers",
+    "132": "Manufacturing & Construction Managers",
+    "133": "IT Managers",
+    "134": "Healthcare & Education Managers",
+    "141": "Hotel & Restaurant Managers",
+    "142": "Retail & Wholesale Managers",
+    "143": "Other Services Managers",
+    "211": "Physics & Earth Sciences",
+    "212": "Mathematicians & Statisticians",
+    "213": "Biology & Life Sciences",
+    "214": "Engineers",
+    "215": "Electrical Engineers",
+    "216": "Architects & Designers",
+    "221": "Doctors",
+    "222": "Nurses & Midwives",
+    "223": "Alternative Medicine Practitioners",
+    "224": "Paramedics",
+    "225": "Veterinarians",
+    "226": "Other Healthcare Professionals",
+    "231": "University Lecturers",
+    "232": "Vocational Teachers",
+    "233": "Secondary School Teachers",
+    "234": "Primary & Preschool Teachers",
+    "235": "Other Teachers & Educators",
+    "241": "Finance Professionals",
+    "242": "Administration Professionals",
+    "243": "Sales, Marketing & PR Professionals",
+    "251": "Software Developers",
+    "252": "Database & Network Specialists",
+    "261": "Lawyers & Legal Professionals",
+    "262": "Librarians & Archivists",
+    "263": "Social Workers & Clergy",
+    "264": "Writers & Journalists",
+    "265": "Artists & Performers",
+    "311": "Engineering Technicians",
+    "312": "Production & Construction Supervisors",
+    "313": "Process Control Technicians",
+    "314": "Life Science Technicians",
+    "315": "Ship & Aircraft Technicians",
+    "321": "Medical & Pharmacy Technicians",
+    "322": "Nursing Assistants",
+    "323": "Alternative Medicine Assistants",
+    "324": "Veterinary Assistants",
+    "325": "Other Healthcare Assistants",
+    "331": "Financial Technicians",
+    "332": "Sales & Purchasing Agents",
+    "333": "Business Services Agents",
+    "334": "Secretaries & Administrative Assistants",
+    "335": "Government Inspectors",
+    "341": "Legal & Social Services Assistants",
+    "342": "Sports & Fitness Instructors",
+    "343": "Chefs & Creative Assistants",
+    "351": "IT Support Technicians",
+    "352": "Telecom & Broadcasting Technicians",
+    "411": "Office Clerks",
+    "412": "Secretaries",
+    "413": "Data Entry Clerks",
+    "421": "Bank Tellers & Cashiers",
+    "422": "Customer Service Representatives",
+    "431": "Accounting Clerks",
+    "432": "Logistics & Inventory Clerks",
+    "441": "Other Office Workers",
+    "it-frontend": "Frontend Developer",
+    "it-backend": "Backend Developer",
+    "it-fullstack": "Full-Stack Developer",
+    "it-mobile": "Mobile Developer",
+    "it-devops": "DevOps / Site Reliability Engineer",
+    "it-qa": "QA / Test Engineer",
+    "it-data-engineer": "Data Engineer",
+    "it-ml": "Data Scientist / ML Engineer",
+    "it-dba": "Database Administrator",
+    "it-network": "Network Engineer",
+    "it-sysadmin": "System Administrator",
+    "it-support": "IT Support / Helpdesk",
+    "it-security": "Security Engineer",
+    "it-embedded": "Embedded / Firmware Developer",
+    "it-hardware": "Hardware Engineer",
+    "it-project-management": "Project / Product / Portfolio Manager",
+    "quality-process-improvement": "Quality & Process Improvement",
+    "environmental-sustainability": "Environmental & Sustainability"
+  },
+  "education": {
+    "none": "No formal education",
+    "basic": "Basic",
+    "secondary": "Secondary",
+    "secondary-with-exam": "Secondary with exam",
+    "higher-vocational": "Higher vocational",
+    "bachelor": "Bachelor's",
+    "master": "Master's",
+    "doctorate": "Doctorate"
+  },
+  "languageName": {
+    "en": "English",
+    "cs": "Czech",
+    "sk": "Slovak",
+    "de": "German",
+    "pl": "Polish",
+    "uk": "Ukrainian"
+  },
+  "languageLevel": {
+    "a1": "A1",
+    "a2": "A2",
+    "b1": "B1",
+    "b2": "B2",
+    "c1": "C1",
+    "c2": "C2",
+    "native": "Native"
+  },
+  "vacancy": {
+    "remote": {
+      "on-site": "On-site",
+      "hybrid": "Hybrid",
+      "remote": "Remote"
+    },
+    "employment": {
+      "full-time": "Full-time",
+      "part-time": "Part-time",
+      "part-time-dpp": "Part-time (DPP)",
+      "part-time-dpc": "Part-time (DPČ)",
+      "contract": "Contract",
+      "internship": "Internship",
+      "freelance": "Freelance",
+      "temporary": "Temporary",
+      "civil-service": "Civil service",
+      "volunteer": "Volunteer"
+    },
+    "seniority": {
+      "no-experience": "No experience",
+      "trainee": "Trainee",
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "staff": "Staff",
+      "principal": "Principal",
+      "lead": "Lead",
+      "head": "Head"
+    },
+    "salary": {
+      "from": "from {{amount}}",
+      "upTo": "up to {{amount}}",
+      "notStated": "Salary not stated",
+      "unit": {
+        "month": "/mo",
+        "hour": "/hr",
+        "year": "/yr",
+        "week": "/wk",
+        "fortnight": "/2wk",
+        "day": "/day"
+      }
+    },
+    "posted": {
+      "justNow": "Just now",
+      "minutes_one": "{{count}} minute ago",
+      "minutes_other": "{{count}} minutes ago",
+      "hours_one": "{{count}} hour ago",
+      "hours_other": "{{count}} hours ago",
+      "yesterday": "Yesterday",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago",
+      "weeks_one": "{{count}} week ago",
+      "weeks_other": "{{count}} weeks ago",
+      "months_one": "{{count}} month ago",
+      "months_other": "{{count}} months ago"
+    },
+    "card": {
+      "freeBrowse": "Free browse",
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matches",
+      "more": "+{{count}} more",
+      "companyNotStated": "Company not stated",
+      "viewDetails": "View details",
+      "original": "Original",
+      "openOriginal": "Open this job on {{source}}",
+      "seniorityLevel": "Seniority {{label}}, level {{from}} of {{segments}}",
+      "seniorityRange": "Seniority {{label}}, level {{from}} to {{to}} of {{segments}}"
+    }
+  },
+  "notFound": {
+    "oops": "Oops…",
+    "title": "Page not found",
+    "description": "The link may be broken, or the page may have been moved or removed. Check the address, or go back to where you were.",
+    "goBack": "Go back",
+    "searchJobs": "Search jobs",
+    "stamp": "Not found",
+    "listing": {
+      "noCriteria": "No match for this address",
+      "location": "Nowhere",
+      "status": "Not found"
+    }
+  },
+  "cv": {
+    "overview": {
+      "baseTitle": "Base CVs",
+      "baseHint": "Uploaded or written by you",
+      "pickTitle": "Pick a vacancy",
+      "openSearch": "Open search",
+      "pickHint": "and choose a job to tailor for",
+      "tailoredTitle": "Tailored CVs",
+      "tailoredHint": "One per vacancy, ready to send"
+    },
+    "list": {
+      "continueEditing": "Continue editing",
+      "title": "My CVs",
+      "createManually": "Create",
+      "upload": "Upload CV",
+      "baseTitle": "Base CVs",
+      "baseHint": "Uploaded or created by you.",
+      "baseEmpty": "No base CVs yet. Upload one or create it manually.",
+      "optimizedTitle": "Tailored CVs",
+      "optimizedHint": "One copy per vacancy, adapted to what the job asks for.",
+      "optimizedEmptyTitle": "No tailored copies yet",
+      "optimizedEmpty": "Open a vacancy and press “Tailor my CV”. The new copy lands here, linked to the job and to the base CV it came from.",
+      "goToSearch": "Go to search",
+      "searchLabel": "Search CVs",
+      "searchPlaceholder": "Search by name",
+      "noMatches": "No CVs match “{{query}}”.",
+      "emptyTitle": "No CVs yet",
+      "emptyDescription": "Upload your CV and we will read it for you, or fill one in by hand.",
+      "eyebrow": "Your documents",
+      "subtitle": "Keep a base CV up to date and tailor copies to the vacancies you apply for."
+    },
+    "card": {
+      "rename": "Rename {{name}}",
+      "renameShort": "Rename",
+      "delete": "Delete {{name}}",
+      "deleteShort": "Delete",
+      "download": "Download {{name}}",
+      "downloadShort": "Download",
+      "preview": "Preview {{name}}",
+      "previewShort": "Preview",
+      "edited": "Edited: {{when}}",
+      "optimizedCount_one": "{{count}} tailored",
+      "optimizedCount_other": "{{count}} tailored",
+      "notOptimized": "not tailored yet",
+      "match": "{{percent}}% match",
+      "from": "From “{{name}}”",
+      "baseDeleted": "Base CV deleted",
+      "vacancyRemoved": "Vacancy no longer available",
+      "untitled": "Untitled CV",
+      "nameLabel": "CV name",
+      "namePlaceholder": "Empty: use creation date",
+      "saveName": "Save name",
+      "menu": "Actions for {{name}}",
+      "menuShort": "Actions",
+      "duplicate": "Duplicate {{name}}",
+      "fillPreferencesShort": "Fill preferences",
+      "duplicateShort": "Duplicate",
+      "openVacancy": "Open vacancy",
+      "setAsBase": "Set as base CV",
+      "baseLabel": "Base CV"
+    },
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "keepsOptimized_one": "The {{count}} tailored CV made from it will stay.",
+      "keepsOptimized_other": "The {{count}} tailored CVs made from it will stay.",
+      "irreversible": "This cannot be undone.",
+      "confirm": "Delete",
+      "success": "Cv “{{name}}” deleted",
+      "error": "Couldn’t delete the CV. Please try again."
+    },
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "two-column": "Two-column",
+      "banner": "Banner"
+    },
+    "editor": {
+      "back": "My CVs",
+      "nameLabel": "CV name",
+      "namePlaceholder": "Untitled CV",
+      "newCv": "New CV",
+      "fullPreview": "Full preview",
+      "view": "View",
+      "tabs": {
+        "edit": "Edit",
+        "preview": "Preview"
+      },
+      "templates": "Templates",
+      "status": {
+        "unsaved": "Unsaved changes",
+        "saved": "Saved",
+        "upToDate": "No changes yet",
+        "invalid": "Some fields need fixing"
+      },
+      "notFound": {
+        "title": "CV not found",
+        "description": "It may have been deleted, or the link is wrong."
+      },
+      "sections": {
+        "personal": "Personal info",
+        "summary": "Summary",
+        "experience": "Experience",
+        "education": "Education",
+        "skills": "Skills",
+        "languages": "Languages",
+        "projects": "Projects",
+        "volunteer": "Volunteering",
+        "certificates": "Certificates",
+        "awards": "Awards",
+        "publications": "Publications",
+        "interests": "Interests"
+      },
+      "fields": {
+        "fullName": "Full name",
+        "headline": "Headline",
+        "email": "Email",
+        "phone": "Phone",
+        "city": "City",
+        "countryCode": "Country",
+        "links": "Links",
+        "linkType": "Label",
+        "countryPlaceholder": "Start typing a country",
+        "summary": "Short summary",
+        "jobTitle": "Job title",
+        "company": "Company",
+        "startDate": "Start",
+        "endDate": "End",
+        "isCurrent": "Until present",
+        "description": "Description",
+        "highlights": "Achievements",
+        "highlight": "Achievement {{number}}",
+        "institution": "School",
+        "degree": "Degree",
+        "field": "Field of study",
+        "skill": "Skill",
+        "projectName": "Project name",
+        "url": "Link",
+        "role": "Role",
+        "organization": "Organization",
+        "name": "Name",
+        "issuer": "Issuer",
+        "date": "Date",
+        "interest": "Interest {{number}}",
+        "item": "Item {{number}}"
+      },
+      "datePlaceholder": "YYYY-MM",
+      "present": "Present",
+      "skillPlaceholder": "Start typing a skill…",
+      "skillGroup": "Group name",
+      "addSkillGroup": "Add group",
+      "removeSkillGroup": "Remove group",
+      "renameSkillGroup": "Rename group",
+      "saveSkillGroup": "Save group name",
+      "emptySkillGroup": "No skills yet. For example: React, Figma",
+      "addExperience": "Add experience",
+      "addEducation": "Add education",
+      "addProject": "Add project",
+      "addVolunteer": "Add volunteering",
+      "addCertificate": "Add certificate",
+      "addAward": "Add award",
+      "addPublication": "Add publication",
+      "addInterest": "Add interest",
+      "addItem": "Add item",
+      "addLink": "Add link",
+      "removeLink": "Remove link",
+      "addSection": "Add section",
+      "customSection": "Custom section",
+      "newSection": "New section",
+      "moveSection": "Move section",
+      "removeSection": "Remove section",
+      "addHighlight": "Add achievement",
+      "removeItem": "Remove",
+      "removeHighlight": "Remove achievement",
+      "export": "Export",
+      "sectionTitle": "Section title",
+      "saveSectionTitle": "Save section title"
+    },
+    "skillCategories": {
+      "technology": "Technologies",
+      "methodology": "Methods & standards",
+      "competency": "Professional skills"
+    },
+    "preview": {
+      "present": "Present"
+    },
+    "validation": {
+      "required": "Required",
+      "dateFormat": "Use YYYY or YYYY-MM",
+      "email": "Enter a valid email",
+      "countryCode": "Use a 2-letter code",
+      "phone": "Enter a valid phone number",
+      "emptySection": "Add at least one item or remove this section"
+    },
+    "save": {
+      "success": "CV saved"
+    },
+    "rename": {
+      "success": "CV renamed",
+      "error": "Couldn’t rename the CV. Please try again."
+    },
+    "fillPreferences": {
+      "success": "Preferences filled from your CV. Review them and press Search.",
+      "error": "Couldn’t read preferences from the CV. Please try again."
+    },
+    "duplicate": {
+      "success": "CV duplicated",
+      "error": "Couldn’t duplicate the CV. Please try again."
+    },
+    "setAsBase": {
+      "success": "CV set as base",
+      "error": "Couldn’t set the CV as base. Please try again."
+    },
+    "import": {
+      "progressTitle": "Reading your CV…",
+      "progressDescription": "This can take a few seconds. Please don't close the page.",
+      "success": "CV imported",
+      "error": "Couldn’t import the CV. Please try again.",
+      "errors": {
+        "CV_FILE_TOO_LARGE": "The file is too large. Maximum size is 5 MB.",
+        "CV_INVALID_FILE_TYPE": "Only PDF files are supported.",
+        "CV_TOO_MANY_PAGES": "The CV is too long. Maximum is 5 pages.",
+        "CV_SCANNED_PDF": "This PDF looks scanned. Upload a PDF with selectable text.",
+        "CV_NOT_ENOUGH_TEXT": "We couldn’t find enough text in this file.",
+        "CV_PARSE_FAILED": "We couldn’t read this CV. Please try another file."
+      }
+    }
+  },
+  "vacancyDetail": {
+    "back": "Back to jobs",
+    "openOriginal": "Open original",
+    "preferencesFit": "fit to your preferences",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits",
+    "notFound": {
+      "title": "Job not found",
+      "description": "This vacancy may have been removed or is no longer active."
+    },
+    "login": {
+      "title": "Log in to see your match",
+      "description": "Get a personal breakdown of this job against your CV.",
+      "button": "Log in"
+    },
+    "uploadCv": {
+      "title": "Upload your CV first",
+      "description": "We need a CV to compare with this job's requirements.",
+      "button": "Upload CV"
+    },
+    "analyze": {
+      "title": "See how your CV fits this job",
+      "description": "We compare your CV with every requirement and show what to add or learn.",
+      "cvLabel": "CV to compare",
+      "button": "Analyze my fit",
+      "progress": "Reading the vacancy and your CV… usually 15–30 seconds",
+      "analyzing": "Analyzing…"
+    },
+    "errors": {
+      "failed": "The analysis failed. Your credit was not used.",
+      "rateLimit": "You have run many analyses in a short time. Try again in a few minutes.",
+      "noCredits": "You have 0 credits left, so we couldn't analyze this job. Your previous analyses are still available.",
+      "noCreditsToast": "Not enough credits"
+    },
+    "stale": {
+      "title": "Your CV changed after this analysis.",
+      "description": "Results may be out of date."
+    },
+    "summary": {
+      "cvFit": "CV fit",
+      "ringLabel": "CV fit {{percent}}%",
+      "comparedWith": "Compared with <strong>{{cv}}</strong>",
+      "analyzed": "Analyzed: {{when}}",
+      "reanalyze": "Re-analyze"
+    },
+    "about": {
+      "title": "About the role",
+      "personalized": "Personalized for you",
+      "responsibilities": "Responsibilities",
+      "benefits": "Benefits"
+    },
+    "requirements": {
+      "title": "Requirements",
+      "filterLabel": "Filter requirements",
+      "filter": {
+        "all": "All",
+        "met": "Met",
+        "partial": "Partial",
+        "missing": "Missing"
+      },
+      "must": "Must have",
+      "nice": "Nice to have",
+      "status": {
+        "met": "Met",
+        "mostly": "Mostly met",
+        "partial": "Partial",
+        "weak": "Weak",
+        "missing": "Missing"
+      }
+    },
+    "strengths": {
+      "title": "Your strengths for this role"
+    },
+    "improvements": {
+      "title": "How to raise your match",
+      "kind": {
+        "add-to-cv": "Add to CV",
+        "learn": "Learn"
+      },
+      "impact": {
+        "high": "High impact",
+        "medium": "Medium impact",
+        "low": "Low impact"
+      }
+    },
+    "criteria": {
+      "title": "Your criteria",
+      "subtitle": "From your job preferences",
+      "count": "<strong>{{matched}} of {{total}}</strong> match",
+      "label": {
+        "remote": "Work format",
+        "employment": "Employment",
+        "city": "City",
+        "seniority": "Seniority",
+        "salary": "Salary",
+        "language": "Language",
+        "education": "Education",
+        "industry": "Industry"
+      },
+      "state": {
+        "match": "Match",
+        "mismatch": "Mismatch",
+        "unknown": "Not stated"
+      },
+      "notStated": "Not stated",
+      "yours": "You: {{value}}",
+      "any": "any",
+      "edit": "Edit preferences"
+    },
+    "tailor": {
+      "title": "Tailor your CV to this job",
+      "description": "We make a copy of your base CV and suggest edits for this vacancy. You accept or reject each one."
+    },
+    "improve": {
+      "button": "Improve CV for this vacancy",
+      "buttonShort": "Improve CV",
+      "title": "Tailor your CV for this job",
+      "basedOn": "Based on <strong>{{cv}}</strong>",
+      "basedOnHint": "The CV you analyzed this job with.",
+      "untitledCv": "Untitled CV",
+      "steps": {
+        "copy": "We make a tailored copy. Your base CV stays as it is.",
+        "suggest": "AI suggests edits: wording, keywords and summary for this vacancy. It never invents facts.",
+        "review": "You accept or reject each suggestion in the editor."
+      },
+      "cost_one": "Uses 1 credit · you have {{count}}",
+      "cost_other": "Uses 1 credit · you have {{count}}",
+      "create": "Create tailored CV",
+      "comingSoon": "Tailored CVs are coming soon."
+    }
+  }
+}

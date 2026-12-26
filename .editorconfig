@@ -1,0 +1,31 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_size = 4
+
+# usings upper, system first
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+
+# not used using
+dotnet_diagnostic.IDE0005.severity = warning
+
+# { on new line
+csharp_new_line_before_open_brace = all
+
+dotnet_style_parentheses_in_arithmetic_binary_operators = never_if_unnecessary:suggestion
+
+[*.{js,jsx,ts,tsx,json,css,html,md}]
+indent_size = 2
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.{csproj,props,targets}]
+indent_size = 2

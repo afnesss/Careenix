@@ -1,4 +1,5 @@
 using Careenix.Api.Controllers.Base;
+using Careenix.Api.DTO.Analysis;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,7 @@ public class AnalysisController(IVacancyAnalysisService analysisService) : ApiCo
     [HttpGet]
     public async Task<ActionResult<VacancyAnalysisResponse>> Get(Guid vacancyId)
     {
-        var analysis = await analysisService.GetAsync(UserId!, vacancyId);
+        var analysis = await analysisService.GetAsync(vacancyId);
 
         return analysis is null ? NoContent() : Ok(analysis);
     }
@@ -19,11 +20,10 @@ public class AnalysisController(IVacancyAnalysisService analysisService) : ApiCo
     [HttpPost]
     public async Task<ActionResult<VacancyAnalysisResponse>> Analyze(
         Guid vacancyId,
-        [FromQuery] Guid cvId,
-        [FromQuery] string language,
+        [FromQuery] AnalyzeVacancyFilter filter,
         CancellationToken ct)
     {
-        var analysis = await analysisService.AnalyzeAsync(UserId!, vacancyId, cvId, language, ct);
+        var analysis = await analysisService.AnalyzeAsync(vacancyId, filter.CvId, filter.Language, ct);
 
         return Ok(analysis);
     }

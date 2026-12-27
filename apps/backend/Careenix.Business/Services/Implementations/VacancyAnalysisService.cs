@@ -11,15 +11,18 @@ namespace Careenix.Business.Services.Implementations;
 
 public sealed class VacancyAnalysisService(
     CareenixDbContext db,
+    ICurrentUser currentUser,
     IVacancyAnalyzer analyzer) : IVacancyAnalysisService
 {
+    private string UserId => currentUser.UserId;
+
     //kdyz analysis uz existuje
-    public async Task<VacancyAnalysisResponse?> GetAsync(string userId, Guid vacancyId)
+    public async Task<VacancyAnalysisResponse?> GetAsync(Guid vacancyId)
     {
         var analysis = await db.VacancyAnalyses
             .Include(a => a.Cv)
             .Include(a => a.Brief)
-            .FirstOrDefaultAsync(a => a.UserId == userId && a.VacancyId == vacancyId);
+            .FirstOrDefaultAsync(a => a.UserId == UserId && a.VacancyId == vacancyId);
 
         if (analysis is null)
         {
@@ -29,22 +32,22 @@ public sealed class VacancyAnalysisService(
         return ToResponse(analysis);
     }
 
-    public async Task<VacancyAnalysisResponse> AnalyzeAsync(string userId, Guid vacancyId, Guid cvId, string language, CancellationToken ct)
+    public async Task<VacancyAnalysisResponse> AnalyzeAsync(Guid vacancyId, Guid cvId, string language, CancellationToken ct)
     {
-        var cv = await db.Cv.FirstOrDefaultAsync(c => c.Id == cvId && c.UserId == userId, ct)
+        var cv = await db.Cv.FirstOrDefaultAsync(c => c.Id == cvId && c.UserId == UserId, ct)
             ?? throw new NotFoundException(ErrorCodes.Cv.NotFound);
 
-        bool hasCredits = await db.Users.AnyAsync(u => u.Id == userId && u.CreditBalance > 0, ct);
+        bool hasCredits = await db.Users.AnyAsync(u => u.Id == UserId && u.CreditBalance > 0, ct);
         if (!hasCredits)
             throw new HandledException(ErrorCodes.Credits.NotEnough);
 
         var brief = await GetOrCreateVacancyBrief(vacancyId, language, ct);
         var result = await analyzer.AnalyzeCvAsync(brief.Content, cv.Content, language, ct);
 
-        var analysis = await db.VacancyAnalyses.FirstOrDefaultAsync(a => a.UserId == userId && a.VacancyId == vacancyId, ct);
+        var analysis = await db.VacancyAnalyses.FirstOrDefaultAsync(a => a.UserId == UserId && a.VacancyId == vacancyId, ct);
         if (analysis is null)
         {
-            analysis = new VacancyAnalysis { UserId = userId, VacancyId = vacancyId };
+            analysis = new VacancyAnalysis { UserId = UserId, VacancyId = vacancyId };
             db.VacancyAnalyses.Add(analysis);
         }
 
@@ -59,7 +62,7 @@ public sealed class VacancyAnalysisService(
         await using var transaction = await db.Database.BeginTransactionAsync(ct);//zavrenaou transakce bez commit ef core automaticky zavre s rollback
 
         int charged = await db.Users
-            .Where(u => u.Id == userId && u.CreditBalance > 0)
+            .Where(u => u.Id == UserId && u.CreditBalance > 0)
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.CreditBalance, u => u.CreditBalance - 1), ct); //todle dela zmenu hned, neceka na savechangesasync proto potrebujem tx
         if (charged == 0)
             throw new HandledException(ErrorCodes.Credits.NotEnough);

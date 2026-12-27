@@ -12,9 +12,9 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
     [HttpGet("match")]
     public async Task<ActionResult<MatchedVacancy[]>> Get()
     {
-        var response = UserId is null
+        var response = User.Identity?.IsAuthenticated != true
             ? await vacancyService.GetLatestVacancies()
-            : await vacancyService.GetBestVacancies(UserId);
+            : await vacancyService.GetBestVacancies();
         return Ok(response);
     }
 

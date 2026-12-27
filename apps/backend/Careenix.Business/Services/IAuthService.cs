@@ -8,5 +8,5 @@ public interface IAuthService
   Task<LoginResult> LoginAsync(string email, string password);
   Task<LoginResult> RefreshAsync(string rawRefreshToken);
   Task LogoutAsync(string rawRefreshToken);
-  Task<AuthenticatedUser?> GetCurrentUserAsync(string userId);
+  Task<AuthenticatedUser?> GetCurrentUserAsync();
 }

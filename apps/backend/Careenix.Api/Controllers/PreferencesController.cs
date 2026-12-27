@@ -10,7 +10,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     [HttpGet]
     public async Task<ActionResult<Preferences>> Get()
     {
-        var preferences = await preferencesService.GetAsync(UserId!);
+        var preferences = await preferencesService.GetAsync();
 
         return Ok(preferences);
     }
@@ -18,7 +18,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
     [HttpPut]
     public async Task<ActionResult> Update(Preferences request)
     {
-        await preferencesService.UpsertAsync(UserId!, request);
+        await preferencesService.UpsertAsync(request);
 
         return NoContent();
     }
@@ -27,7 +27,7 @@ public class PreferencesController(IUserPreferencesService preferencesService) :
 
     public async Task<ActionResult<PreferencesFromCv>> FillFromCv(Guid cvId)
     {
-        var preferences = await preferencesService.FillFromCv(UserId!, cvId);
+        var preferences = await preferencesService.FillFromCv(cvId);
 
         return Ok(preferences);
     }

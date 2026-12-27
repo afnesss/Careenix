@@ -16,14 +16,17 @@ namespace Careenix.Business.Services.Implementations;
 public class UserPreferencesService(
     EmbeddingClient embeddingClient,
     CareenixDbContext db,
+    ICurrentUser currentUser,
     ILogger<UserPreferencesService> logger) : IUserPreferencesService
 {
+    private string UserId => currentUser.UserId;
+
     private static readonly EmbeddingGenerationOptions Options = new() { Dimensions = EmbeddingText.Dimensions };
     private static readonly string[] VacancyLanguages = ["cs", "en"];
 
-    public async Task<Preferences> GetAsync(string userId)
+    public async Task<Preferences> GetAsync()
     {
-        var preferences = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == userId);
+        var preferences = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == UserId);
 
         if (preferences is null)
         {
@@ -33,18 +36,18 @@ public class UserPreferencesService(
         return ToModel(preferences);
     }
 
-    public async Task UpsertAsync(string userId, Preferences preferences)
+    public async Task UpsertAsync(Preferences preferences)
     {
-        var existing = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == userId);
+        var existing = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == UserId);
 
         if (existing is null)
         {
-            existing = new UserPreferences { UserId = userId };
+            existing = new UserPreferences { UserId = UserId };
             db.UserPreferences.Add(existing);
         }
         string oldText = EmbeddingText.ForPreferences(existing);
         ApplyTo(existing, preferences);
-        existing.SourceCvId = preferences.SourceCvId is Guid cvId && await db.Cv.AnyAsync(c => c.Id == cvId && c.UserId == userId)
+        existing.SourceCvId = preferences.SourceCvId is Guid cvId && await db.Cv.AnyAsync(c => c.Id == cvId && c.UserId == UserId)
             ? cvId
             : null;
         string newText = EmbeddingText.ForPreferences(existing);
@@ -64,7 +67,7 @@ public class UserPreferencesService(
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Embedding failed for user {UserId}", userId);
+                    logger.LogError(ex, "Embedding failed for user {UserId}", UserId);
                     existing.Embedding = null;
                 }
             }
@@ -73,9 +76,9 @@ public class UserPreferencesService(
         await db.SaveChangesAsync();
     }
 
-    public async Task<PreferencesFromCv> FillFromCv(string userId, Guid cvId)
+    public async Task<PreferencesFromCv> FillFromCv(Guid cvId)
     {
-        var cv = await db.Cv.FirstOrDefaultAsync(cv => cv.Id == cvId && cv.UserId == userId);
+        var cv = await db.Cv.FirstOrDefaultAsync(cv => cv.Id == cvId && cv.UserId == UserId);
 
         if (cv is null)
         {

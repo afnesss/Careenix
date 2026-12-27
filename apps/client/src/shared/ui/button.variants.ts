@@ -18,13 +18,13 @@ export const buttonVariants = cva(
       variant: {
         primary: [
           'border-none bg-gold text-on-gold shadow-sm',
-          'hover:bg-gold-hover hover:shadow-md',
-          'active:bg-gold-hover active:shadow-sm',
+          'hover:bg-gold/90',
+          'active:bg-gold/80',
         ],
         secondary: [
           'border-text-body/30 bg-transparent',
-          'hover:border-text-body/50 hover:bg-text-body/10',
-          'active:bg-text-body/15',
+          'hover:border-text-body/40 hover:bg-text-body/5',
+          'active:bg-text-body/10',
           'focus-visible:outline-text-body',
         ],
         ghost: [

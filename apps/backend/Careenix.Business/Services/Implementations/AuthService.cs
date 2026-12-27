@@ -14,16 +14,19 @@ public sealed class AuthService : IAuthService
   private readonly ITokenService _tokenService;
   private readonly JwtOptions _jwtOptions;
   private readonly IAccountAccessService _accountAccessService;
+  private readonly ICurrentUser _currentUser;
   public AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
     IOptions<JwtOptions> jwtOptions,
-    IAccountAccessService accountAccessService)
+    IAccountAccessService accountAccessService,
+    ICurrentUser currentUser)
   {
     _userManager = userManager;
     _tokenService = tokenService;
     _jwtOptions = jwtOptions.Value;
     _accountAccessService = accountAccessService;
+    _currentUser = currentUser;
   }
 
   public async Task<bool> RegisterAsync(string email, string password, string? displayName)
@@ -136,9 +139,9 @@ public sealed class AuthService : IAuthService
     };
   }
 
-  public async Task<AuthenticatedUser?> GetCurrentUserAsync(string userId)
+  public async Task<AuthenticatedUser?> GetCurrentUserAsync()
   {
-    var user = await _userManager.FindByIdAsync(userId);
+    var user = await _userManager.FindByIdAsync(_currentUser.UserId);
 
     if (user is null)
     {

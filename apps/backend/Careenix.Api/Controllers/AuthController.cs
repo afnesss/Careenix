@@ -49,12 +49,7 @@ public class AuthController : ApiControllerBase
   [HttpGet("me")]
   public async Task<ActionResult<AuthenticatedUser>> Me()
   {
-    if (string.IsNullOrWhiteSpace(UserId))
-    {
-      return Unauthorized();
-    }
-
-    var user = await _authService.GetCurrentUserAsync(UserId);
+    var user = await _authService.GetCurrentUserAsync();
 
     if (user is null)
     {
@@ -143,7 +138,7 @@ public class AuthController : ApiControllerBase
   {
     await _accountAccessService.RequestEmailConfirmationAsync(request.Email);
 
-    return Accepted();
+    return NoContent();
   }
 
   [AllowAnonymous]
@@ -152,7 +147,7 @@ public class AuthController : ApiControllerBase
   {
     await _accountAccessService.ForgotPasswordAsync(request.Email);
 
-    return Accepted();
+    return NoContent();
   }
 
   [AllowAnonymous]

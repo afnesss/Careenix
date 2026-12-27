@@ -20,14 +20,14 @@ public class CvController(
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CvResponse>> Get(Guid id)
     {
-        var result = await cvService.GetAsync(UserId!, id);
+        var result = await cvService.GetAsync(id);
         return Ok(result);
     }
 
     [HttpPost]
     public async Task<ActionResult<CvResponse>> Create(CvModel cvModel)
     {
-        var result = await cvService.CreateAsync(UserId!, cvModel);
+        var result = await cvService.CreateAsync(cvModel);
 
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
@@ -35,28 +35,28 @@ public class CvController(
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CvResponse>> Update(Guid id, CvModel cvModel)
     {
-        var result = await cvService.UpdateAsync(UserId!, id, cvModel);
+        var result = await cvService.UpdateAsync(id, cvModel);
         return Ok(result);
     }
 
     [HttpPatch("{id:guid}")]
     public async Task<ActionResult> Rename(Guid id, RenameCvRequest request)
     {
-        await cvService.RenameAsync(UserId!, id, request.Name);
+        await cvService.RenameAsync(id, request.Name);
         return NoContent();
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id)
     {
-        await cvService.DeleteAsync(UserId!, id);
+        await cvService.DeleteAsync(id);
         return NoContent();
     }
 
     [HttpPost("{id:guid}/duplicate")]
     public async Task<ActionResult<CvResponse>> Duplicate(Guid id, [FromQuery] string language)
     {
-        var result = await cvService.DuplicateAsync(UserId!, id, language);
+        var result = await cvService.DuplicateAsync(id, language);
 
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
@@ -64,21 +64,21 @@ public class CvController(
     [HttpPost("{id:guid}/set-as-base")]
     public async Task<ActionResult> SetAsBase(Guid id)
     {
-        await cvService.SetAsBaseAsync(UserId!, id);
+        await cvService.SetAsBaseAsync(id);
         return NoContent();
     }
 
     [HttpGet("base")]
     public async Task<ActionResult<BaseCvSummary[]>> GetBaseList()
     {
-        var result = await cvService.GetBaseListAsync(UserId!);
+        var result = await cvService.GetBaseListAsync();
         return Ok(result);
     }
 
     [HttpGet("optimized")]
     public async Task<ActionResult<OptimizedCvSummary[]>> GetOptimizedList()
     {
-        var result = await cvService.GetOptimizedListAsync(UserId!);
+        var result = await cvService.GetOptimizedListAsync();
         return Ok(result);
     }
 
@@ -98,7 +98,7 @@ public class CvController(
             ? Path.GetFileNameWithoutExtension(request.File!.FileName)
             : request.Name;
 
-        var result = await cvService.CreateAsync(UserId!, new CvModel
+        var result = await cvService.CreateAsync(new CvModel
         {
             Name = cvName,
             Personal = parsed.Personal,

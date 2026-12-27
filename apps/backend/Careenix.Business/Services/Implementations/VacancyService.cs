@@ -9,8 +9,10 @@ using Pgvector.EntityFrameworkCore;
 
 namespace Careenix.Business.Services.Implementations;
 
-public class VacancyService(CareenixDbContext db, IUserPreferencesService preferencesService) : IVacancyService
+public class VacancyService(CareenixDbContext db, IUserPreferencesService preferencesService, ICurrentUser currentUser) : IVacancyService
 {
+    private string UserId => currentUser.UserId;
+
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
     private const int resultLimit = 20;
@@ -18,10 +20,10 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
     private const decimal FitShare = 0.25m;
     private const double minSimilarity = 0.45;
 
-    public async Task<MatchedVacancy[]> GetBestVacancies(string? userId)
+    public async Task<MatchedVacancy[]> GetBestVacancies()
     {
-        Preferences preferences = await preferencesService.GetAsync(userId);
-        Vector? userEmbedding = await db.UserPreferences.Where(p => p.UserId == userId).Select(p => p.Embedding).FirstOrDefaultAsync();
+        Preferences preferences = await preferencesService.GetAsync();
+        Vector? userEmbedding = await db.UserPreferences.Where(p => p.UserId == UserId).Select(p => p.Embedding).FirstOrDefaultAsync();
 
         bool remoteOnly = MatchWeights.IsRemoteOnly(preferences.RemoteType);
         bool acceptsRemote = preferences.RemoteType.Length == 0 || preferences.RemoteType.Contains("remote");

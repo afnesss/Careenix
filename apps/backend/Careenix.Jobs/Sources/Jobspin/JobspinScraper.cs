@@ -15,7 +15,7 @@ public class JobspinScraper(
     ILogger<JobspinScraper> _logger
 ) : IVacancyScraper
 {
-  private static readonly SemaphoreSlim Gate = new(1, 1); //only one process can run
+  private static readonly SemaphoreSlim Gate = new(1, 1);
 
   public string SourceKey => VacancySources.Jobspin.Key;
 

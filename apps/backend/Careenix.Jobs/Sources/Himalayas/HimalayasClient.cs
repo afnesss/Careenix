@@ -9,7 +9,9 @@ namespace Careenix.Jobs.Sources.Himalayas;
 public class HimalayasClient(HttpClient http, ILogger<HimalayasClient> logger)
 {
     private static readonly TimeSpan MinInterval = TimeSpan.FromSeconds(1.5);
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     public async IAsyncEnumerable<HimalayasOffer[]> GetFeedAsync([EnumeratorCancellation] CancellationToken ct, string? Country = null)
     {
         var page = 1;

@@ -1,5 +1,6 @@
 using System.Text;
 using Careenix.Api.Constants;
+using Careenix.Api.Services;
 using Careenix.Business.Options;
 using Careenix.Business.Services;
 using Careenix.Business.Services.Implementations;
@@ -143,6 +144,8 @@ public static class ServiceCollectionExtensions
 
   public static IServiceCollection AddCareenixAuthServices(this IServiceCollection services)
   {
+    services.AddHttpContextAccessor();
+    services.AddScoped<ICurrentUser, CurrentUser>();
     services.AddScoped<ITokenService, TokenService>();
     services.AddScoped<IAccountAccessService, AccountAccessService>();
     services.AddScoped<IAuthService, AuthService>();

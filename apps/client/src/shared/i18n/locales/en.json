@@ -4,6 +4,7 @@
     "remove": "Remove",
     "add": "Add",
     "removeItem": "Remove {{item}}",
+    "showingFirst": "Type to find more.",
     "noResults": "No results",
     "showOptions": "Show options",
     "loading": "Loading…",
@@ -431,6 +432,10 @@
     "native": "Native"
   },
   "vacancy": {
+    "matched": {
+      "education": "Education: {{level}}",
+      "noEducation": "No degree required"
+    },
     "remote": {
       "on-site": "On-site",
       "hybrid": "Hybrid",

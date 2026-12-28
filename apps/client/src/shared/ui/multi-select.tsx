@@ -16,6 +16,8 @@ import {
   useComboboxAnchor,
 } from '@/shared/ui/combobox'
 
+const MAX_VISIBLE_ITEMS = 50
+
 type Option = {
   value: string
   label: string
@@ -80,7 +82,7 @@ function MultiSelect({
   return (
     <Combobox
       modal
-      items={items}
+      items={items.slice(0, MAX_VISIBLE_ITEMS)}
       multiple
       filter={null}
       open={hasPopup && open && (openOnEmpty || typed !== '')}
@@ -130,6 +132,11 @@ function MultiSelect({
               )
             }}
           </ComboboxList>
+          {items.length > MAX_VISIBLE_ITEMS && (
+            <p className="text-text-muted border-border-ui border-t px-3 py-2 text-xs">
+              {t('common.showingFirst', { count: MAX_VISIBLE_ITEMS })}
+            </p>
+          )}
         </ComboboxContent>
       )}
     </Combobox>

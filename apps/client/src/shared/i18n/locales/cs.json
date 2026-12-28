@@ -4,6 +4,7 @@
     "remove": "Odebrat",
     "add": "Přidat",
     "removeItem": "Odebrat {{item}}",
+    "showingFirst": "Další najdete psaním.",
     "noResults": "Žádné výsledky",
     "showOptions": "Zobrazit možnosti",
     "loading": "Načítání…",
@@ -435,6 +436,10 @@
     "native": "Rodilý mluvčí"
   },
   "vacancy": {
+    "matched": {
+      "education": "Vzdělání: {{level}}",
+      "noEducation": "Bez nutnosti vzdělání"
+    },
     "remote": {
       "on-site": "Na místě",
       "hybrid": "Hybridně",

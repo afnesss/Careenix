@@ -6,7 +6,7 @@ import { FormProvider, useForm, useWatch, type FieldPath } from 'react-hook-form
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import { summaryFirst } from '@/features/cv/lib/preview'
@@ -242,7 +242,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
       <FormProvider {...form}>
         <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 gap-5 items-center ">
               <div className="flex items-center justify-between gap-3">
                 <Link
                   to="/cv"
@@ -265,7 +265,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                 />
               ) : (
                 <div className="flex min-w-0 items-center gap-2">
-                  <h1 className="font-display min-w-0 border border-transparent py-0.5 text-2xl font-semibold tracking-tight max-sm:wrap-break-word sm:truncate">
+                  <h1 className="font-display min-w-0 border border-transparent text-2xl font-semibold tracking-tight max-sm:wrap-break-word sm:truncate">
                     {displayName}
                   </h1>
                   <Button
@@ -329,7 +329,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                 <div className="relative flex flex-col gap-3 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
                   <PersonalSection />
                   {visibleSections.includes('summary') && sections.summary}
-                  <SortableContext items={sortableSections}>
+                  <SortableContext items={sortableSections} strategy={verticalListSortingStrategy}>
                     <NewSectionContext value={addedSection}>
                       {sortableSections.map(renderSection)}
                     </NewSectionContext>

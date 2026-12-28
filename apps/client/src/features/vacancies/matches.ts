@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useSession } from "@/features/auth/session"
 import { http } from "@/shared/api/client"
 import type { MatchedVacancy } from "./types"
 
@@ -8,8 +9,11 @@ const getMatchedVacancies = async () => {
 }
 
 export const useMatchedVacancies = () => {
+    const { isPending: isSessionPending } = useSession()
+
     return useQuery({
         queryKey: ["vacancies", "match"],
         queryFn: getMatchedVacancies,
+        enabled: !isSessionPending,
     })
 }

@@ -174,7 +174,7 @@ function EditorSectionCard({
       }}
       open={open}
       onOpenChange={setOpen}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         'group border-border-ui bg-surface animate-in fade-in-0 slide-in-from-bottom-2 shrink-0 overflow-hidden rounded-2xl border shadow-sm duration-300 motion-reduce:animate-none',
         isDragging && 'opacity-0',

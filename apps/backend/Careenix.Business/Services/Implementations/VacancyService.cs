@@ -25,13 +25,11 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         Preferences preferences = await preferencesService.GetAsync();
         Vector? userEmbedding = await db.UserPreferences.Where(p => p.UserId == UserId).Select(p => p.Embedding).FirstOrDefaultAsync();
 
+        MatchContext ctx = CreateContext(preferences);
         bool remoteOnly = MatchWeights.IsRemoteOnly(preferences.RemoteType);
-        bool acceptsRemote = preferences.RemoteType.Length == 0 || preferences.RemoteType.Contains("remote");
-        MatchWeights matchWeights = remoteOnly ? MatchWeights.RemoteOnly : MatchWeights.OtherRemoteType;
 
         IQueryable<Vacancy> query = db.Vacancies
             .Where(v => v.IsActive && !preferences.ExcludedSources.Contains(v.SourceKey));
-        string[] normalizedCities = [.. preferences.City.Select(TextNormalizer.Normalize)];
         if (!remoteOnly)
         {
             if (preferences.CountryCode.Length > 0)
@@ -39,13 +37,13 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 query = query.Where(v =>
                     v.CountryCode.Length == 0 ||
                     v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ||
-                    (acceptsRemote && v.RemoteType.Contains("remote")));
+                    (ctx.AcceptsRemote && v.RemoteType.Contains("remote")));
             }
 
-            if (!acceptsRemote && preferences.City.Length > 0)
+            if (!ctx.AcceptsRemote && preferences.City.Length > 0)
             {
                 query = query.Where(v =>
-                    v.City.Any(c => normalizedCities.Contains(EF.Functions.Unaccent(c.ToLower())) ||
+                    v.City.Any(c => ctx.NormalizedCities.Contains(EF.Functions.Unaccent(c.ToLower())) ||
                     (v.City.Length == 0 && !v.RemoteType.Contains("remote"))));
             }
         }
@@ -59,33 +57,23 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             preferences.IndustryGroup.Length > 0 ||
             preferences.Technologies.Length > 0; //if user has set something from this fields
 
-        string[] roleQueries = [.. preferences.DesiredRoles.Select(r => $"\"{r}\"")];
-
-        string[] matchingSeniority = SeniorityLevels.Matching(preferences.Seniority);
-
-        string[] acceptedEmployment = EmploymentTypes.Expand(preferences.EmploymentType);
-
-        string[] satisfiedEducation = EducationLevels.Satisfied(preferences.Education);
-
-        var (satisfiedLanguage, nearLanguage) = LanguageLevels.Satisfied(preferences.Language);
-
-        if (matchingSeniority.Length > 0)
+        if (ctx.MatchingSeniority.Length > 0)
         {
             query = query.Where(v =>
                 v.Seniority.Length == 0 ||
-                v.Seniority.Any(s => matchingSeniority.Contains(s)));
+                v.Seniority.Any(s => ctx.MatchingSeniority.Contains(s)));
         }
 
-        if (acceptedEmployment.Length > 0)
+        if (ctx.AcceptedEmployment.Length > 0)
         {
             query = query.Where(v =>
                 v.EmploymentType.Length == 0 ||
-                v.EmploymentType.Any(e => acceptedEmployment.Contains(e)));
+                v.EmploymentType.Any(e => ctx.AcceptedEmployment.Contains(e)));
         }
 
-        if (satisfiedLanguage.Length > 0)
+        if (ctx.SatisfiedLanguage.Length > 0)
         {
-            query = query.Where(v => v.Language.All(l => satisfiedLanguage.Contains(l) || nearLanguage.Contains(l)));
+            query = query.Where(v => v.Language.All(l => ctx.SatisfiedLanguage.Contains(l) || ctx.NearLanguage.Contains(l)));
         }
 
         if (userEmbedding is not null)
@@ -96,89 +84,19 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         if (hasRelevancePreferences)
         {
             query = query.Where(v =>
-                roleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ||
+                ctx.RoleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ||
                 preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%")) ||
                 v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ||
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
         }
 
-        MatchWeights weights = matchWeights.For(preferences, matchingSeniority, satisfiedEducation, satisfiedLanguage); //kdyz aspon jedno tak muzeme dat max bodu
-
-        int technologiesCap = MatchWeights.TechnologiesCap(preferences.Technologies);
-        decimal technologiesWeight = MatchWeights.PerItem(weights.Technologies, technologiesCap);
-
-        decimal salaryMinNormalized = preferences.SalaryMin is null
-            ? 0m
-            : NormalizeSalary(preferences.SalaryMin.Value, preferences.Currency ?? "EUR");
-
-        decimal maxScore = weights.Total;
-        decimal relevanceMax = weights.DesiredRole + weights.Industry + weights.Technologies;
-        decimal fitMax = maxScore - relevanceMax;
-        decimal relevanceBase = relevanceMax > 0 ? 0m : 1m; //kdyz nemame zadano nic z relevance tak to nema ovlivnovat result
-        decimal relevanceDivisor = relevanceMax > 0 ? relevanceMax : 1m;
-        decimal fitBase = fitMax > 0 ? 0m : 1m;
-        decimal fitDivisor = fitMax > 0 ? fitMax : 1m;
-
-        var scored = await query
-            .Select(v => new
-            {
-                Vacancy = v,
-                SourceName = v.Source.Name,
-                SourceLogoUrl = v.Source.LogoUrl,
-                Fit =
-                    (v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ? weights.Country : 0m) +
-                    (acceptsRemote && v.RemoteType.Contains("remote") || v.City.Any(c => normalizedCities.Contains(EF.Functions.Unaccent(c.ToLower()))) ? weights.City : 0m) +
-                    (v.Seniority.Any(s => matchingSeniority.Contains(s)) ? weights.Seniority : 0m) +
-                    (v.EmploymentType.Any(e => acceptedEmployment.Contains(e)) ? weights.EmploymentType : 0m) +
-                    (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? weights.RemoteType : 0m) +
-                    (v.Education == null || satisfiedEducation.Contains(v.Education) ? weights.Education : 0m) +
-                    (v.Language.Length == 0
-                        ? (v.OriginalLanguage == "" || satisfiedLanguage.Contains(v.OriginalLanguage) ? weights.Language : 0m)
-                        : v.Language.All(l => satisfiedLanguage.Contains(l)) ? weights.Language
-                        : v.Language.Any(l => satisfiedLanguage.Contains(l) || nearLanguage.Contains(l)) ? weights.Language * 0.5m : 0m) +
-                    (v.SalaryMin != null &&
-                        (v.Currency == "CZK" ? v.SalaryMin.Value * czkToEurCoeficient
-                            : v.Currency == "USD" ? v.SalaryMin.Value * usdToEurCoeficient
-                            : v.SalaryMin.Value) *
-                        (v.SalaryUnit == "hour" ? 160m //other units to month
-                            : v.SalaryUnit == "day" ? 21m
-                            : v.SalaryUnit == "week" ? 4.33m
-                            : v.SalaryUnit == "fortnight" ? 2.17m
-                            : v.SalaryUnit == "year" ? 1m / 12m
-                            : 1m) >= salaryMinNormalized
-                        ? weights.Salary
-                        : 0m),
-                IsForeign =
-                    preferences.CountryCode.Length > 0 &&
-                    v.CountryCode.Length > 0 &&
-                    !v.CountryCode.Any(c => preferences.CountryCode.Contains(c)),
-                Relevance =
-                    (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
-                    (Math.Min(v.Technologies.Count(t => preferences.Technologies.Contains(t)), technologiesCap) * technologiesWeight) +
-                    (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
-                        ? weights.DesiredRole
-                        : roleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ? weights.DesiredRole * 0.6m : 0m)
-            })
-            .Select(x => new
-            {
-                x.Vacancy,
-                x.SourceName,
-                x.SourceLogoUrl,
-                Score = Math.Round(
-                    (RelevanceShare * (relevanceBase + Math.Round(x.Relevance / relevanceDivisor, 4)) +
-                     FitShare * (fitBase + Math.Round(x.Fit / fitDivisor, 4))) *
-                    (x.IsForeign ? 0.5m : 1m), 4)
-            })
+        var scored = await ScoreQuery(query, ctx)
             .OrderByDescending(x => x.Score)
             .ThenByDescending(x => x.Vacancy.PostedAt)
             .Take(resultLimit)
             .ToArrayAsync();
 
-        return [.. scored.Select(x => ToMatchedVacancy(
-            x.Vacancy,
-            x.SourceName,
-            x.SourceLogoUrl,
-            BuildMatch(x.Vacancy, x.Score, maxScore, preferences, acceptedEmployment, satisfiedEducation, satisfiedLanguage)))];
+        return [.. scored.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, BuildMatch(x.Vacancy, x.Score, ctx)))];
     }
 
     public async Task<MatchedVacancy[]> GetLatestVacancies()
@@ -195,12 +113,13 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 
     public async Task<MatchedVacancy?> GetVacancy(Guid id)
     {
-        var found = await db.Vacancies
-            .Where(v => v.Id == id)
-            .Select(v => new { Vacancy = v, SourceName = v.Source.Name, SourceLogoUrl = v.Source.LogoUrl })
-            .FirstOrDefaultAsync();
+        MatchContext ctx = CreateContext(await preferencesService.GetAsync());
 
-        return found is null ? null : ToMatchedVacancy(found.Vacancy, found.SourceName, found.SourceLogoUrl, null);
+        var found = await ScoreQuery(db.Vacancies.Where(v => v.Id == id), ctx).FirstOrDefaultAsync();
+
+        return found is null
+            ? null
+            : ToMatchedVacancy(found.Vacancy, found.SourceName, found.SourceLogoUrl, BuildMatch(found.Vacancy, found.Score, ctx));
     }
 
     private static MatchedVacancy ToMatchedVacancy(Vacancy vacancy, string sourceName, string? sourceLogoUrl, MatchInfo? match) =>
@@ -222,9 +141,11 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             vacancy.PostedAt,
             match);
 
-    private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, decimal maxScore, Preferences preferences, string[] acceptedEmployment, string[] satisfiedEducation, string[] satisfiedLanguage)
+    private static MatchInfo? BuildMatch(Vacancy vacancy, decimal score, MatchContext ctx)
     {
-        if (maxScore == 0m) return null;
+        if (ctx.MaxScore == 0m) return null;
+
+        Preferences preferences = ctx.Preferences;
 
         int percent = Math.Clamp((int)Math.Round(score * 100m, MidpointRounding.AwayFromZero), 0, 100);
 
@@ -232,11 +153,11 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
         [
             // .. Matched(vacancy.CountryCode, preferences.CountryCode, "country"),  
             .. Matched(vacancy.Seniority, preferences.Seniority, "seniority"),
-            .. Matched(vacancy.EmploymentType, acceptedEmployment, "employment-type"),
+            .. Matched(vacancy.EmploymentType, ctx.AcceptedEmployment, "employment-type"),
             .. Matched(vacancy.RemoteType, preferences.RemoteType, "remote-type"),
             .. Matched(vacancy.Technologies, preferences.Technologies, "technology"),
-            .. Matched(vacancy.Language, satisfiedLanguage, "language"),
-            .. (vacancy.Education is { } education && satisfiedEducation.Contains(education)
+            .. Matched(vacancy.Language, ctx.SatisfiedLanguage, "language"),
+            .. (vacancy.Education is { } education && ctx.SatisfiedEducation.Contains(education)
                 ? [new MatchedCriterion("education", education)]
                 : Array.Empty<MatchedCriterion>()),
             .. preferences.DesiredRoles
@@ -252,6 +173,99 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
     private static MatchedCriterion[] Matched(string[] values, string[] preferred, string type) =>
         [.. values.Where(preferred.Contains).Select(value => new MatchedCriterion(type, value))];
 
-    private decimal NormalizeSalary(decimal value, string currency) =>
+    private MatchContext CreateContext(Preferences preferences)
+    {
+        bool remoteOnly = MatchWeights.IsRemoteOnly(preferences.RemoteType);
+        string[] matchingSeniority = SeniorityLevels.Matching(preferences.Seniority);
+        string[] satisfiedEducation = EducationLevels.Satisfied(preferences.Education);
+        var (satisfiedLanguage, nearLanguage) = LanguageLevels.Satisfied(preferences.Language);
+
+        MatchWeights weights = (remoteOnly ? MatchWeights.RemoteOnly : MatchWeights.OtherRemoteType)
+            .For(preferences, matchingSeniority, satisfiedEducation, satisfiedLanguage); //kdyz aspon jedno tak muzeme dat max bodu
+
+        int technologiesCap = MatchWeights.TechnologiesCap(preferences.Technologies);
+        decimal relevanceMax = weights.DesiredRole + weights.Industry + weights.Technologies;
+        decimal fitMax = weights.Total - relevanceMax;
+
+        return new MatchContext(
+            preferences,
+            weights,
+            AcceptsRemote: preferences.RemoteType.Length == 0 || preferences.RemoteType.Contains("remote"),
+            NormalizedCities: [.. preferences.City.Select(TextNormalizer.Normalize)],
+            RoleQueries: [.. preferences.DesiredRoles.Select(r => $"\"{r}\"")],
+            matchingSeniority,
+            AcceptedEmployment: EmploymentTypes.Expand(preferences.EmploymentType),
+            satisfiedEducation,
+            satisfiedLanguage,
+            nearLanguage,
+            technologiesCap,
+            TechnologiesWeight: MatchWeights.PerItem(weights.Technologies, technologiesCap),
+            SalaryMinNormalized: preferences.SalaryMin is null
+                ? 0m
+                : NormalizeSalary(preferences.SalaryMin.Value, preferences.Currency ?? "EUR"),
+            RelevanceBase: relevanceMax > 0 ? 0m : 1m, //kdyz nemame zadano nic z relevance tak to nema ovlivnovat result
+            RelevanceDivisor: relevanceMax > 0 ? relevanceMax : 1m,
+            FitBase: fitMax > 0 ? 0m : 1m,
+            FitDivisor: fitMax > 0 ? fitMax : 1m);
+    }
+
+    private static IQueryable<ScoredVacancy> ScoreQuery(IQueryable<Vacancy> query, MatchContext ctx)
+    {
+        Preferences preferences = ctx.Preferences;
+        MatchWeights weights = ctx.Weights;
+
+        return query
+            .Select(v => new
+            {
+                Vacancy = v,
+                SourceName = v.Source.Name,
+                SourceLogoUrl = v.Source.LogoUrl,
+                Fit =
+                    (v.CountryCode.Any(c => preferences.CountryCode.Contains(c)) ? weights.Country : 0m) +
+                    (ctx.AcceptsRemote && v.RemoteType.Contains("remote") || v.City.Any(c => ctx.NormalizedCities.Contains(EF.Functions.Unaccent(c.ToLower()))) ? weights.City : 0m) +
+                    (v.Seniority.Any(s => ctx.MatchingSeniority.Contains(s)) ? weights.Seniority : 0m) +
+                    (v.EmploymentType.Any(e => ctx.AcceptedEmployment.Contains(e)) ? weights.EmploymentType : 0m) +
+                    (v.RemoteType.Any(r => preferences.RemoteType.Contains(r)) ? weights.RemoteType : 0m) +
+                    (v.Education == null || ctx.SatisfiedEducation.Contains(v.Education) ? weights.Education : 0m) +
+                    (v.Language.Length == 0
+                        ? (v.OriginalLanguage == "" || ctx.SatisfiedLanguage.Contains(v.OriginalLanguage) ? weights.Language : 0m)
+                        : v.Language.All(l => ctx.SatisfiedLanguage.Contains(l)) ? weights.Language
+                        : v.Language.Any(l => ctx.SatisfiedLanguage.Contains(l) || ctx.NearLanguage.Contains(l)) ? weights.Language * 0.5m : 0m) +
+                    (v.SalaryMin != null &&
+                        (v.Currency == "CZK" ? v.SalaryMin.Value * czkToEurCoeficient
+                            : v.Currency == "USD" ? v.SalaryMin.Value * usdToEurCoeficient
+                            : v.SalaryMin.Value) *
+                        (v.SalaryUnit == "hour" ? 160m //other units to month
+                            : v.SalaryUnit == "day" ? 21m
+                            : v.SalaryUnit == "week" ? 4.33m
+                            : v.SalaryUnit == "fortnight" ? 2.17m
+                            : v.SalaryUnit == "year" ? 1m / 12m
+                            : 1m) >= ctx.SalaryMinNormalized
+                        ? weights.Salary
+                        : 0m),
+                IsForeign =
+                    preferences.CountryCode.Length > 0 &&
+                    v.CountryCode.Length > 0 &&
+                    !v.CountryCode.Any(c => preferences.CountryCode.Contains(c)),
+                Relevance =
+                    (v.IndustryGroup.Any(i => preferences.IndustryGroup.Contains(i)) ? weights.Industry : 0m) +
+                    (Math.Min(v.Technologies.Count(t => preferences.Technologies.Contains(t)), ctx.TechnologiesCap) * ctx.TechnologiesWeight) +
+                    (preferences.DesiredRoles.Any(r => EF.Functions.ILike(v.Title, "%" + r + "%"))
+                        ? weights.DesiredRole
+                        : ctx.RoleQueries.Any(q => v.SearchVector.Matches(EF.Functions.WebSearchToTsQuery("cs_unaccent", q))) ? weights.DesiredRole * 0.6m : 0m)
+            })
+            .Select(x => new ScoredVacancy
+            {
+                Vacancy = x.Vacancy,
+                SourceName = x.SourceName,
+                SourceLogoUrl = x.SourceLogoUrl,
+                Score = Math.Round(
+                    (RelevanceShare * (ctx.RelevanceBase + Math.Round(x.Relevance / ctx.RelevanceDivisor, 4)) +
+                     FitShare * (ctx.FitBase + Math.Round(x.Fit / ctx.FitDivisor, 4))) *
+                    (x.IsForeign ? 0.5m : 1m), 4)
+            });
+    }
+
+    private static decimal NormalizeSalary(decimal value, string currency) =>
         currency == "CZK" ? value * 0.089m : currency == "USD" ? value * usdToEurCoeficient : value;
 }

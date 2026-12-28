@@ -10,6 +10,17 @@ function criterionLabel(criterion: MatchedCriterion, t: TFunction): string {
   if (type === 'employment-type') return t(`vacancy.employment.${value}`, { defaultValue: value })
   if (type === 'remote-type') return t(`vacancy.remote.${value}`, { defaultValue: value })
   if (type === 'industry') return t(`industry.${value}`, { defaultValue: value })
+  if (type === 'language') {
+    const [code, level] = value.split('-')
+    const name = t(`languageName.${code}`, { defaultValue: code })
+
+    return level ? `${name} ${t(`languageLevel.${level}`, { defaultValue: level })}` : name
+  }
+  if (type === 'education') {
+    return value === 'none'
+      ? t('vacancy.matched.noEducation')
+      : t('vacancy.matched.education', { level: t(`education.${value}`, { defaultValue: value }) })
+  }
 
   return value
 }

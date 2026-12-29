@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Careenix.Api.DTO.Analysis;
 
-public sealed class AnalyzeVacancyFilter
+public sealed class AnalysisQuery
 {
     [Required]
     public Guid CvId { get; set; }

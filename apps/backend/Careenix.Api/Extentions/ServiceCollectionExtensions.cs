@@ -172,6 +172,8 @@ public static class ServiceCollectionExtensions
     services.AddScoped<AiJsonClient>();
     services.AddScoped<IVacancyAnalyzer, VacancyAnalyzer>();
     services.AddScoped<IVacancyAnalysisService, VacancyAnalysisService>();
+    services.AddScoped<ICvSuggester, CvSuggester>();
+    services.AddScoped<ICvSuggestionService, CvSuggestionService>();
 
     return services;
   }

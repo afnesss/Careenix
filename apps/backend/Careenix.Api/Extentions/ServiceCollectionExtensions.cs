@@ -169,6 +169,7 @@ public static class ServiceCollectionExtensions
     services.AddScoped<ICvService, CvService>();
     services.AddScoped<ICvTextExtractor, CvTextExtractor>();
     services.AddScoped<ICvParser, CvParser>();
+    services.AddScoped<AiJsonClient>();
     services.AddScoped<IVacancyAnalyzer, VacancyAnalyzer>();
     services.AddScoped<IVacancyAnalysisService, VacancyAnalysisService>();
 

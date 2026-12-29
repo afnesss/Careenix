@@ -1,5 +1,6 @@
 using Careenix.Business.Models;
 using Careenix.Data.Enums;
+using Careenix.Data.ValueObjects;
 
 namespace Careenix.Business.Matching;
 
@@ -26,6 +27,30 @@ public static class RequirementScores
         >= 13 => RequirementStatus.Weak,
         _ => RequirementStatus.Missing,
     };
+
+    public static ScoredRequirement[] ScoreAll(VacancyBriefContent brief, CvAnalysisResult result)
+    {
+        var assessments = result.Requirements.ToDictionary(a => a.Id);
+
+        return brief.Requirements
+            .Select(requirement =>
+            {
+                var assessment = assessments[requirement.Id];
+                int score = Score(assessment.Status, requirement.MinYears, assessment.CvYears);
+                return (requirement, assessment, score);
+            })
+            .OrderByDescending(item => item.score)
+            .Select(item => new ScoredRequirement(
+                item.requirement.Id,
+                item.requirement.Text,
+                item.requirement.Importance,
+                item.requirement.MinYears,
+                item.assessment.CvYears,
+                item.assessment.Evidence,
+                item.score,
+                RequirementScores.StatusFromScore(item.score)))
+            .ToArray();
+    }
 
     public static int CvFitPercent(IEnumerable<ScoredRequirement> requirements)
     {

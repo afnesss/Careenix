@@ -10,3 +10,8 @@ public class CvSuggestion
     public string? After { get; set; }
     public string Reason { get; set; } = default!;
 }
+
+public class CvSuggestionsResult
+{
+    public List<CvSuggestion> Suggestions { get; set; } = [];
+}

@@ -42,8 +42,11 @@ public static class ErrorCodes
     public static class Vacancy
     {
         public const string NotFound = "VACANCY_NOT_FOUND";
+        public const string AnalysisNotFound = "VACANCY_ANALYSIS_NOT_FOUND";
+        public const string AnalysisStale = "VACANCY_ANALYSIS_STALE";
         public const string BriefGenerationFailed = "VACANCY_BRIEF_GENERATION_FAILED";
         public const string AnalysisFailed = "VACANCY_ANALYSIS_FAILED";
+        public const string SuggestionsFailed = "VACANCY_SUGGESTIONS_FAILED";
     }
 
     public static class Credits

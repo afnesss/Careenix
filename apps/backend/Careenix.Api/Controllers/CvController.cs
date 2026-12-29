@@ -4,6 +4,7 @@ using Careenix.Business.Errors;
 using Careenix.Business.Exceptions;
 using Careenix.Business.Models;
 using Careenix.Business.Services;
+using Careenix.Business.Services.Ai;
 using Careenix.Data.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 

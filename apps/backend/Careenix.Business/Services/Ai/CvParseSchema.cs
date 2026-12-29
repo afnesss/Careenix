@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Careenix.Data.ValueObjects;
 
-namespace Careenix.Business.Services.Implementations;
+namespace Careenix.Business.Services.Ai;
 
 public static class CvParseSchema
 {

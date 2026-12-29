@@ -28,7 +28,7 @@ public class CvConfiguration : IEntityTypeConfiguration<Cv>
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasIndex(p => p.UserId);
-        builder.HasIndex(p => new { p.BaseCvId, p.VacancyId }).IsUnique();
+        // builder.HasIndex(p => new { p.BaseCvId, p.VacancyId }).IsUnique();
         builder.Property(p => p.Personal).HasJsonbConversion();
         builder.Property(p => p.Content).HasJsonbConversion();
         builder.Property(p => p.TemplateId).HasMaxLength(50);

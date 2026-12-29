@@ -26,4 +26,6 @@ public class VacancyAnalysis : EntityBase
     public DateTime AnalyzedAt { get; set; }
 
     public CvAnalysisResult Result { get; set; } = new();
+
+    public List<CvSuggestion> Suggestions { get; set; } = [];
 }

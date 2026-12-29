@@ -29,13 +29,14 @@ public class CareenixDbContext : IdentityDbContext<AppUser>
 
     foreach (var entityType in builder.Model.GetEntityTypes())
     {
-      if (!typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
+      if (!typeof(EntityBase).IsAssignableFrom(entityType.ClrType) &&
+          !typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
       {
         continue;
       }
 
       builder.Entity(entityType.ClrType)
-        .Property(nameof(IAuditable.CreatedAt))
+        .Property(nameof(EntityBase.CreatedAt))
         .HasDefaultValueSql("NOW()");
     }
   }

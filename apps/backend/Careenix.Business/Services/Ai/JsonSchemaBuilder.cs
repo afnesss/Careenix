@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 
-namespace Careenix.Business.Services.Implementations;
+namespace Careenix.Business.Services.Ai;
 
 internal static class JsonSchemaBuilder
 {

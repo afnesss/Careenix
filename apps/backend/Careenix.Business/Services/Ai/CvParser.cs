@@ -9,7 +9,7 @@ using Careenix.Data.ValueObjects;
 using Microsoft.Extensions.Logging;
 using OpenAI.Chat;
 
-namespace Careenix.Business.Services.Implementations;
+namespace Careenix.Business.Services.Ai;
 
 public sealed class CvParser(
     ChatClient client,

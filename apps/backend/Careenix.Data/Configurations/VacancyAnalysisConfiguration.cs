@@ -36,5 +36,6 @@ public class VacancyAnalysisConfiguration : IEntityTypeConfiguration<VacancyAnal
         builder.HasIndex(p => new { p.UserId, p.VacancyId }).IsUnique();
         builder.Property(p => p.Language).HasMaxLength(2);
         builder.Property(p => p.Result).HasJsonbConversion();
+        builder.Property(p => p.Suggestions).HasJsonbConversion();
     }
 }

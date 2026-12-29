@@ -1,6 +1,6 @@
 using Careenix.Data.ValueObjects;
 
-namespace Careenix.Business.Services;
+namespace Careenix.Business.Services.Ai;
 
 public interface ICvParser
 {

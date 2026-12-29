@@ -3,6 +3,7 @@ using Careenix.Api.Constants;
 using Careenix.Api.Services;
 using Careenix.Business.Options;
 using Careenix.Business.Services;
+using Careenix.Business.Services.Ai;
 using Careenix.Business.Services.Implementations;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

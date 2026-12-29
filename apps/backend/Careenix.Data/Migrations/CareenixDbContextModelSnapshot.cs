@@ -163,12 +163,11 @@ namespace Careenix.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BaseCvId");
+
                     b.HasIndex("UserId");
 
                     b.HasIndex("VacancyId");
-
-                    b.HasIndex("BaseCvId", "VacancyId")
-                        .IsUnique();
 
                     b.ToTable("Cv");
                 });
@@ -570,7 +569,9 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
 
                     b.Property<int>("CvFitPercent")
                         .HasColumnType("integer");
@@ -587,6 +588,10 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("character varying(2)");
 
                     b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Suggestions")
                         .IsRequired()
                         .HasColumnType("jsonb");
 
@@ -622,7 +627,9 @@ namespace Careenix.Data.Migrations
                         .HasColumnType("jsonb");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
 
                     b.Property<string>("Language")
                         .IsRequired()

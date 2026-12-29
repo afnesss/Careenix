@@ -1,3 +1,4 @@
+using Careenix.Business.Services.Ai;
 using Careenix.Business.Models;
 using Careenix.Data;
 using Careenix.Data.Entities;
@@ -15,6 +16,8 @@ public sealed class VacancyAnalysisService(
     IVacancyAnalyzer analyzer) : IVacancyAnalysisService
 {
     private string UserId => currentUser.UserId;
+
+    private const int LimitedDataMaxFit = 50;
 
     //kdyz analysis uz existuje
     public async Task<VacancyAnalysisResponse?> GetAsync(Guid vacancyId)
@@ -57,7 +60,10 @@ public sealed class VacancyAnalysisService(
         analysis.Language = language;
         analysis.AnalyzedAt = DateTime.UtcNow;
         analysis.Result = result;
-        analysis.CvFitPercent = RequirementScores.CvFitPercent(ScoreRequirements(brief.Content, result));
+        int fitPercent = RequirementScores.CvFitPercent(RequirementScores.ScoreAll(brief.Content, result));
+        analysis.CvFitPercent = brief.Content.LimitedData
+            ? Math.Min(fitPercent, LimitedDataMaxFit)
+            : fitPercent;
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);//zavrenaou transakce bez commit ef core automaticky zavre s rollback
 
@@ -83,7 +89,7 @@ public sealed class VacancyAnalysisService(
         var vacancy = await db.Vacancies.FirstOrDefaultAsync(v => v.Id == vacancyId, ct)
             ?? throw new NotFoundException(ErrorCodes.Vacancy.NotFound);
 
-        VacancyBriefContent content = await analyzer.GenerateBriefAsync(vacancy.Title, vacancy.DescriptionText, language, ct);
+        VacancyBriefContent content = await analyzer.GenerateBriefAsync(vacancy, language, ct);
 
         brief = new VacancyBrief
         {
@@ -97,30 +103,6 @@ public sealed class VacancyAnalysisService(
 
         return brief;
     }
-    private static ScoredRequirement[] ScoreRequirements(VacancyBriefContent brief, CvAnalysisResult result)
-    {
-        var assessments = result.Requirements.ToDictionary(a => a.Id);
-
-        return brief.Requirements
-            .Select(requirement =>
-            {
-                var assessment = assessments[requirement.Id];
-                int score = RequirementScores.Score(assessment.Status, requirement.MinYears, assessment.CvYears);
-                return (requirement, assessment, score);
-            })
-            .OrderByDescending(item => item.score)
-            .Select(item => new ScoredRequirement(
-                item.requirement.Id,
-                item.requirement.Text,
-                item.requirement.Importance,
-                item.requirement.MinYears,
-                item.assessment.CvYears,
-                item.assessment.Evidence,
-                item.score,
-                RequirementScores.StatusFromScore(item.score)))
-            .ToArray();
-    }
-
     private static VacancyAnalysisResponse ToResponse(VacancyAnalysis analysis)
     {
 
@@ -137,7 +119,7 @@ public sealed class VacancyAnalysisService(
             RoleSummary = analysis.Brief.Content.RoleSummary,
             Benefits = analysis.Brief.Content.Benefits.ToArray(),
             Improvements = analysis.Result.Improvements.ToArray(),
-            Requirements = ScoreRequirements(analysis.Brief.Content, analysis.Result),
+            Requirements = RequirementScores.ScoreAll(analysis.Brief.Content, analysis.Result),
             Responsibilities = analysis.Brief.Content.Responsibilities.ToArray(),
             Strengths = analysis.Result.Strengths.ToArray(),
 

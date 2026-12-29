@@ -1,9 +1,10 @@
+using Careenix.Data.Entities;
 using Careenix.Data.ValueObjects;
 
-namespace Careenix.Business.Services;
+namespace Careenix.Business.Services.Ai;
 
 public interface IVacancyAnalyzer
 {
-    Task<VacancyBriefContent> GenerateBriefAsync(string title, string description, string language, CancellationToken ct);
+    Task<VacancyBriefContent> GenerateBriefAsync(Vacancy vacancy, string language, CancellationToken ct);
     Task<CvAnalysisResult> AnalyzeCvAsync(VacancyBriefContent brief, CvContent cv, string language, CancellationToken ct);
 }

@@ -1,4 +1,5 @@
 import { SearchX } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAuthDialog } from '@/features/auth/hooks/useAuthDialog'
@@ -12,6 +13,10 @@ import { VacancyCardSkeleton } from '@/shared/ui/skeletons/VacancyCardSkeleton'
 type ResultsListProps = {
   isLoading: boolean
   vacancies: MatchedVacancy[]
+  total: number
+  hasMore: boolean
+  isLoadingMore: boolean
+  onLoadMore: () => void
   excludedSourcesCount: number
   hasFilters: boolean
   onClearFilters: () => void
@@ -21,6 +26,10 @@ type ResultsListProps = {
 function ResultsList({
   isLoading,
   vacancies,
+  total,
+  hasMore,
+  isLoadingMore,
+  onLoadMore,
   excludedSourcesCount,
   hasFilters,
   onClearFilters,
@@ -30,6 +39,20 @@ function ResultsList({
   const { data: user, isPending: isSessionPending } = useSession()
   const { openAuth } = useAuthDialog()
   const openLogin = !isSessionPending && !user ? () => openAuth('login') : undefined
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || !hasMore) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) onLoadMore()
+      },
+      { rootMargin: '400px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, onLoadMore, vacancies.length])
 
   if (isLoading) {
     return (
@@ -73,9 +96,13 @@ function ResultsList({
           </li>
         ))}
       </ol>
-      <p className="py-4 text-center text-sm text-text-muted">
-        {t('search.seenAll', { count: vacancies.length })}
-      </p>
+      {hasMore ? (
+        <div ref={sentinelRef}>{isLoadingMore && <VacancyCardSkeleton />}</div>
+      ) : (
+        <p className="py-4 text-center text-sm text-text-muted">
+          {t('search.seenAll', { count: total })}
+        </p>
+      )}
     </div>
   )
 }

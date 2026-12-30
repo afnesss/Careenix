@@ -15,12 +15,12 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 
     private const decimal czkToEurCoeficient = 0.089m;
     private const decimal usdToEurCoeficient = 0.89m;
-    private const int resultLimit = 20;
+    private const int pageSize = 20;
     private const decimal RelevanceShare = 0.75m;
     private const decimal FitShare = 0.25m;
     private const double minSimilarity = 0.45;
 
-    public async Task<MatchedVacancy[]> GetBestVacancies()
+    public async Task<VacancyPage> GetBestVacancies(int page)
     {
         Preferences preferences = await preferencesService.GetAsync();
         Vector? userEmbedding = await db.UserPreferences.Where(p => p.UserId == UserId).Select(p => p.Embedding).FirstOrDefaultAsync();
@@ -90,25 +90,35 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
                 v.Technologies.Any(t => preferences.Technologies.Contains(t)));
         }
 
+        int total = await query.CountAsync();
+
         var scored = await ScoreQuery(query, ctx)
             .OrderByDescending(x => x.Score)
             .ThenByDescending(x => x.Vacancy.PostedAt)
-            .Take(resultLimit)
+            .ThenBy(x => x.Vacancy.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToArrayAsync();
 
-        return [.. scored.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, BuildMatch(x.Vacancy, x.Score, ctx)))];
+        return new VacancyPage(
+            [.. scored.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, BuildMatch(x.Vacancy, x.Score, ctx)))],
+            total);
     }
 
-    public async Task<MatchedVacancy[]> GetLatestVacancies()
+    public async Task<VacancyPage> GetLatestVacancies(int page)
     {
-        var latest = await db.Vacancies
-            .Where(v => v.IsActive)
+        IQueryable<Vacancy> query = db.Vacancies.Where(v => v.IsActive);
+        int total = await query.CountAsync();
+
+        var latest = await query
             .OrderByDescending(v => v.PostedAt ?? v.CreatedAt)
+            .ThenBy(v => v.Id)
             .Select(v => new { Vacancy = v, SourceName = v.Source.Name, SourceLogoUrl = v.Source.LogoUrl })
-            .Take(resultLimit)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToArrayAsync();
 
-        return [.. latest.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, null))];
+        return new VacancyPage([.. latest.Select(x => ToMatchedVacancy(x.Vacancy, x.SourceName, x.SourceLogoUrl, null))], total);
     }
 
     public async Task<MatchedVacancy?> GetVacancy(Guid id)

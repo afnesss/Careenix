@@ -1,8 +1,8 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
 import { http } from '@/shared/api/client'
-import type { MatchedVacancy } from './types'
+import type { MatchedVacancy, VacancyPage } from './types'
 
 const getVacancy = async (id: string) => {
   try {
@@ -21,7 +21,10 @@ export const useVacancy = (id: string) => {
     queryKey: ['vacancy', id],
     queryFn: () => getVacancy(id),
     initialData: () =>
-      queryClient.getQueryData<MatchedVacancy[]>(['vacancies', 'match'])?.find((vacancy) => vacancy.id === id),
+      queryClient
+        .getQueryData<InfiniteData<VacancyPage>>(['vacancies', 'match'])
+        ?.pages.flatMap((page) => page.items)
+        .find((vacancy) => vacancy.id === id),
     staleTime: Infinity,
   })
 }

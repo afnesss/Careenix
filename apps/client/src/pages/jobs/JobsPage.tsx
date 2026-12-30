@@ -24,7 +24,8 @@ function JobsPage() {
   const { t } = useTranslation()
   const [form, setForm] = useState<PreferencesForm>(EMPTY_PREFERENCES)
   const matches = useMatchedVacancies()
-  const vacancies = matches.data ?? []
+  const vacancies = matches.data?.pages.flatMap((page) => page.items) ?? []
+  const total = matches.data?.pages[0]?.total ?? 0
   const isFreeBrowse = !vacancies[0]?.match
 
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
@@ -51,7 +52,12 @@ function JobsPage() {
   const closeFilters = useCallback(() => setIsFiltersOpen(false), [])
 
 
-  const isLoading = savePreferences.isPending || matches.isFetching
+  const isLoading = savePreferences.isPending || (matches.isFetching && !matches.isFetchingNextPage)
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = matches
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const activeFilters = getActiveFilters(form, t)
 
@@ -105,7 +111,7 @@ function JobsPage() {
               isCollapsed={isFiltersCollapsed}
               onCollapse={() => setIsFiltersCollapsed(true)}
               onApply={handleSearch}
-              applyLabel={t('search.showJobs', { count: vacancies.length })}
+              applyLabel={t('search.showJobs', { count: total })}
               onFillFromCv={user ? fillFromCv : undefined}
             />
 
@@ -119,7 +125,7 @@ function JobsPage() {
             >
               <ResultsHeader
                 isFreeBrowse={isFreeBrowse}
-                count={vacancies.length}
+                count={total}
                 filtersCount={activeFilters.length}
                 onOpenFilters={() => setIsFiltersOpen(true)}
                 isFiltersCollapsed={isFiltersCollapsed}
@@ -131,6 +137,10 @@ function JobsPage() {
                 <ResultsList
                   isLoading={isLoading}
                   vacancies={vacancies}
+                  total={total}
+                  hasMore={hasNextPage}
+                  isLoadingMore={isFetchingNextPage}
+                  onLoadMore={loadMore}
                   excludedSourcesCount={form.excludedSources.length}
                   hasFilters={activeFilters.length > 0}
                   // onOpenFilters={() => setIsFiltersOpen(true)}

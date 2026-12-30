@@ -10,11 +10,12 @@ public class VacanciesController(IVacancyService vacancyService, IFilterOptionsS
 {
     [AllowAnonymous]
     [HttpGet("match")]
-    public async Task<ActionResult<MatchedVacancy[]>> Get()
+    public async Task<ActionResult<VacancyPage>> Get([FromQuery] int page = 1)
     {
+        page = Math.Max(page, 1);
         var response = User.Identity?.IsAuthenticated != true
-            ? await vacancyService.GetLatestVacancies()
-            : await vacancyService.GetBestVacancies();
+            ? await vacancyService.GetLatestVacancies(page)
+            : await vacancyService.GetBestVacancies(page);
         return Ok(response);
     }
 

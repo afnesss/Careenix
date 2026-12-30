@@ -4,9 +4,9 @@ namespace Careenix.Business.Services;
 
 public interface IVacancyService
 {
-    Task<MatchedVacancy[]> GetBestVacancies();
+    Task<VacancyPage> GetBestVacancies(int page);
 
-    Task<MatchedVacancy[]> GetLatestVacancies();
+    Task<VacancyPage> GetLatestVacancies(int page);
 
     Task<MatchedVacancy?> GetVacancy(Guid id);
 }

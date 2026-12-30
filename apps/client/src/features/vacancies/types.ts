@@ -95,6 +95,11 @@ export type MatchedVacancy = {
   match: MatchInfo | null
 }
 
+export type VacancyPage = {
+  items: MatchedVacancy[]
+  total: number
+}
+
 export type VacancyCardProps = {
   vacancy: MatchedVacancy
   salaryLabel?: string

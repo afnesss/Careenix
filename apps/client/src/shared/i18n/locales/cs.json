@@ -716,7 +716,7 @@
     },
     "validation": {
       "required": "Povinné pole",
-      "dateFormat": "Použijte RRRR nebo RRRR-MM",
+      "dateFormat": "Neplatné datum, vyberte ho znovu",
       "email": "Zadejte platný e-mail",
       "countryCode": "Použijte dvoupísmenný kód",
       "phone": "Zadejte platné telefonní číslo",

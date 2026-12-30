@@ -81,6 +81,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
   const form = useForm<Cv>({
     resolver: zodResolver(cvSchema),
     defaultValues: cv,
+    mode: 'onTouched',
   })
   const {
     control,

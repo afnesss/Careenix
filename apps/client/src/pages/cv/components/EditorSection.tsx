@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { useFormContext, useWatch } from 'react-hook-form'
+import { useFormContext, useWatch, type FieldPath } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { isSectionFilled, type Cv, type CvSectionKey } from '@/features/cv/types'
@@ -92,6 +92,7 @@ function EditorSection({
       onRename={section === 'personal' ? undefined : rename}
       onRemove={isRemovable(section) ? () => removeSection(section) : undefined}
       sectionKey={section}
+      errorPath={(section === 'personal' ? 'personal' : `content.${section}`) as FieldPath<Cv>}
       {...props}
     />
   )
@@ -105,9 +106,11 @@ function EditorSectionCard({
   count,
   defaultOpen = false,
   sectionKey,
+  errorPath,
   children,
 }: EditorSectionCardProps & {
   sectionKey: string
+  errorPath: FieldPath<Cv>
   title: string
   onRename?: (next: string) => void
   onRemove?: () => void
@@ -126,7 +129,7 @@ function EditorSectionCard({
     disabled: { draggable: !isSortable || open, droppable: !isSortable },
   })
   const { getFieldState, formState } = useFormContext<Cv>()
-  const hasError = getFieldState('content.experience', formState).invalid
+  const hasError = getFieldState(errorPath, formState).invalid
 
   const {
     control,

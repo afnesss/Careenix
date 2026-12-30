@@ -26,13 +26,22 @@ function DateField({ name, label }: { name: FieldPathByValue<Cv, string | null>;
       <Controller
         control={control}
         name={name}
-        render={({ field }) => (
-          <MonthYearPicker
-            id={id}
-            value={field.value}
-            onChange={field.onChange}
-            placeholder={t('cv.editor.datePlaceholder')}
-          />
+        render={({ field, fieldState }) => (
+          <>
+            <MonthYearPicker
+              id={id}
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={t('cv.editor.datePlaceholder')}
+              aria-invalid={fieldState.invalid || undefined}
+              aria-describedby={fieldState.error ? `${id}-error` : undefined}
+            />
+            {fieldState.error?.message && (
+              <p id={`${id}-error`} className="text-error text-xs">
+                {t(fieldState.error.message)}
+              </p>
+            )}
+          </>
         )}
       />
     </div>

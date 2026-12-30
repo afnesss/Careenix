@@ -24,6 +24,8 @@ type MonthYearPickerProps = {
     value: string | null
     onChange: (value: string | null) => void
     placeholder?: string
+    'aria-invalid'?: boolean
+    'aria-describedby'?: string
 }
 
 function YearPicker({ value, selected, onChange }: YearPickerProps) {
@@ -128,7 +130,14 @@ function MonthPicker({ viewYear, year, month, onChange }: MonthPickerProps) {
     )
 }
 
-function MonthYearPicker({ id, value, onChange, placeholder }: MonthYearPickerProps) {
+function MonthYearPicker({
+    id,
+    value,
+    onChange,
+    placeholder,
+    'aria-invalid': ariaInvalid,
+    'aria-describedby': ariaDescribedBy,
+}: MonthYearPickerProps) {
     const { i18n } = useTranslation()
     const [open, setOpen] = useState(false)
     const [selectedYear, month] = (value ?? "").split("-").map(Number)
@@ -160,7 +169,9 @@ function MonthYearPicker({ id, value, onChange, placeholder }: MonthYearPickerPr
                     type="button"
                     variant="social"
                     icon={CalendarDays}
-                    className={cn("w-full justify-start gap-2.5 px-3.5 font-normal capitalize hover:scale-100 [&_svg]:text-text-muted", !label && "text-text-muted")}
+                    aria-invalid={ariaInvalid}
+                    aria-describedby={ariaDescribedBy}
+                    className={cn("w-full justify-start gap-2.5 px-3.5 font-normal capitalize hover:scale-100 [&_svg]:text-text-muted aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20", !label && "text-text-muted")}
                 >
                     {label || placeholder}
                 </Button>

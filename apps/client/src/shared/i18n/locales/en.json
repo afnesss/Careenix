@@ -704,7 +704,7 @@
     },
     "validation": {
       "required": "Required",
-      "dateFormat": "Use YYYY or YYYY-MM",
+      "dateFormat": "Invalid date, pick it again",
       "email": "Enter a valid email",
       "countryCode": "Use a 2-letter code",
       "phone": "Enter a valid phone number",

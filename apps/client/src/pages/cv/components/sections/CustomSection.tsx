@@ -38,6 +38,7 @@ function CustomSection({ index }: { index: number }) {
       icon={List}
       count={section.items.length}
       sectionKey={CUSTOM_SECTION_PREFIX + section.id}
+      errorPath={`content.customSections.${index}`}
     >
       <TextItemsField
         path={`content.customSections.${index}.items`}

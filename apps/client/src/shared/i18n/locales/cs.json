@@ -890,5 +890,10 @@
       "create": "Vytvořit přizpůsobené CV",
       "comingSoon": "Přizpůsobená CV brzy přidáme."
     }
+  },
+  "cvImprove": {
+    "requirements": {
+      "improved": "Zlepšeno vašimi změnami"
+    }
   }
 }

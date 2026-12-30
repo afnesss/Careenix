@@ -874,5 +874,10 @@
       "create": "Create tailored CV",
       "comingSoon": "Tailored CVs are coming soon."
     }
+  },
+  "cvImprove": {
+    "requirements": {
+      "improved": "Improved by your changes"
+    }
   }
 }

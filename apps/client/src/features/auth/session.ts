@@ -31,6 +31,7 @@ export const useLogin = (options?: { onEmailNotConfirmed?: (email: string) => vo
     onSuccess: (data) => {
       setAccessToken(data.accessToken)
       queryClient.setQueryData(['me'], data.user)
+      queryClient.invalidateQueries({ queryKey: ["vacancies", "match"] })
       toast.success(i18n.t('auth.toast.loggedIn'))
       navigate('/jobs', { replace: true })
     },

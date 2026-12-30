@@ -1,3 +1,5 @@
+using Careenix.Data.Enums;
+
 namespace Careenix.Data.ValueObjects;
 
 public class CvSuggestion
@@ -8,7 +10,9 @@ public class CvSuggestion
     public string Field { get; set; } = default!;
     public string? Before { get; set; }
     public string? After { get; set; }
-    public string Reason { get; set; } = default!;
+    public string? Reason { get; set; }
+    public string? RequirementId { get; set; }
+    public RequirementStatus? NewStatus { get; set; }
 }
 
 public class CvSuggestionsResult

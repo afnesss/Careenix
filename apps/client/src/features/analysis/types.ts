@@ -35,3 +35,15 @@ export type VacancyAnalysis = {
 }
 
 export type AnalysisErrorKind = 'failed' | 'rate-limit' | 'no-credits'
+
+export type CvSuggestion = {
+  id: string
+  section: string
+  itemId: string | null
+  field: string
+  before: string | null
+  after: string | null
+  reason: string | null
+  requirementId: string | null
+  newStatus: RequirementStatus | null
+}

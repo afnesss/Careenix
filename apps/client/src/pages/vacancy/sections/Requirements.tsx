@@ -9,7 +9,7 @@ import {
 } from '@/features/analysis/lib/statusGroups'
 import type { Requirement } from '@/features/analysis/types'
 import { SegmentedControl } from '@/shared/ui/segmented-control'
-import { RequirementItem } from '../components/RequirementItem'
+import { RequirementItem } from '@/features/analysis/components/RequirementItem'
 import { SectionCard } from '../components/SectionCard'
 
 type Filter = 'all' | StatusGroup

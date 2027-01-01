@@ -73,7 +73,9 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
 
         if (ctx.SatisfiedLanguage.Length > 0)
         {
-            query = query.Where(v => v.Language.All(l => ctx.SatisfiedLanguage.Contains(l) || ctx.NearLanguage.Contains(l)));
+            query = query.Where(v =>
+                (v.OriginalLanguage == "" || ctx.SatisfiedLanguage.Contains(v.OriginalLanguage)) &&
+                v.Language.All(l => ctx.SatisfiedLanguage.Contains(l) || ctx.NearLanguage.Contains(l)));
         }
 
         if (userEmbedding is not null)
@@ -146,6 +148,7 @@ public class VacancyService(CareenixDbContext db, IUserPreferencesService prefer
             vacancy.Seniority,
             vacancy.Technologies,
             vacancy.Language,
+            vacancy.OriginalLanguage,
             vacancy.Education,
             vacancy.IndustryGroup,
             vacancy.PostedAt,

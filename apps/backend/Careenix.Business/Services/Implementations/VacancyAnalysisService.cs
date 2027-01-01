@@ -45,7 +45,17 @@ public sealed class VacancyAnalysisService(
             throw new HandledException(ErrorCodes.Credits.NotEnough);
 
         var brief = await GetOrCreateVacancyBrief(vacancyId, language, ct);
-        var result = await analyzer.AnalyzeCvAsync(brief.Content, cv.Content, language, ct);
+        var vacancy = await db.Vacancies.FirstAsync(v => v.Id == vacancyId, ct);
+        var preferences = await db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == UserId, ct);
+        var result = await analyzer.AnalyzeCvAsync(
+            brief.Content,
+            cv.Content,
+            new WorkConditions(vacancy.EmploymentType, vacancy.RemoteType, vacancy.City, vacancy.CountryCode, vacancy.Seniority, vacancy.SalaryMin, vacancy.SalaryMax, vacancy.Currency, vacancy.SalaryUnit),
+            preferences is null
+                ? null
+                : new WorkConditions(preferences.EmploymentType, preferences.RemoteType, preferences.City, preferences.CountryCode, preferences.Seniority, preferences.SalaryMin, null, preferences.Currency, null),
+            language,
+            ct);
 
         var analysis = await db.VacancyAnalyses.FirstOrDefaultAsync(a => a.UserId == UserId && a.VacancyId == vacancyId, ct);
         if (analysis is null)

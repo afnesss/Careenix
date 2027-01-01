@@ -1,3 +1,4 @@
+using Careenix.Business.Models;
 using Careenix.Data.Entities;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -77,6 +78,8 @@ public sealed class VacancyAnalyzer(
     public async Task<CvAnalysisResult> AnalyzeCvAsync(
         VacancyBriefContent brief,
         CvContent cv,
+        WorkConditions vacancyConditions,
+        WorkConditions? preferences,
         string language,
         CancellationToken ct)
     {
@@ -90,15 +93,22 @@ public sealed class VacancyAnalyzer(
             Candidate CV (JSON):
             {JsonSerializer.Serialize(cv, JsonOptions)}
 
+            Vacancy work conditions (JSON):
+            {JsonSerializer.Serialize(vacancyConditions, JsonOptions)}
+
+            Candidate job preferences (JSON, null when not set):
+            {JsonSerializer.Serialize(preferences, JsonOptions)}
+
             Return exactly one assessment for every requirement, using the same id. Do not add or skip requirements.
             Status: "met" the requirement is fully covered; "mostly" the core is covered but a secondary part is missing; "partial" about half is covered; "weak" only a trace or an indirect sign; "missing" not shown in the CV.
-            Count closely related skills, tools, or qualifications that imply the required one as covering it (e.g. English C1 covers English B2, a master's degree covers a bachelor's requirement, a more specific skill covers the general one), and include that experience in cvYears. Similar but different ones are at most "partial"; unrelated ones are "missing".
+            Count closely related skills, tools, or qualifications that imply the required one as covering it (e.g. English C1 covers English B2, a master's degree covers a bachelor's requirement, a more specific skill covers the general one), and include that experience in cvYears. Similar but different ones are at most "partial"; unrelated ones are "missing". Vague, joking or unverifiable statements, such as "diploma exists, something in the humanities" or "juggled SMM, CRM and other stuff", count as at most "weak".
             Set cvYears to the candidate's years of experience relevant to the requirement, counting ongoing roles until today; use null when it cannot be determined.
             Evidence is optional: use null by default. Fill it only when a short note (up to about 12 words) adds something not obvious from the requirement and status, for example where in the CV the skill comes from or why it counts only partly. Never restate the obvious, such as "not mentioned in the CV" or "the CV states English C1". Always use null when the status is "met" or "missing".
             Strengths are extra advantages for this vacancy that the requirements list does not already cover, for example experience in the same industry, a project close to the team's work, relevant tools mentioned in the description, or clearly more experience than required. Never restate a requirement or its status. At most 3 short phrases of up to about 8 words each; return an empty list when there is nothing extra.
             Improvements are concrete steps in one short sentence each: "learn" for skills to gain, "add-to-cv" for experience the candidate likely has but did not describe.
             Use plain, simple language.
             SummaryTitle is a short verdict; Summary is two or three sentences addressed to the candidate.
+            Compare the vacancy work conditions with the candidate's preferences: employment type (for example full-time or part-time), remote type, location, seniority and salary. Empty values mean unknown or no preference and never count as a conflict. When a condition clearly conflicts with a preference, say so in the Summary in one short sentence, naming the most important conflict. Preferences never change the requirement statuses.
             """;
 
         var result = await ai.CompleteJsonAsync<CvAnalysisResult>(

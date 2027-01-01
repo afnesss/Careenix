@@ -11,6 +11,7 @@ public record MatchedVacancy(
     string[] Seniority,
     string[] Technologies,
     string[] Language,
+    string OriginalLanguage,
     string? Education,
     string[] IndustryGroup,
     DateTime? PostedAt,

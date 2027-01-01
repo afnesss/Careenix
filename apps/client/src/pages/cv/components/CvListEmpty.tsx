@@ -57,7 +57,7 @@ function TailoredCvsEmpty() {
   return (
     <SectionEmpty>
       <div aria-hidden="true" className="hidden shrink-0 items-center sm:flex">
-        <span className="h-14 w-10 rounded-sm bg-white border border-border-ui" />
+        <span className="border-border-ui h-14 w-10 rounded-sm border bg-white" />
         <span className="bg-gold h-px w-8" />
         <span className="bg-gold size-3 rounded-full" />
         <span className="border-border-ui w-8 border-t border-dashed" />

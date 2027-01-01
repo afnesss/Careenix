@@ -5,6 +5,7 @@ type CvTextField = {
   itemId: string | null
   field: string
   text: string
+  lines?: boolean
 }
 
 const CvTextContext = createContext<((field: CvTextField) => ReactNode) | null>(null)

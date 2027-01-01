@@ -11,18 +11,28 @@ function TemplateSection({
   sectionKey,
   titleClassName,
   compact = false,
+  skillChips = false,
 }: {
   cv: Cv
   t: TFunction
   sectionKey: string
   titleClassName: string
   compact?: boolean
+  skillChips?: boolean
 }) {
   return (
     <section>
-      <h3 className={cn('font-(family-name:--cv-heading)', titleClassName)}>{sectionTitle(cv.content, sectionKey, t)}</h3>
+      <h3 className={cn('font-(family-name:--cv-heading)', titleClassName)}>
+        {sectionTitle(cv.content, sectionKey, t)}
+      </h3>
       <div className="flex flex-col gap-[0.6em] text-[0.8em]">
-        <SectionBody cv={cv} t={t} sectionKey={sectionKey} compact={compact} />
+        <SectionBody
+          cv={cv}
+          t={t}
+          sectionKey={sectionKey}
+          compact={compact}
+          skillChips={skillChips}
+        />
       </div>
     </section>
   )

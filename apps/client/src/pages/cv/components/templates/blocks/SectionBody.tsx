@@ -12,13 +12,27 @@ function SectionBody({
   t,
   sectionKey,
   compact,
+  skillChips = false,
 }: {
   cv: Cv
   t: TFunction
   sectionKey: string
   compact: boolean
+  skillChips?: boolean
 }) {
   const { content } = cv
+
+  const datesOf = (
+    section: string,
+    item: { id: string; startDate: string | null; endDate: string | null; isCurrent: boolean },
+  ) => {
+    const range = formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)
+    return item.startDate ? (
+      range
+    ) : (
+      <CvText section={section} itemId={item.id} field="startDate" text={range} />
+    )
+  }
 
   switch (sectionKey) {
     case 'summary':
@@ -37,7 +51,7 @@ function SectionBody({
           itemId={item.id}
           compact={compact}
           title={item.title}
-          date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
+          date={datesOf(sectionKey, item)}
           meta={joinParts([item.company, item.city])}
           description={item.description}
           highlights={item.highlights}
@@ -52,7 +66,7 @@ function SectionBody({
           itemId={item.id}
           compact={compact}
           title={item.institution}
-          date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
+          date={datesOf(sectionKey, item)}
           meta={joinParts([item.degree, item.field], ', ')}
         />
       ))
@@ -92,7 +106,21 @@ function SectionBody({
       return content.skills
         .filter((group) => group.skills.length > 0)
         .map((group) =>
-          compact ? (
+          skillChips ? (
+            <div key={group.id} className="flex flex-col gap-[0.3em]">
+              {group.title && <p className="font-semibold text-(--cv-accent)">{group.title}</p>}
+              <ul className="flex flex-wrap gap-[0.4em]">
+                {group.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="rounded-full bg-slate-100 px-[0.7em] py-[0.15em] text-(--cv-accent)"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : compact ? (
             <div key={group.id}>
               {group.title && <p className="font-semibold text-(--cv-accent)">{group.title}</p>}
               {group.skills.map((skill) => (
@@ -110,23 +138,34 @@ function SectionBody({
         )
 
     case 'languages': {
-      const lines = content.languages.map((language) =>
-        joinParts(
-          [
-            languageName(language.code, content.language),
-            language.level && t(`languageLevel.${language.level.toLowerCase()}`),
-          ],
-          ' — ',
-        ),
+      const items = content.languages.map((language) => (
+        <span key={language.id}>
+          {languageName(language.code, content.language)}
+          <CvText
+            section="languages"
+            itemId={language.id}
+            field="level"
+            text={language.level ? ` — ${t(`languageLevel.${language.level.toLowerCase()}`)}` : ''}
+          />
+        </span>
+      ))
+      return compact ? (
+        items.map((item) => <p key={item.key}>{item}</p>)
+      ) : (
+        <p>{items.map((item, index) => [index > 0 && ', ', item])}</p>
       )
-      return compact ? lines.map((line) => <p key={line}>{line}</p>) : <p>{lines.join(', ')}</p>
     }
 
     case 'interests':
       return <p>{content.interests.map((item) => item.text).join(', ')}</p>
 
     default:
-      return <Entry section="customSections" highlights={findCustomSection(content, sectionKey)?.items} />
+      return (
+        <Entry
+          section="customSections"
+          highlights={findCustomSection(content, sectionKey)?.items}
+        />
+      )
   }
 }
 

@@ -1,4 +1,5 @@
-import { ArrowLeft, SearchX } from 'lucide-react'
+import { isAxiosError } from 'axios'
+import { ArrowLeft, CircleAlert, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -60,6 +61,20 @@ function VacancyDetailPage() {
 
   function renderContent() {
     if (vacancy.isPending) return <VacancyDetailSkeleton />
+
+    if (vacancy.isError && !(isAxiosError(vacancy.error) && vacancy.error.response?.status === 404)) {
+      return (
+        <StateCard
+          icon={<CircleAlert />}
+          title={t('vacancyDetail.loadError.title')}
+          description={t('vacancyDetail.loadError.description')}
+        >
+          <Button variant="secondary" loading={vacancy.isRefetching} onClick={() => vacancy.refetch()}>
+            {t('common.tryAgain')}
+          </Button>
+        </StateCard>
+      )
+    }
 
     if (!vacancy.data) {
       return (

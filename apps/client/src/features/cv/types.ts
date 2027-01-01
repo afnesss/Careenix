@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { educationSchema, languageLevelSchema } from '@/features/preferences/types'
 import { isPhoneValid } from '@/shared/lib/phone'
 
-const DATE_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$/
+export const DATE_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$/
 
 const requiredText = z.string().trim().min(1, 'cv.validation.required')
 const optionalText = z.string().nullable()
@@ -15,17 +15,19 @@ export const cvLinkSchema = z.object({
   url: requiredText,
 })
 
-export const cvPersonalSchema = z.object({
-  fullName: requiredText,
-  email: z.email('cv.validation.email').nullable(),
-  phone: optionalText,
-  city: optionalText,
-  countryCode: countryCodeSchema,
-  links: z.array(cvLinkSchema),
-}).refine(
-  (personal) => !personal.phone || isPhoneValid(personal.phone, personal.countryCode),
-  { path: ['phone'], message: 'cv.validation.phone' },
-)
+export const cvPersonalSchema = z
+  .object({
+    fullName: requiredText,
+    email: z.email('cv.validation.email').nullable(),
+    phone: optionalText,
+    city: optionalText,
+    countryCode: countryCodeSchema,
+    links: z.array(cvLinkSchema),
+  })
+  .refine((personal) => !personal.phone || isPhoneValid(personal.phone, personal.countryCode), {
+    path: ['phone'],
+    message: 'cv.validation.phone',
+  })
 
 export const cvTextItemSchema = z.object({
   id: requiredText,
@@ -108,30 +110,36 @@ export const cvCustomSectionSchema = z.object({
   items: z.array(cvTextItemSchema),
 })
 
-export const cvContentSchema = z.object({
-  language: requiredText,
-  headline: optionalText,
-  summary: optionalText,
-  sectionOrder: z.array(z.string()),
-  sectionTitles: z.array(cvSectionTitleSchema),
-  experience: z.array(cvExperienceSchema),
-  volunteer: z.array(cvExperienceSchema),
-  education: z.array(cvEducationSchema),
-  skills: z.array(cvSkillGroupSchema),
-  languages: z.array(cvLanguageSchema),
-  projects: z.array(cvProjectSchema),
-  certificates: z.array(cvTitledItemSchema),
-  awards: z.array(cvTitledItemSchema),
-  publications: z.array(cvTitledItemSchema),
-  interests: z.array(cvTextItemSchema),
-  customSections: z.array(cvCustomSectionSchema),
-}).superRefine((content, ctx) => {
-  content.sectionOrder.forEach((key, index) => {
-    if (!isSectionFilled(content, key)) {
-      ctx.addIssue({ code: 'custom', path: ['sectionOrder', index], message: 'cv.validation.emptySection' })
-    }
+export const cvContentSchema = z
+  .object({
+    language: requiredText,
+    headline: optionalText,
+    summary: optionalText,
+    sectionOrder: z.array(z.string()),
+    sectionTitles: z.array(cvSectionTitleSchema),
+    experience: z.array(cvExperienceSchema),
+    volunteer: z.array(cvExperienceSchema),
+    education: z.array(cvEducationSchema),
+    skills: z.array(cvSkillGroupSchema),
+    languages: z.array(cvLanguageSchema),
+    projects: z.array(cvProjectSchema),
+    certificates: z.array(cvTitledItemSchema),
+    awards: z.array(cvTitledItemSchema),
+    publications: z.array(cvTitledItemSchema),
+    interests: z.array(cvTextItemSchema),
+    customSections: z.array(cvCustomSectionSchema),
   })
-})//jde i pres refine ale refine potrebuje type of isSectionFilled a super refine ne
+  .superRefine((content, ctx) => {
+    content.sectionOrder.forEach((key, index) => {
+      if (!isSectionFilled(content, key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sectionOrder', index],
+          message: 'cv.validation.emptySection',
+        })
+      }
+    })
+  }) //jde i pres refine ale refine potrebuje type of isSectionFilled a super refine ne
 
 export const cvSchema = z.object({
   name: z.string().trim().nullable(),

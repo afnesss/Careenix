@@ -45,7 +45,7 @@ function CvCard({
   return (
     <article
       className={cn(
-        'bg-surface border-border-ui relative flex flex-col overflow-hidden rounded-2xl border group shadow-md',
+        'bg-surface border-border-ui group relative flex flex-col overflow-hidden rounded-2xl border shadow-md',
         accent && 'border-gold/40',
       )}
     >
@@ -91,7 +91,8 @@ function CvCard({
                 label={t('cv.card.fillPreferencesShort')}
                 onSelect={() =>
                   fillPreferences(id, {
-                    onSuccess: (preferencesFromCv) => navigate('/jobs', { state: { preferencesFromCv, sourceCvId: id } }),
+                    onSuccess: (preferencesFromCv) =>
+                      navigate('/jobs', { state: { preferencesFromCv, sourceCvId: id } }),
                   })
                 }
               />

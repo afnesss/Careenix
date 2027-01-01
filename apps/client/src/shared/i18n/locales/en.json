@@ -590,7 +590,7 @@
     "templates": {
       "classic": "Classic",
       "modern": "Modern",
-      "two-column": "Two-column",
+      "accent": "Accent",
       "banner": "Banner"
     },
     "editor": {
@@ -750,6 +750,10 @@
     "preferencesFit": "fit to your preferences",
     "credits_one": "{{count}} credit",
     "credits_other": "{{count}} credits",
+    "loadError": {
+      "title": "Couldn't load this vacancy",
+      "description": "Check your connection and try again."
+    },
     "notFound": {
       "title": "Job not found",
       "description": "This vacancy may have been removed or is no longer active."
@@ -871,13 +875,87 @@
       },
       "cost_one": "Uses 1 credit · you have {{count}}",
       "cost_other": "Uses 1 credit · you have {{count}}",
-      "create": "Create tailored CV",
-      "comingSoon": "Tailored CVs are coming soon."
+      "create": "Create tailored CV"
     }
   },
   "cvImprove": {
+    "placeholderHint": "Fill this in after saving",
+    "back": "Back to vacancy",
     "requirements": {
       "improved": "Improved by your changes"
-    }
+    },
+    "bar": {
+      "position": "Change {{position}} of {{count}}",
+      "toReview_one": "{{count}} change to review",
+      "toReview_other": "{{count}} changes to review",
+      "allReviewed": "All changes reviewed",
+      "startOver": "Start over",
+      "previous": "Previous change",
+      "next": "Next change",
+      "undo": "Undo",
+      "revertAll": "Revert all",
+      "acceptAll": "Accept all"
+    },
+    "undo": {
+      "accept": "Undo: accepted {{where}}",
+      "reject": "Undo: reverted {{where}}",
+      "acceptAll": "Undo: accept all",
+      "revertAll": "Undo: revert all",
+      "startOver": "Undo: start over",
+      "nothing": "Nothing to undo"
+    },
+    "why": {
+      "title": "Why this change",
+      "pleaseCheck": "Please check"
+    },
+    "panel": {
+      "accept": "Accept",
+      "reject": "Reject"
+    },
+    "tabs": {
+      "label": "Review sections",
+      "requirements": "Requirements",
+      "ats": "ATS",
+      "content": "Content"
+    },
+    "quality": {
+      "atsHint": "Can an applicant tracking system read this CV? Checked instantly, no AI and no credits.",
+      "contentHint": "Is the text clear and strong? Where a suggestion can fix a check, use Fix.",
+      "lose": "Where you lose points",
+      "working": "Working for you",
+      "fix": "Fix",
+      "atsTitle": "ATS readability",
+      "contentTitle": "Content quality",
+      "ringLabel": "Score {{percent}}%",
+      "status": {
+        "ok": "Passed",
+        "warn": "Could be better",
+        "fail": "Failing"
+      }
+    },
+    "checks": {
+      "noDecorative": "No decorative symbols or emoji",
+      "email": "Email address present",
+      "phone": "Phone number present",
+      "fullLinks": "Links are full URLs",
+      "dates": "Start dates for jobs and education",
+      "coreSections": "Experience and skills sections",
+      "headline": "Headline names your role",
+      "summaryLength": "Summary of 20–120 words",
+      "conciseBullets": "Concise bullet points",
+      "variedStarts": "Varied opening words",
+      "wordCount": "Overall length in range"
+    },
+    "requirementsTab": {
+      "empty": "See how this CV fits the vacancy requirements and get changes that cover them.",
+      "otherCv": "The vacancy was analyzed with a different CV. Analyze it with this one to see its fit.",
+      "analyze": "Analyze fit with this vacancy",
+      "stale": "This CV changed since the analysis, so the statuses may be out of date.",
+      "reanalyze": "Analyze again",
+      "suggesting": "Preparing suggestions… 20–40 s",
+      "nothing": "No changes to suggest for these requirements.",
+      "retry": "Couldn't prepare suggestions. Try again"
+    },
+    "startDatePlaceholder": "start date, YYYY-MM"
   }
 }

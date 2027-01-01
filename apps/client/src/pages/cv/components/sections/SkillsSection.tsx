@@ -33,7 +33,7 @@ function SkillGroup({
   }
 
   return (
-    <div className=" bg-bg flex flex-col gap-3 rounded-xl p-3 md:p-4">
+    <div className="bg-bg flex flex-col gap-3 rounded-xl p-3 md:p-4">
       <div className="flex items-center gap-2">
         {editing ? (
           <>

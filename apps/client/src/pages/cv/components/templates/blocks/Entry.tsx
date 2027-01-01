@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react'
+
 import type { CvTextItem } from '@/features/cv/types'
 import { cn } from '@/shared/lib/cn'
 import { CvText } from './CvText'
+import { BULLET_LIST } from './TextLines'
 
 //jeden item v sekci (1 experience, volunteering etc)
 function Entry({
@@ -16,7 +19,7 @@ function Entry({
   section: string
   itemId?: string
   title?: string
-  date?: string | null
+  date?: ReactNode
   meta?: string
   description?: string | null
   highlights?: CvTextItem[]
@@ -34,12 +37,12 @@ function Entry({
       )}
       {meta && <p className="text-(--cv-muted)">{meta}</p>}
       {description && (
-        <p className="mt-[0.2em] whitespace-pre-line">
-          <CvText section={section} itemId={itemId} field="description" text={description} />
-        </p>
+        <div className="mt-[0.2em] whitespace-pre-line">
+          <CvText section={section} itemId={itemId} field="description" text={description} lines />
+        </div>
       )}
       {highlights.length > 0 && (
-        <ul className="mt-[0.2em] list-disc pl-[1.2em]">
+        <ul className={cn('mt-[0.2em]', BULLET_LIST)}>
           {highlights.map((item) => (
             <li key={item.id}>
               <CvText section={section} itemId={item.id} field="text" text={item.text} />

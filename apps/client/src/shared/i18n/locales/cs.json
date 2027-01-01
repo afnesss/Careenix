@@ -602,7 +602,7 @@
     "templates": {
       "classic": "Klasická",
       "modern": "Moderní",
-      "two-column": "Dvousloupcová",
+      "accent": "Akcent",
       "banner": "S hlavičkou"
     },
     "editor": {
@@ -764,6 +764,10 @@
     "credits_few": "{{count}} kredity",
     "credits_many": "{{count}} kreditu",
     "credits_other": "{{count}} kreditů",
+    "loadError": {
+      "title": "Nabídku se nepodařilo načíst",
+      "description": "Zkontrolujte připojení a zkuste to znovu."
+    },
     "notFound": {
       "title": "Nabídka nenalezena",
       "description": "Tato nabídka mohla být odstraněna nebo už není aktivní."
@@ -887,13 +891,89 @@
       "cost_few": "Stojí 1 kredit · máte {{count}}",
       "cost_many": "Stojí 1 kredit · máte {{count}}",
       "cost_other": "Stojí 1 kredit · máte {{count}}",
-      "create": "Vytvořit přizpůsobené CV",
-      "comingSoon": "Přizpůsobená CV brzy přidáme."
+      "create": "Vytvořit přizpůsobené CV"
     }
   },
   "cvImprove": {
+    "placeholderHint": "Doplňte po uložení",
+    "back": "Zpět na nabídku",
     "requirements": {
       "improved": "Zlepšeno vašimi změnami"
-    }
+    },
+    "bar": {
+      "position": "Změna {{position}} z {{count}}",
+      "toReview_one": "{{count}} změna ke kontrole",
+      "toReview_few": "{{count}} změny ke kontrole",
+      "toReview_many": "{{count}} změny ke kontrole",
+      "toReview_other": "{{count}} změn ke kontrole",
+      "allReviewed": "Všechny změny jsou zkontrolované",
+      "startOver": "Začít znovu",
+      "previous": "Předchozí změna",
+      "next": "Další změna",
+      "undo": "Zpět",
+      "revertAll": "Vrátit vše",
+      "acceptAll": "Přijmout vše"
+    },
+    "undo": {
+      "accept": "Zpět: přijato – {{where}}",
+      "reject": "Zpět: vráceno – {{where}}",
+      "acceptAll": "Zpět: přijmout vše",
+      "revertAll": "Zpět: vrátit vše",
+      "startOver": "Zpět: začít znovu",
+      "nothing": "Není co vrátit"
+    },
+    "why": {
+      "title": "Proč tato změna",
+      "pleaseCheck": "Zkontrolujte"
+    },
+    "panel": {
+      "accept": "Přijmout",
+      "reject": "Odmítnout"
+    },
+    "tabs": {
+      "label": "Části kontroly",
+      "requirements": "Požadavky",
+      "ats": "ATS",
+      "content": "Obsah"
+    },
+    "quality": {
+      "atsHint": "Přečte toto CV systém pro nábor (ATS)? Kontrola je okamžitá, bez AI a bez kreditů.",
+      "contentHint": "Je text jasný a silný? Kde kontrolu opraví návrh, použijte Opravit.",
+      "lose": "Kde ztrácíte body",
+      "working": "Co funguje",
+      "fix": "Opravit",
+      "atsTitle": "Čitelnost pro ATS",
+      "contentTitle": "Kvalita obsahu",
+      "ringLabel": "Skóre {{percent}} %",
+      "status": {
+        "ok": "Splněno",
+        "warn": "Šlo by lépe",
+        "fail": "Nesplněno"
+      }
+    },
+    "checks": {
+      "noDecorative": "Bez ozdobných symbolů a emoji",
+      "email": "Uvedený e-mail",
+      "phone": "Uvedený telefon",
+      "fullLinks": "Odkazy jako celé URL",
+      "dates": "Data nástupu u praxe a vzdělání",
+      "coreSections": "Sekce praxe a dovedností",
+      "headline": "Titulek uvádí vaši roli",
+      "summaryLength": "Shrnutí o 20–120 slovech",
+      "conciseBullets": "Stručné odrážky",
+      "variedStarts": "Různá úvodní slova",
+      "wordCount": "Přiměřená celková délka"
+    },
+    "requirementsTab": {
+      "empty": "Zjistěte, jak toto CV odpovídá požadavkům nabídky, a získejte úpravy, které je pokryjí.",
+      "otherCv": "Nabídka byla analyzována s jiným CV. Analyzujte ji s tímto, abyste viděli shodu.",
+      "analyze": "Analyzovat shodu s nabídkou",
+      "stale": "CV se od analýzy změnilo, stavy proto nemusí být aktuální.",
+      "reanalyze": "Analyzovat znovu",
+      "suggesting": "Připravujeme návrhy… 20–40 s",
+      "nothing": "Pro tyto požadavky nejsou žádné úpravy k navržení.",
+      "retry": "Návrhy se nepodařilo připravit. Zkusit znovu"
+    },
+    "startDatePlaceholder": "datum nástupu, RRRR-MM"
   }
 }

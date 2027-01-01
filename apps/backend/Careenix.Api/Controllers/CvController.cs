@@ -62,6 +62,18 @@ public class CvController(
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
 
+    [HttpPost("{id:guid}/optimize")]
+    public async Task<ActionResult<CvResponse>> Optimize(
+        Guid id,
+        [FromQuery] Guid vacancyId,
+        [FromQuery] int matchPercent,
+        CvModel cvModel)
+    {
+        var result = await cvService.OptimizeAsync(id, vacancyId, matchPercent, cvModel);
+
+        return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
+    }
+
     [HttpPost("{id:guid}/set-as-base")]
     public async Task<ActionResult> SetAsBase(Guid id)
     {

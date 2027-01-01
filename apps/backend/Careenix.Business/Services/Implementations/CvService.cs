@@ -117,6 +117,27 @@ public sealed class CvService(CareenixDbContext db, ICurrentUser currentUser) : 
         return ToResponse(copy);
     }
 
+    public async Task<CvResponse> OptimizeAsync(Guid id, Guid vacancyId, int matchPercent, CvModel cvModel)
+    {
+        var source = await GetOwnedAsync(id);
+        var vacancy = await db.Vacancies.FirstOrDefaultAsync(v => v.Id == vacancyId) ?? throw new NotFoundException(ErrorCodes.Vacancy.NotFound);
+
+        var copy = new Cv
+        {
+            Id = Guid.CreateVersion7(),
+            UserId = UserId,
+            Kind = CvKind.Optimized,
+            BaseCvId = source.Kind == CvKind.Base ? source.Id : source.BaseCvId,
+            VacancyId = vacancy.Id,
+            MatchPercent = Math.Clamp(matchPercent, 0, 100),
+        };
+        ApplyTo(copy, cvModel);
+        db.Cv.Add(copy);
+
+        await db.SaveChangesAsync();
+        return ToResponse(copy);
+    }
+
     public async Task SetAsBaseAsync(Guid id)
     {
         var existing = await GetOwnedAsync(id);

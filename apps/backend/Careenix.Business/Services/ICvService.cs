@@ -10,6 +10,7 @@ public interface ICvService
     Task RenameAsync(Guid id, string? name);
     Task DeleteAsync(Guid id);
     Task<CvResponse> DuplicateAsync(Guid id, string language);
+    Task<CvResponse> OptimizeAsync(Guid id, Guid vacancyId, int matchPercent, CvModel cvModel);
     Task SetAsBaseAsync(Guid id);
     Task<BaseCvSummary[]> GetBaseListAsync();
     Task<OptimizedCvSummary[]> GetOptimizedListAsync();

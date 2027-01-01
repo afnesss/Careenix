@@ -119,6 +119,7 @@ public sealed class VacancyAnalysisService(
             RoleSummary = analysis.Brief.Content.RoleSummary,
             Benefits = analysis.Brief.Content.Benefits.ToArray(),
             Improvements = analysis.Result.Improvements.ToArray(),
+            Suggestions = analysis.Suggestions.ToArray(),
             Requirements = RequirementScores.ScoreAll(analysis.Brief.Content, analysis.Result),
             Responsibilities = analysis.Brief.Content.Responsibilities.ToArray(),
             Strengths = analysis.Result.Strengths.ToArray(),

@@ -20,6 +20,7 @@ public sealed class VacancyAnalysisResponse
     //vraci analysis
     public string[] Strengths { get; init; } = [];
     public AnalysisImprovement[] Improvements { get; init; } = [];
+    public CvSuggestion[] Suggestions { get; init; } = [];
     public string SummaryTitle { get; init; } = default!;
     public string Summary { get; init; } = default!;
 

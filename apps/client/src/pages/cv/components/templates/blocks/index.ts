@@ -1,4 +1,6 @@
 export { CvHeader } from './CvHeader'
+export { CvText } from './CvText'
 export { cvTheme } from './cvTheme'
 export { TemplateSection } from './TemplateSection'
 export type { TemplateProps } from './types'
+export { CvTextContext, type CvTextField } from './cvTextContext'

@@ -94,7 +94,11 @@ function MultiSelect({
       onItemHighlighted={setHighlighted}
       itemToStringLabel={getLabel}
     >
-      <ComboboxChips ref={anchor} size={size} className="w-full">
+      <ComboboxChips
+        ref={anchor}
+        size={size}
+        className="max-h-40 w-full overflow-y-auto overscroll-contain"
+      >
         <ComboboxValue>
           {value.map((item) => (
             <ComboboxChip key={item}>{getLabel(item)}</ComboboxChip>

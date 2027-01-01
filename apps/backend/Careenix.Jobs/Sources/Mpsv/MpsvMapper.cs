@@ -55,6 +55,7 @@ public class MpsvMapper
                 ? []
                 : [codelists.GetName("cz-isco", offer.ProfeseCzIsco.Id) ?? offer.ProfeseCzIsco.Id],
             IndustryGroup = industryGroup,
+            Seniority = TitleKeywordExtractor.ApplySeniority(offer.PozadovanaProfese?.Cs ?? string.Empty, []),
             EmploymentType = offer.PracovnePravniVztahy?
                 .Select(r => MpsvDictionaries.EmploymentTypeMap.TryGetValue(r.Id, out var type) ? type.ToKebabCase() : r.Id)
                 .ToArray() ?? [],

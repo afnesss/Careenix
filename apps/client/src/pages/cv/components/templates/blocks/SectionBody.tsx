@@ -4,6 +4,7 @@ import { findCustomSection, formatRange, joinParts } from '@/features/cv/lib/pre
 import type { Cv } from '@/features/cv/types'
 import { formatMonthYear } from '@/shared/lib/date'
 import { languageName } from '@/shared/lib/languages'
+import { CvText } from './CvText'
 import { Entry } from './Entry'
 
 function SectionBody({
@@ -21,13 +22,19 @@ function SectionBody({
 
   switch (sectionKey) {
     case 'summary':
-      return <p className="whitespace-pre-line">{content.summary}</p>
+      return (
+        <p className="whitespace-pre-line">
+          <CvText section="summary" field="summary" text={content.summary ?? ''} />
+        </p>
+      )
 
     case 'experience':
     case 'volunteer':
       return content[sectionKey].map((item) => (
         <Entry
           key={item.id}
+          section={sectionKey}
+          itemId={item.id}
           compact={compact}
           title={item.title}
           date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
@@ -41,6 +48,8 @@ function SectionBody({
       return content.education.map((item) => (
         <Entry
           key={item.id}
+          section={sectionKey}
+          itemId={item.id}
           compact={compact}
           title={item.institution}
           date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
@@ -52,6 +61,8 @@ function SectionBody({
       return content.projects.map((item) => (
         <Entry
           key={item.id}
+          section={sectionKey}
+          itemId={item.id}
           compact={compact}
           title={item.name}
           date={formatRange(item.startDate, item.endDate, item.isCurrent, t, content.language)}
@@ -67,6 +78,8 @@ function SectionBody({
       return content[sectionKey].map((item) => (
         <Entry
           key={item.id}
+          section={sectionKey}
+          itemId={item.id}
           compact={compact}
           title={item.name}
           date={item.date && formatMonthYear(item.date, content.language)}
@@ -113,7 +126,7 @@ function SectionBody({
       return <p>{content.interests.map((item) => item.text).join(', ')}</p>
 
     default:
-      return <Entry highlights={findCustomSection(content, sectionKey)?.items} />
+      return <Entry section="customSections" highlights={findCustomSection(content, sectionKey)?.items} />
   }
 }
 

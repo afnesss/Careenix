@@ -17,8 +17,13 @@ public static class TitleKeywordExtractor
         ["Middle"] = VacancySeniority.Middle,
         ["Mid"] = VacancySeniority.Middle,
         ["Senior"] = VacancySeniority.Senior,
-        ["Team Lead"] = VacancySeniority.Lead,
-        ["Head of"] = VacancySeniority.Head
+        ["Sr"] = VacancySeniority.Senior,
+        ["Staff"] = VacancySeniority.Staff,
+        ["Principal"] = VacancySeniority.Principal,
+        ["Lead"] = VacancySeniority.Lead,
+        ["Leader"] = VacancySeniority.Lead,
+        ["Vedoucí"] = VacancySeniority.Lead,
+        ["Head"] = VacancySeniority.Head
     };
 
     public static readonly Dictionary<string, VacancyEmploymentType> EmploymentType = new(StringComparer.OrdinalIgnoreCase)

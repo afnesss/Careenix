@@ -1,6 +1,6 @@
 import '@fontsource-variable/manrope'
 import { splitSections } from '@/features/cv/lib/preview'
-import { CvHeader, cvTheme, TemplateSection, type TemplateProps } from './blocks'
+import { CvHeader, CvText, cvTheme, TemplateSection, type TemplateProps } from './blocks'
 
 const SIDEBAR_KEYS = ['skills', 'languages', 'education']
 
@@ -34,7 +34,9 @@ function TwoColumnTemplate({ cv, t, sections, name }: TemplateProps) {
       <div className="px-[4%] pt-[4%] pb-[1.2em] bg-gray-100">
         <CvHeader cv={cv} name={name} />
         {hasSummary && (
-          <p className="mt-[0.8em] text-[0.8em] whitespace-pre-line">{cv.content.summary}</p>
+          <p className="mt-[0.8em] text-[0.8em] whitespace-pre-line">
+            <CvText section="summary" field="summary" text={cv.content.summary ?? ''} />
+          </p>
         )}
       </div>
       <div className="flex flex-1">

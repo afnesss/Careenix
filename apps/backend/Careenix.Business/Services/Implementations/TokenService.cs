@@ -46,6 +46,8 @@ public class TokenService : ITokenService
     return tokenHandler.WriteToken(token);
   }
 
+  private static readonly TimeSpan ReuseGracePeriod = TimeSpan.FromSeconds(30);
+
   public async Task<string> GenerateRefreshToken(string userId)
   {
     int refreshTokenValidityDays = _jwtOptions.RefreshTokenDays;
@@ -80,7 +82,7 @@ public class TokenService : ITokenService
       return null;
     }
 
-    if (token.RevokedAtUtc is not null)
+    if (token.RevokedAtUtc is not null && token.RevokedAtUtc < DateTime.UtcNow - ReuseGracePeriod)
     {
       await RevokeAllActiveRefreshTokens(token.UserId);
       return null;
@@ -96,7 +98,7 @@ public class TokenService : ITokenService
 
   public async Task RevokeRefreshToken(RefreshToken token)
   {
-    token.RevokedAtUtc = DateTime.UtcNow;
+    token.RevokedAtUtc ??= DateTime.UtcNow;
     await _dbContext.SaveChangesAsync();
   }
 

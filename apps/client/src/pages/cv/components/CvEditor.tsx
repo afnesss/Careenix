@@ -5,8 +5,22 @@ import { createPortal } from 'react-dom'
 import { FormProvider, useForm, useWatch, type FieldPath } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 
 import { useCreateCv, useSaveCv } from '@/features/cv/cv'
 import { summaryFirst } from '@/features/cv/lib/preview'
@@ -56,7 +70,6 @@ const sections: Record<CvSectionKey, JSX.Element> = {
   publications: <TitledItemsSection section="publications" />,
   interests: <InterestsSection />,
 }
-
 
 function isSectionKey(key: string): key is CvSectionKey {
   return key in sections
@@ -154,7 +167,10 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     const customSections = getValues('content.customSections')
     setValue(
       'content.customSections',
-      [...customSections, { id, title: t('cv.editor.newSection'), items: [{ id: newId(), text: '' }] }],
+      [
+        ...customSections,
+        { id, title: t('cv.editor.newSection'), items: [{ id: newId(), text: '' }] },
+      ],
       { shouldDirty: true },
     )
     appendToOrder(CUSTOM_SECTION_PREFIX + id)
@@ -165,7 +181,9 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
     if (!pendingFocus.current) return
     const fieldPath = pendingFocus.current
 
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth'
     const field = document.getElementsByName(fieldPath)[0]
     field?.scrollIntoView({ behavior, block: 'center' })
     field?.focus({ preventScroll: true })
@@ -243,30 +261,30 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
       <FormProvider {...form}>
         <div className="flex flex-1 flex-col gap-4 lg:min-h-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex min-w-0 flex-1 gap-5 items-center ">
-              <div className="flex items-center justify-between gap-3">
-                <Link
-                  to="/cv"
-                  className="text-text-muted hover:text-text-body focus-visible:outline-gold-ink flex w-fit items-center gap-1.5 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  <ArrowLeft aria-hidden="true" className="size-4" />
-                  {t('cv.editor.back')}
-                </Link>
-                <Button type="button" size="sm" icon={Download} className="lg:hidden">
-                  {t('cv.editor.export')}
-                </Button>
-              </div>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
+              <Link
+                to="/cv"
+                className="text-text-muted hover:text-text-body focus-visible:outline-gold-ink flex w-fit shrink-0 items-center gap-1.5 rounded-lg text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                {t('cv.editor.back')}
+              </Link>
+              <Button type="button" size="sm" icon={Download} className="ml-auto lg:hidden">
+                {t('cv.editor.export')}
+              </Button>
               {isRenaming ? (
-                <CvNameForm
-                  id={id}
-                  name={name}
-                  className="text-2xl"
-                  onDone={() => setIsRenaming(false)}
-                  onDraftRename={(next) => setValue('name', next, { shouldDirty: true })}
-                />
+                <div className="flex min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1">
+                  <CvNameForm
+                    id={id}
+                    name={name}
+                    className="text-xl sm:text-2xl"
+                    onDone={() => setIsRenaming(false)}
+                    onDraftRename={(next) => setValue('name', next, { shouldDirty: true })}
+                  />
+                </div>
               ) : (
-                <div className="flex min-w-0 items-center gap-2">
-                  <h1 className="font-display min-w-0 border border-transparent text-2xl font-semibold tracking-tight max-sm:wrap-break-word sm:truncate">
+                <div className="flex min-w-0 items-center gap-2 max-lg:order-last max-lg:basis-full lg:flex-1">
+                  <h1 className="font-display min-w-0 truncate border border-transparent text-xl font-semibold tracking-tight sm:text-2xl">
                     {displayName}
                   </h1>
                   <Button
@@ -314,7 +332,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
               className="lg:hidden"
             />
 
-            <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row lg:@container-size">
+            <div className="flex flex-1 flex-col gap-5 lg:@container-size lg:min-h-0 lg:flex-row">
               <TemplatePicker
                 value={values.templateId}
                 onChange={(id) => setValue('templateId', id, { shouldDirty: true })}
@@ -327,7 +345,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                   tab === 'preview' && 'max-lg:hidden',
                 )}
               >
-                <div className="relative flex flex-col gap-3 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain ">
+                <div className="relative flex flex-col gap-3 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                   <PersonalSection />
                   {visibleSections.includes('summary') && sections.summary}
                   <SortableContext items={sortableSections} strategy={verticalListSortingStrategy}>
@@ -343,7 +361,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                     onAddSection={addSection}
                     onAddCustomSection={addCustomSection}
                   />
-                  <div className='flex items-center gap-3 '>
+                  <div className="flex items-center gap-3">
                     <p
                       role="status"
                       className={cn('text-sm', hasErrors ? 'text-error' : 'text-text-muted')}
@@ -364,7 +382,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
 
               <div
                 className={cn(
-                  'min-w-0 flex-1 lg:w-[calc(100cqh*210/297)] lg:max-w-1/2 lg:min-h-0 lg:flex-none lg:overflow-y-auto lg:overscroll-contain g:@container-size',
+                  'g:@container-size min-w-0 flex-1 lg:min-h-0 lg:w-[calc(100cqh*210/297)] lg:max-w-1/2 lg:flex-none lg:overflow-y-auto lg:overscroll-contain',
                   tab === 'edit' && 'max-lg:hidden',
                 )}
               >
@@ -381,7 +399,7 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
                     type="button"
                     aria-label={t('cv.editor.fullPreview')}
                     onClick={() => setIsPreviewOpen(true)}
-                    className="focus-visible:outline-gold-ink relative block text-left w-full lg:mx-auto lg:w-[min(100cqw,100cqh*210/297)] cursor-zoom-in rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
+                    className="focus-visible:outline-gold-ink relative block w-full cursor-zoom-in rounded-sm text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 lg:mx-auto lg:w-[min(100cqw,100cqh*210/297)]"
                   >
                     <CvPreview cv={values} />
                   </button>
@@ -395,7 +413,10 @@ function CvEditor({ id, cv }: { id: string | null; cv: Cv }) {
         {createPortal(
           <DragOverlay>
             {draggedSection && (
-              <div inert className="border-border-ui bg-surface overflow-hidden rounded-2xl border shadow-lg">
+              <div
+                inert
+                className="border-border-ui bg-surface overflow-hidden rounded-2xl border shadow-lg"
+              >
                 <SectionHeader {...draggedSection} hasHandle />
               </div>
             )}

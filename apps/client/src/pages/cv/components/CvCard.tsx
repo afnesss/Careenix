@@ -36,7 +36,7 @@ function CvCard({
   const { t } = useTranslation()
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isRenaming, setIsRenaming] = useState(false)
-  const { mutate: duplicateCv, isPending: isDuplicating } = useDuplicateCv()
+  const { mutate: duplicateCv } = useDuplicateCv()
   const { mutate: fillPreferences } = useFillPreferencesFromCv()
   const navigate = useNavigate()
 

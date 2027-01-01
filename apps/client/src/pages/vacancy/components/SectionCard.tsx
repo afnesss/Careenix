@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
-import { cn } from '@/shared/lib/cn'
 
 const ICON_TONES = {
   accent: 'bg-accent/15 text-accent',

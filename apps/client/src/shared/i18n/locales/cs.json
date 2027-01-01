@@ -933,23 +933,20 @@
     "tabs": {
       "label": "Části kontroly",
       "requirements": "Požadavky",
-      "ats": "ATS",
-      "content": "Obsah"
+      "quality": "Kvalita CV"
     },
     "quality": {
-      "atsHint": "Přečte toto CV systém pro nábor (ATS)? Kontrola je okamžitá, bez AI a bez kreditů.",
-      "contentHint": "Je text jasný a silný? Kde kontrolu opraví návrh, použijte Opravit.",
       "lose": "Kde ztrácíte body",
       "working": "Co funguje",
       "fix": "Opravit",
-      "atsTitle": "Čitelnost pro ATS",
-      "contentTitle": "Kvalita obsahu",
       "ringLabel": "Skóre {{percent}} %",
       "status": {
         "ok": "Splněno",
         "warn": "Šlo by lépe",
         "fail": "Nesplněno"
-      }
+      },
+      "title": "Kvalita CV",
+      "hint": "Přečtou toto CV systémy pro nábor (ATS) a je text jasný a silný? Kontrola je okamžitá, bez AI a bez kreditů. Kde kontrolu opraví návrh, použijte Opravit."
     },
     "checks": {
       "noDecorative": "Bez ozdobných symbolů a emoji",
@@ -974,6 +971,10 @@
       "nothing": "Pro tyto požadavky nejsou žádné úpravy k navržení.",
       "retry": "Návrhy se nepodařilo připravit. Zkusit znovu"
     },
-    "startDatePlaceholder": "datum nástupu, RRRR-MM"
+    "startDatePlaceholder": "datum nástupu, RRRR-MM",
+    "reason": {
+      "check": "Před přijetím ověřte:",
+      "fill": "Doplňte:"
+    }
   }
 }

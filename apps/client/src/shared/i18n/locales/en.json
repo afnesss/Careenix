@@ -915,23 +915,20 @@
     "tabs": {
       "label": "Review sections",
       "requirements": "Requirements",
-      "ats": "ATS",
-      "content": "Content"
+      "quality": "CV quality"
     },
     "quality": {
-      "atsHint": "Can an applicant tracking system read this CV? Checked instantly, no AI and no credits.",
-      "contentHint": "Is the text clear and strong? Where a suggestion can fix a check, use Fix.",
       "lose": "Where you lose points",
       "working": "Working for you",
       "fix": "Fix",
-      "atsTitle": "ATS readability",
-      "contentTitle": "Content quality",
       "ringLabel": "Score {{percent}}%",
       "status": {
         "ok": "Passed",
         "warn": "Could be better",
         "fail": "Failing"
-      }
+      },
+      "title": "CV quality",
+      "hint": "Can applicant tracking systems read this CV, and is the text clear and strong? Checked instantly, no AI and no credits. Where a suggestion can fix a check, use Fix."
     },
     "checks": {
       "noDecorative": "No decorative symbols or emoji",
@@ -956,6 +953,10 @@
       "nothing": "No changes to suggest for these requirements.",
       "retry": "Couldn't prepare suggestions. Try again"
     },
-    "startDatePlaceholder": "start date, YYYY-MM"
+    "startDatePlaceholder": "start date, YYYY-MM",
+    "reason": {
+      "check": "Check before accepting:",
+      "fill": "Fill in:"
+    }
   }
 }

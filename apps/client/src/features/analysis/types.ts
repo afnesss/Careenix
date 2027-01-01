@@ -24,6 +24,7 @@ export type VacancyAnalysis = {
   requirements: Requirement[]
   strengths: string[]
   improvements: Improvement[]
+  suggestions: CvSuggestion[]
   summaryTitle: string
   summary: string
   cvFitPercent: number

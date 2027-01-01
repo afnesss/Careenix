@@ -5,17 +5,32 @@ import { cn } from '@/shared/lib/cn'
 const RADIUS = 42
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-function CvFitRing({ percent, className }: { percent: number; className?: string }) {
+function CvFitRing({
+  percent,
+  label,
+  className,
+}: {
+  percent: number
+  label?: string
+  className?: string
+}) {
   const { t } = useTranslation()
 
   return (
     <div
       role="img"
-      aria-label={t('vacancyDetail.summary.ringLabel', { percent })}
+      aria-label={label ?? t('vacancyDetail.summary.ringLabel', { percent })}
       className={cn('@container relative size-24', className)}
     >
       <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full -rotate-90">
-        <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="10" className="stroke-surface-tint" />
+        <circle
+          cx="50"
+          cy="50"
+          r={RADIUS}
+          fill="none"
+          strokeWidth="10"
+          className="stroke-surface-tint"
+        />
         <circle
           cx="50"
           cy="50"

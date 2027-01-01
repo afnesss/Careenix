@@ -58,6 +58,23 @@ const duplicateCv = async (id: string) => {
   return res.data
 }
 
+const optimizeCv = async ({
+  id,
+  vacancyId,
+  matchPercent,
+  cv,
+}: {
+  id: string
+  vacancyId: string
+  matchPercent: number
+  cv: Cv
+}) => {
+  const res = await http.post<SavedCv>(`/cv/${id}/optimize`, cv, {
+    params: { vacancyId, matchPercent },
+  })
+  return res.data
+}
+
 const importCv = async (file: File) => {
   const form = new FormData()
   form.append("File", file)
@@ -102,9 +119,7 @@ export const useImportCv = () => {
     },
     onError: (error) => {
       const code = getApiProblem(error)?.code
-      toast.error(
-        i18n.t(`cv.import.errors.${code}`, { defaultValue: i18n.t('cv.import.error') }),
-      )
+      toast.error(i18n.t(`cv.import.errors.${code}`, { defaultValue: i18n.t('cv.import.error') }))
     },
   })
 }
@@ -118,6 +133,20 @@ export const useCreateCv = () => {
       toast.success(i18n.t('cv.save.success'))
       queryClient.setQueryData(cvKeys.detail(cv.id), cv)
       queryClient.invalidateQueries({ queryKey: cvKeys.base })
+    },
+  })
+}
+
+export const useOptimizeCv = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: optimizeCv,
+    onSuccess: (cv) => {
+      toast.success(i18n.t('cv.save.success'))
+      queryClient.setQueryData(cvKeys.detail(cv.id), cv)
+      queryClient.invalidateQueries({ queryKey: cvKeys.base })
+      queryClient.invalidateQueries({ queryKey: cvKeys.optimized })
     },
   })
 }

@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { type ReactNode, useContext } from 'react'
 
 import { CvTextContext } from './cvTextContext'
 import { TextLines } from './TextLines'
@@ -11,16 +11,18 @@ function CvText({
   field,
   text,
   lines = false,
+  fallback,
 }: {
   section: string
   itemId?: string | null
   field: string
   text: string
   lines?: boolean
+  fallback?: ReactNode
 }) {
   const renderText = useContext(CvTextContext)
   const custom = renderText?.({ section, itemId, field, text, lines })
-  return custom ?? (lines ? <TextLines text={text} /> : text)
+  return custom ?? fallback ?? (lines ? <TextLines text={text} /> : text)
 }
 
 export { CvText }

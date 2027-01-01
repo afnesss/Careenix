@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 
 import { findCustomSection, formatRange, joinParts } from '@/features/cv/lib/preview'
 import type { Cv } from '@/features/cv/types'
+import { cn } from '@/shared/lib/cn'
 import { formatMonthYear } from '@/shared/lib/date'
 import { languageName } from '@/shared/lib/languages'
 import { CvText } from './CvText'
@@ -105,37 +106,45 @@ function SectionBody({
     case 'skills':
       return content.skills
         .filter((group) => group.skills.length > 0)
-        .map((group) =>
-          skillChips ? (
-            <div key={group.id} className="flex flex-col gap-[0.3em]">
+        .map((group) => {
+          const skills = (
+            <CvText
+              section="skills"
+              itemId={group.id}
+              field="skills"
+              text={group.skills.join(', ')}
+              fallback={
+                skillChips ? (
+                  <ul className="flex flex-wrap gap-[0.4em]">
+                    {group.skills.map((skill) => (
+                      <li
+                        key={skill}
+                        className="rounded-full bg-slate-100 px-[0.7em] py-[0.15em] text-(--cv-accent)"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                ) : compact ? (
+                  group.skills.map((skill) => <p key={skill}>{skill}</p>)
+                ) : undefined
+              }
+            />
+          )
+          return skillChips || compact ? (
+            <div key={group.id} className={cn(skillChips && 'flex flex-col gap-[0.3em]')}>
               {group.title && <p className="font-semibold text-(--cv-accent)">{group.title}</p>}
-              <ul className="flex flex-wrap gap-[0.4em]">
-                {group.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="rounded-full bg-slate-100 px-[0.7em] py-[0.15em] text-(--cv-accent)"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : compact ? (
-            <div key={group.id}>
-              {group.title && <p className="font-semibold text-(--cv-accent)">{group.title}</p>}
-              {group.skills.map((skill) => (
-                <p key={skill}>{skill}</p>
-              ))}
+              {skills}
             </div>
           ) : (
             <p key={group.id}>
               {group.title && (
                 <span className="font-semibold text-(--cv-accent)">{group.title}: </span>
               )}
-              {group.skills.join(', ')}
+              {skills}
             </p>
-          ),
-        )
+          )
+        })
 
     case 'languages': {
       const items = content.languages.map((language) => (
